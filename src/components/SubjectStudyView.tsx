@@ -101,7 +101,7 @@ export function SubjectStudyView({
   const [readerDoc, setReaderDoc] = useState<StudyDocumentRecord | null>(null);
   const [readerLoading, setReaderLoading] = useState(false);
   const [readerPdfUrl, setReaderPdfUrl] = useState<string | null>(null);
-  const [readerFontSize, setReaderFontSize] = useState<'sm' | 'md' | 'lg'>('md');
+  const [readerFontSize, setReaderFontSize] = useState<'sm' | 'md' | 'lg' | 'xl'>('md');
 
   // Quizzes state
   const [quizzes, setQuizzes] = useState<QuizSummaryRecord[]>([]);
@@ -782,22 +782,26 @@ export function SubjectStudyView({
         <>
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex flex-wrap items-center gap-1.5">
-              {(['all', 'lecture', 'transcript', 'summary', 'note', 'book', 'reference'] as const).map(
-                (t) => (
-                  <button
-                    key={t}
-                    type="button"
-                    onClick={() => setDocTypeFilter(t)}
-                    className={`min-h-[34px] px-3 rounded-xl text-xs font-bold transition-colors ${
-                      docTypeFilter === t
-                        ? 'bg-[var(--accent)] text-[var(--accent-fg)]'
-                        : 'bg-[var(--bg-card)] border border-[var(--divider)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
-                    }`}
-                  >
-                    {t === 'all' ? 'الكل' : DOC_TYPE_LABELS[t]}
-                  </button>
-                )
-              )}
+              {(['all', 'lecture', 'transcript', 'summary', 'note', 'book', 'reference'] as const)
+                .filter((t) => t === 'all' || documents.some((d) => d.docType === t))
+                .map((t) => {
+                  const cnt = t === 'all' ? documents.length : documents.filter((d) => d.docType === t).length;
+                  return (
+                    <button
+                      key={t}
+                      type="button"
+                      onClick={() => setDocTypeFilter(t)}
+                      className={`min-h-[36px] px-3.5 rounded-xl text-xs font-bold transition-colors flex items-center gap-1.5 ${
+                        docTypeFilter === t
+                          ? 'bg-[var(--accent)] text-[var(--accent-fg)]'
+                          : 'bg-[var(--bg-card)] border border-[var(--divider)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                      }`}
+                    >
+                      <span>{t === 'all' ? 'الكل' : DOC_TYPE_LABELS[t]}</span>
+                      <span className="opacity-75 tabular-nums text-[11px]">({cnt})</span>
+                    </button>
+                  );
+                })}
             </div>
 
             {isAdminOrOwner && (
@@ -868,8 +872,12 @@ export function SubjectStudyView({
                             )}
                           </div>
                           <p className="text-[11px] text-[var(--text-secondary)] tabular-nums">
-                            {uDocs.length} مستند
-                            {typeof u.questionCount === 'number' ? ` · ${u.questionCount} سؤال` : ''}
+                            {docTypeFilter === 'all'
+                              ? `${u.documentCount ?? uDocs.length} مستند`
+                              : `${uDocs.length} من ${u.documentCount ?? uDocs.length} مستند`}
+                            {typeof u.questionCount === 'number' && u.questionCount > 0
+                              ? ` · ${u.questionCount} سؤال`
+                              : ''}
                           </p>
                         </div>
                       </button>
@@ -1121,121 +1129,149 @@ export function SubjectStudyView({
       )}
 
       {/* =================================================================
-       * Integrated Reader Modal (Markdown / Protected PDF / Link)
+       * Spacious Editorial Reader Overlay (Markdown / Protected PDF / Link)
        * ================================================================= */}
-      <ModalShell
-        open={Boolean(readerDoc)}
-        onClose={() => {
-          setReaderDoc(null);
-          setReaderPdfUrl(null);
-        }}
-        title={readerDoc?.title || 'قارئ المحتوى'}
-      >
-        {readerDoc && (
-          <div className="space-y-3">
-            <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[var(--divider)]">
-              <div className="flex items-center gap-1.5">
-                <span className="text-[11px] px-2 py-0.5 rounded-lg bg-[var(--accent-soft)] text-[var(--accent)] font-bold">
+      {readerDoc && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-5 bg-black/65 backdrop-blur-sm"
+          role="dialog"
+          aria-modal="true"
+          aria-label={readerDoc.title}
+          onClick={(e) => {
+            if (e.target === e.currentTarget) {
+              setReaderDoc(null);
+              setReaderPdfUrl(null);
+            }
+          }}
+        >
+          <div className="w-full max-w-5xl h-[92vh] rounded-3xl bg-[var(--bg-card)] border border-[var(--divider)] shadow-2xl flex flex-col overflow-hidden">
+            {/* Sticky Reader Toolbar */}
+            <header className="px-4 sm:px-7 py-3.5 border-b border-[var(--divider)] bg-[var(--bg-elevated)] flex flex-wrap items-center justify-between gap-3 shrink-0">
+              <div className="flex items-center gap-2.5 min-w-0 flex-1">
+                <span className="text-[11px] px-2.5 py-1 rounded-lg bg-[var(--accent-soft)] text-[var(--accent)] font-extrabold shrink-0">
                   {DOC_TYPE_LABELS[readerDoc.docType]}
                 </span>
+                <h2 className="text-sm sm:text-base font-extrabold text-[var(--text-primary)] truncate">
+                  {readerDoc.title}
+                </h2>
+              </div>
+
+              <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
                 {readerDoc.format === 'markdown' && (
-                  <div className="flex items-center gap-1 bg-[var(--bg-surface)] rounded-lg p-0.5">
-                    {(['sm', 'md', 'lg'] as const).map((sz) => (
+                  <div className="flex items-center gap-0.5 bg-[var(--bg-surface)] border border-[var(--divider)] rounded-xl p-0.5">
+                    {(['sm', 'md', 'lg', 'xl'] as const).map((sz) => (
                       <button
                         key={sz}
                         type="button"
                         onClick={() => setReaderFontSize(sz)}
-                        className={`px-2 py-0.5 rounded text-[11px] font-bold ${
+                        title={`حجم الخط: ${sz}`}
+                        className={`min-h-[32px] px-2.5 rounded-lg text-xs font-bold transition-colors ${
                           readerFontSize === sz
                             ? 'bg-[var(--accent)] text-[var(--accent-fg)]'
-                            : 'text-[var(--text-secondary)]'
+                            : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                         }`}
                       >
-                        {sz === 'sm' ? 'أ-' : sz === 'md' ? 'أ' : 'أ+'}
+                        {sz === 'sm' ? 'أ-' : sz === 'md' ? 'أ' : sz === 'lg' ? 'أ+' : 'أ++'}
                       </button>
                     ))}
                   </div>
                 )}
-              </div>
 
-              <div className="flex items-center gap-1.5">
                 <button
                   type="button"
                   onClick={() => handleToggleDocBookmark(readerDoc)}
-                  className={`min-h-[34px] px-2.5 rounded-lg text-xs font-bold flex items-center gap-1 ${
+                  className={`min-h-[36px] px-3 rounded-xl text-xs font-bold flex items-center gap-1.5 border transition-colors ${
                     readerDoc.bookmarkedByMe
-                      ? 'bg-[var(--accent-soft)] text-[var(--accent)]'
-                      : 'bg-[var(--bg-surface)] text-[var(--text-secondary)]'
+                      ? 'bg-[var(--accent-soft)] border-[var(--accent)] text-[var(--accent)]'
+                      : 'bg-[var(--bg-surface)] border-[var(--divider)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                   }`}
                 >
                   <Bookmark className="w-3.5 h-3.5" />
-                  <span>{readerDoc.bookmarkedByMe ? 'محفوظ' : 'حفظ'}</span>
+                  <span className="hidden sm:inline">{readerDoc.bookmarkedByMe ? 'محفوظ' : 'حفظ'}</span>
                 </button>
+
                 <button
                   type="button"
                   onClick={() => handleToggleDocComplete(readerDoc)}
-                  className={`min-h-[34px] px-2.5 rounded-lg text-xs font-bold flex items-center gap-1 ${
+                  className={`min-h-[36px] px-3 rounded-xl text-xs font-bold flex items-center gap-1.5 border transition-colors ${
                     readerDoc.readCompletedByMe
-                      ? 'bg-[var(--success-soft)] text-[var(--success)]'
-                      : 'bg-[var(--bg-surface)] text-[var(--text-primary)]'
+                      ? 'bg-[var(--success-soft)] border-[var(--success)] text-[var(--success)]'
+                      : 'bg-[var(--bg-surface)] border-[var(--divider)] text-[var(--text-primary)] hover:border-[var(--accent)]'
                   }`}
                 >
                   <Icons.Check className="w-3.5 h-3.5" />
-                  <span>{readerDoc.readCompletedByMe ? 'مُكتمل' : 'إتمام'}</span>
+                  <span className="hidden sm:inline">{readerDoc.readCompletedByMe ? 'مُكتمل' : 'إتمام'}</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    setReaderDoc(null);
+                    setReaderPdfUrl(null);
+                  }}
+                  aria-label="إغلاق القارئ"
+                  className="min-h-[36px] min-w-[36px] rounded-xl bg-[var(--bg-surface)] border border-[var(--divider)] flex items-center justify-center text-[var(--text-primary)] hover:border-[var(--accent)]"
+                >
+                  <Icons.X className="w-4 h-4" />
                 </button>
               </div>
-            </div>
+            </header>
 
-            {readerLoading ? (
-              <div className="py-10 text-center text-xs text-[var(--text-secondary)]">
-                جارٍ تحميل المحتوى...
-              </div>
-            ) : readerDoc.format === 'markdown' ? (
-              <div className="max-h-[65vh] overflow-y-auto pl-1">
-                <MarkdownRenderer content={readerDoc.markdownBody} fontSize={readerFontSize} />
-              </div>
-            ) : readerDoc.format === 'pdf' && readerDoc.assetId ? (
-              <div className="space-y-2.5">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs text-[var(--text-secondary)] truncate">
-                    {readerDoc.assetFilename || 'ملف PDF محمي'}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => handleDownloadPdf(readerDoc.assetId!)}
-                    className="min-h-[34px] px-3 rounded-lg bg-[var(--accent)] text-[var(--accent-fg)] text-xs font-bold flex items-center gap-1.5"
-                  >
-                    <Icons.Download className="w-3.5 h-3.5" />
-                    <span>تحميل</span>
-                  </button>
+            {/* Reader Body */}
+            <div className="flex-1 overflow-y-auto px-5 sm:px-10 md:px-14 py-6 sm:py-8">
+              {readerLoading ? (
+                <div className="py-16 text-center text-sm text-[var(--text-secondary)]">
+                  جارٍ تحميل المحتوى...
                 </div>
-                {readerPdfUrl && (
-                  <iframe
-                    src={readerPdfUrl}
-                    title={readerDoc.title}
-                    className="w-full h-[60vh] rounded-xl border border-[var(--divider)] bg-white"
-                  />
-                )}
-              </div>
-            ) : readerDoc.externalUrl ? (
-              <div className="py-6 text-center space-y-3">
-                {readerDoc.description && (
-                  <p className="text-sm text-[var(--text-secondary)]">{readerDoc.description}</p>
-                )}
-                <a
-                  href={readerDoc.externalUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex min-h-[42px] px-5 rounded-xl bg-[var(--accent)] text-[var(--accent-fg)] text-sm font-bold items-center gap-2"
-                >
-                  <Icons.Link className="w-4 h-4" />
-                  <span>فتح المرجع</span>
-                </a>
-              </div>
-            ) : null}
+              ) : readerDoc.format === 'markdown' ? (
+                <article className="max-w-[78ch] mx-auto pb-10">
+                  <MarkdownRenderer content={readerDoc.markdownBody} fontSize={readerFontSize} />
+                </article>
+              ) : readerDoc.format === 'pdf' && readerDoc.assetId ? (
+                <div className="h-full flex flex-col gap-3">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs sm:text-sm font-bold text-[var(--text-secondary)] truncate">
+                      {readerDoc.assetFilename || 'ملف PDF محمي'}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => handleDownloadPdf(readerDoc.assetId!)}
+                      className="min-h-[38px] px-4 rounded-xl bg-[var(--accent)] text-[var(--accent-fg)] text-xs font-bold flex items-center gap-1.5"
+                    >
+                      <Icons.Download className="w-4 h-4" />
+                      <span>تحميل PDF</span>
+                    </button>
+                  </div>
+                  {readerPdfUrl && (
+                    <iframe
+                      src={readerPdfUrl}
+                      title={readerDoc.title}
+                      className="w-full flex-1 min-h-[70vh] rounded-2xl border border-[var(--divider)] bg-white"
+                    />
+                  )}
+                </div>
+              ) : readerDoc.externalUrl ? (
+                <div className="py-16 text-center space-y-4 max-w-lg mx-auto">
+                  {readerDoc.description && (
+                    <p className="text-base text-[var(--text-secondary)] leading-8">
+                      {readerDoc.description}
+                    </p>
+                  )}
+                  <a
+                    href={readerDoc.externalUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex min-h-[46px] px-6 rounded-xl bg-[var(--accent)] text-[var(--accent-fg)] text-sm font-extrabold items-center gap-2"
+                  >
+                    <Icons.Link className="w-4 h-4" />
+                    <span>فتح المرجع</span>
+                  </a>
+                </div>
+              ) : null}
+            </div>
           </div>
-        )}
-      </ModalShell>
+        </div>
+      )}
 
       {/* Admin: Create Unit Modal */}
       <ModalShell open={unitModalOpen} onClose={() => setUnitModalOpen(false)} title="إضافة وحدة جديدة">
