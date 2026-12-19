@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { motion } from 'motion/react';
+import { AnimatePresence, motion } from 'motion/react';
 import type {
   AuthUser,
   MaterialKind,
@@ -110,6 +110,10 @@ export function HomeAndSubjects({
   const [detailError, setDetailError] = useState<string | null>(null);
   const [collapsedSections, setCollapsedSections] = useState<Record<string, boolean>>({});
   const [subjectSubTab, setSubjectSubTab] = useState<'resources' | 'study' | 'quizzes'>('study');
+
+  useEffect(() => {
+    setSubjectSubTab('study');
+  }, [selectedSubjectId]);
 
   // Resource edit/delete/menu modals (admin/owner)
   const [editingMaterial, setEditingMaterial] = useState<MaterialRecord | null>(null);
@@ -315,7 +319,12 @@ export function HomeAndSubjects({
   // SUBJECT DETAIL VIEW
   if (selectedSubjectId) {
     return (
-      <div className="space-y-5">
+      <motion.div
+        initial={{ opacity: 0, y: 8 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
+        className="space-y-5"
+      >
         <div data-pinned="subject-header" className="rahhala-sticky-toolbar flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
             <button
@@ -374,27 +383,44 @@ export function HomeAndSubjects({
         </div>
 
         {subjectDetail && (
-          <div className="flex items-center gap-1.5 p-1 rounded-2xl bg-[var(--bg-card)] border border-[var(--divider)] w-fit">
+          <div
+            role="tablist"
+            aria-label="أقسام المادة"
+            className="rahhala-glass-pill inline-flex items-center gap-1 p-1.5 rounded-2xl w-fit max-w-full overflow-x-auto"
+          >
             {(
               [
-                { id: 'study', label: 'المذاكرة' },
-                { id: 'quizzes', label: 'الاختبارات' },
-                { id: 'resources', label: 'المصادر' },
+                { id: 'study', label: 'المذاكرة', Icon: Icons.BookOpen },
+                { id: 'quizzes', label: 'الاختبارات', Icon: Icons.CheckCircle },
+                { id: 'resources', label: 'المصادر', Icon: Icons.Link },
               ] as const
-            ).map((t) => (
-              <button
-                key={t.id}
-                type="button"
-                onClick={() => setSubjectSubTab(t.id)}
-                className={`min-h-[38px] px-4 rounded-xl text-xs font-extrabold transition-colors ${
-                  subjectSubTab === t.id
-                    ? 'bg-[var(--accent)] text-[var(--accent-fg)]'
-                    : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
-                }`}
-              >
-                {t.label}
-              </button>
-            ))}
+            ).map(({ id, label, Icon }) => {
+              const active = subjectSubTab === id;
+              return (
+                <button
+                  key={id}
+                  role="tab"
+                  aria-selected={active}
+                  type="button"
+                  onClick={() => setSubjectSubTab(id)}
+                  className={`relative min-h-[40px] px-4 sm:px-5 rounded-xl text-xs sm:text-sm font-extrabold transition-colors flex items-center gap-2 whitespace-nowrap ${
+                    active
+                      ? 'text-[var(--accent-fg)]'
+                      : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                  }`}
+                >
+                  {active && (
+                    <motion.span
+                      layoutId="subject-subtab-pill"
+                      transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                      className="absolute inset-0 rounded-xl bg-[var(--accent)] shadow-sm"
+                    />
+                  )}
+                  <Icon className="w-4 h-4 relative z-10 shrink-0" />
+                  <span className="relative z-10">{label}</span>
+                </button>
+              );
+            })}
           </div>
         )}
 
@@ -406,16 +432,24 @@ export function HomeAndSubjects({
           </div>
         ) : detailError ? (
           <ErrorRetryPanel message={detailError} onRetry={() => loadSubjectDetail(selectedSubjectId)} />
-        ) : subjectDetail && subjectSubTab !== 'resources' ? (
-          <SubjectStudyView
-            user={user}
-            subjectId={subjectDetail.subject.id}
-            subjectName={subjectDetail.subject.name}
-            mode={subjectSubTab}
-            onToast={onToast}
-          />
         ) : subjectDetail ? (
-          subjectDetail.sections.length === 0 ? (
+          <AnimatePresence mode="wait" initial={false}>
+            <motion.div
+              key={subjectSubTab}
+              initial={{ opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -4 }}
+              transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
+            >
+              {subjectSubTab !== 'resources' ? (
+                <SubjectStudyView
+                  user={user}
+                  subjectId={subjectDetail.subject.id}
+                  subjectName={subjectDetail.subject.name}
+                  mode={subjectSubTab}
+                  onToast={onToast}
+                />
+              ) : subjectDetail.sections.length === 0 ? (
             <EmptyState
               icon={<Icons.BookOpen className="w-6 h-6" />}
               title="لا توجد أقسام في هذه المادة بعد"
@@ -587,7 +621,9 @@ export function HomeAndSubjects({
                 );
               })}
             </div>
-          )
+          )}
+            </motion.div>
+          </AnimatePresence>
         ) : null}
 
         {/* Edit Material Modal */}
@@ -784,7 +820,7 @@ export function HomeAndSubjects({
             </div>
           )}
         </ModalShell>
-      </div>
+      </motion.div>
     );
   }
 
