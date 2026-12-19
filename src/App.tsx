@@ -1,6 +1,7 @@
 import {useSilentPWAUpdate,useUpdateBlocker} from './hooks/useSilentPWAUpdate';
 import React, { Suspense, lazy, useCallback, useEffect, useState } from 'react';
 import { AnimatePresence, MotionConfig, motion } from 'motion/react';
+import { Toaster, toast as sonnerToast } from 'sonner';
 import {
   ROLE_LABELS,
   type AppPublicConfig,
@@ -97,17 +98,13 @@ export default function App() {
     byteSize?: number;
   } | null>(null);
 
-  const [toast, setToast] = useState<{ msg: string; isError: boolean } | null>(null);
-
   const showToast = useCallback((msg: string, isError = false) => {
-    setToast({ msg, isError });
+    if (isError) {
+      sonnerToast.error(msg);
+    } else {
+      sonnerToast.success(msg);
+    }
   }, []);
-
-  useEffect(() => {
-    if (!toast) return;
-    const id = window.setTimeout(() => setToast(null), 4000);
-    return () => window.clearTimeout(id);
-  }, [toast]);
 
   const forceLogoutWithMessage = useCallback((message: string) => {
     setStoredSessionToken(null);
@@ -802,25 +799,22 @@ export default function App() {
         />
       )}
 
-        {/* Toast Feedback */}
-        <AnimatePresence>
-          {toast && (
-            <motion.div
-              initial={{ opacity: 0, y: 12, scale: 0.96 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: 10, scale: 0.96 }}
-              transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
-              role="status"
-              className={`fixed bottom-20 md:bottom-6 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold shadow-xl border max-w-[90vw] text-center backdrop-blur-xl ${
-                toast.isError
-                  ? 'bg-[var(--error)] text-white border-transparent'
-                  : 'rahhala-glass-panel text-[var(--text-primary)] border-[var(--accent)]/40'
-              }`}
-            >
-              {toast.msg}
-            </motion.div>
-          )}
-        </AnimatePresence>
+        {/* Sleek stacked Toast Feedback (Sonner) */}
+        <Toaster
+          dir="rtl"
+          position="bottom-center"
+          richColors
+          closeButton
+          toastOptions={{
+            style: {
+              fontFamily: "'Cairo', system-ui, sans-serif",
+              borderRadius: '14px',
+              border: '1px solid var(--glass-border)',
+              background: 'var(--bg-elevated)',
+              color: 'var(--text-primary)',
+            },
+          }}
+        />
 
         {/* Modals */}
         <StudyRemindersModal

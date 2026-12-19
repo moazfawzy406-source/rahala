@@ -1,4 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
+import { LivePulseDot, NumberTicker, SpotlightCard } from './MotionPrimitives';
 import type {
   AppPublicConfig,
   AuthUser,
@@ -3406,7 +3408,12 @@ export function MajalisView({
     const today = new Date();
 
     return (
-      <div className="w-full max-w-6xl mx-auto px-3 sm:px-6 py-4 sm:py-8 pb-10">
+      <motion.div
+        initial={{ opacity: 0, y: 10 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
+        className="w-full max-w-6xl mx-auto px-3 sm:px-6 py-4 sm:py-8 pb-10"
+      >
         <div className="rahhala-card overflow-visible border border-[var(--divider)]">
           <div className="relative rounded-t-[20px] bg-gradient-to-br from-[var(--accent-soft)] via-[var(--bg-card)] to-[var(--bg-surface)] px-5 py-6 sm:px-8 sm:py-8">
             <div className="absolute left-6 top-6 hidden md:block opacity-20" aria-hidden="true">
@@ -3414,9 +3421,17 @@ export function MajalisView({
             </div>
             <div className="relative flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
               <div className="max-w-2xl">
-                <div className="inline-flex items-center gap-2 rounded-full bg-[var(--bg-card)]/80 border border-[var(--divider)] px-3 py-1.5 text-xs font-bold text-[var(--accent)]">
-                  <Icons.Video className="w-4 h-4" />
-                  <span>مجالس مذاكرة مباشرة</span>
+                <div className="inline-flex items-center gap-2 rounded-full bg-[var(--bg-card)]/85 border border-[var(--divider)] px-3.5 py-1.5 text-xs font-bold text-[var(--accent)] shadow-sm">
+                  {activeRooms.length > 0 ? <LivePulseDot /> : <Icons.Video className="w-4 h-4" />}
+                  <span>
+                    {activeRooms.length > 0 ? (
+                      <>
+                        <NumberTicker value={activeRooms.length} /> مجلس نشط الآن
+                      </>
+                    ) : (
+                      'مجالس مذاكرة مباشرة'
+                    )}
+                  </span>
                 </div>
                 <h1 className="mt-4 text-2xl sm:text-3xl font-extrabold text-[var(--text-primary)]">
                   اجتماعات مذاكرة آمنة لفريق رحالة
@@ -3428,18 +3443,21 @@ export function MajalisView({
 
               <div className="relative flex flex-col sm:flex-row gap-2.5 shrink-0">
                 <div className="relative">
-                  <button
+                  <motion.button
+                    whileHover={{ y: -1 }}
+                    whileTap={{ scale: 0.97 }}
                     type="button"
                     onClick={() => setNewMenuOpen((v) => !v)}
                     disabled={config.meetingMode === 'unconfigured' || quickBusy !== null}
-                    className="w-full sm:w-auto min-h-[48px] px-5 rounded-2xl bg-[var(--accent)] text-[var(--accent-fg)] font-extrabold flex items-center justify-center gap-2 hover:bg-[var(--accent-hi)] disabled:opacity-60"
+                    className="w-full sm:w-auto min-h-[48px] px-5 rounded-2xl bg-[var(--accent)] text-[var(--accent-fg)] font-extrabold flex items-center justify-center gap-2 hover:bg-[var(--accent-hi)] disabled:opacity-60 shadow-sm"
                     aria-expanded={newMenuOpen}
                   >
                     <Icons.Plus className="w-5 h-5" />
                     <span>{quickBusy ? 'جارٍ التجهيز...' : 'اجتماع جديد'}</span>
-                    <Icons.ChevronDown className="w-4 h-4" />
-                  </button>
-                  {newMenuOpen && (
+                    <Icons.ChevronDown className={`w-4 h-4 transition-transform ${newMenuOpen ? 'rotate-180' : ''}`} />
+                  </motion.button>
+                  <AnimatePresence>
+                    {newMenuOpen && (
                       <>
                         <button
                           type="button"
@@ -3447,9 +3465,12 @@ export function MajalisView({
                           className="fixed inset-0 z-10 cursor-default"
                           onClick={() => setNewMenuOpen(false)}
                         />
-                        <div
-                          
-                          className="absolute z-20 mt-2 w-72 max-w-[calc(100vw-2rem)] rounded-2xl bg-[var(--bg-card)] border border-[var(--divider)] shadow-xl p-2"
+                        <motion.div
+                          initial={{ opacity: 0, y: -6, scale: 0.97 }}
+                          animate={{ opacity: 1, y: 0, scale: 1 }}
+                          exit={{ opacity: 0, y: -6, scale: 0.97 }}
+                          transition={{ type: 'spring', stiffness: 420, damping: 28 }}
+                          className="absolute z-20 mt-2 w-72 max-w-[calc(100vw-2rem)] rounded-2xl bg-[var(--bg-card)] border border-[var(--divider)] shadow-2xl p-2"
                         >
                           <button
                             type="button"
@@ -3487,9 +3508,10 @@ export function MajalisView({
                               <span className="block text-xs text-[var(--text-secondary)] mt-0.5">حدد الاسم والصلاحيات قبل الإنشاء</span>
                             </span>
                           </button>
-                        </div>
+                        </motion.div>
                       </>
                     )}
+                  </AnimatePresence>
                 </div>
 
                 <form onSubmit={handleJoinByInput} className="flex gap-2">
@@ -3654,14 +3676,26 @@ export function MajalisView({
           </div>
         ) : (
           <div className="mt-4 grid grid-cols-1 md:grid-cols-2 gap-4">
-            {visibleRooms.map((room) => {
+            {visibleRooms.map((room, idx) => {
               const isCurrentHost = room.creatorId === user.id;
               const roomSettings = room.settings ?? DEFAULT_ROOM_SETTINGS;
               return (
-                <article
+                <motion.article
                   key={room.id}
-                  className="rahhala-card p-5 border border-[var(--divider)] hover:border-[var(--accent)]/50 transition-colors"
+                  initial={{ opacity: 0, y: 12 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  whileHover={{ y: -3 }}
+                  transition={{
+                    duration: 0.24,
+                    delay: Math.min(idx * 0.04, 0.24),
+                    ease: [0.16, 1, 0.3, 1],
+                  }}
                 >
+                  <SpotlightCard
+                    className={`rahhala-card rahhala-card-interactive p-5 border ${
+                      room.activeCount > 0 ? 'border-[var(--success)]/35' : 'border-[var(--divider)]'
+                    }`}
+                  >
                   <div className="flex items-start justify-between gap-3">
                     <div className="flex items-start gap-3 min-w-0">
                       <div className="w-11 h-11 rounded-2xl bg-[var(--accent-soft)] text-[var(--accent)] flex items-center justify-center shrink-0">
@@ -3675,8 +3709,8 @@ export function MajalisView({
                       </div>
                     </div>
                     {room.activeCount > 0 ? (
-                      <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--success)]/10 px-2.5 py-1 text-[11px] font-extrabold text-[var(--success)] shrink-0">
-                        <span className="w-1.5 h-1.5 rounded-full bg-[var(--success)]" />
+                      <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--success)]/12 px-2.5 py-1 text-[11px] font-extrabold text-[var(--success)] shrink-0">
+                        <LivePulseDot />
                         نشط
                       </span>
                     ) : (
@@ -3737,7 +3771,8 @@ export function MajalisView({
                       </button>
                     )}
                   </div>
-                </article>
+                  </SpotlightCard>
+                </motion.article>
               );
             })}
           </div>
@@ -3865,7 +3900,7 @@ export function MajalisView({
           destructive
           busy={deleteBusy}
         />
-      </div>
+      </motion.div>
     );
   }
 

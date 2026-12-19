@@ -13,6 +13,7 @@ import { formatRemainingCountdown } from '../hooks/useStudyReminders';
 import { ApiError, apiRequest } from '../lib/api';
 import { MATERIAL_KIND_LABELS } from '../lib/formatters';
 import { Icons, SubjectIcon } from './Icons';
+import { NumberTicker, SpotlightCard } from './MotionPrimitives';
 import { SubjectStudyView } from './SubjectStudyView';
 import { ConfirmDialog, EmptyState, ErrorRetryPanel, ModalShell, SubjectGridSkeleton } from './UI';
 
@@ -827,13 +828,13 @@ export function HomeAndSubjects({
   // HOME SCREEN
   return (
     <div className="space-y-6">
-      {/* Greeting Hero Glass Card */}
+      {/* Greeting Hero Glass Card with Spotlight */}
       <motion.section
-        initial={{ opacity: 0, y: 8 }}
+        initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-        className="rahhala-card p-5 sm:p-6 relative overflow-hidden"
+        transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
       >
+        <SpotlightCard className="rahhala-card p-5 sm:p-6">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute -top-20 -left-20 w-56 h-56 rounded-full blur-3xl opacity-25"
@@ -868,9 +869,10 @@ export function HomeAndSubjects({
               </span>
             </span>
             {activeReminderCount > 0 && (
-              <span className="text-xs font-extrabold text-[var(--accent)] tabular-nums shrink-0">
-                {activeReminderCount}
-              </span>
+              <NumberTicker
+                value={activeReminderCount}
+                className="text-xs font-extrabold text-[var(--accent)] shrink-0"
+              />
             )}
           </motion.button>
 
@@ -889,9 +891,10 @@ export function HomeAndSubjects({
               </span>
             </span>
             {unreadChatCount > 0 && (
-              <span className="text-xs font-extrabold text-[var(--accent)] tabular-nums">
-                {unreadChatCount}
-              </span>
+              <NumberTicker
+                value={unreadChatCount}
+                className="text-xs font-extrabold text-[var(--accent)]"
+              />
             )}
           </motion.button>
 
@@ -991,6 +994,7 @@ export function HomeAndSubjects({
             </button>
           </div>
         )}
+        </SpotlightCard>
       </motion.section>
 
       <div data-pinned="subjects-search" className="rahhala-sticky-toolbar flex flex-wrap items-center justify-between gap-2">
@@ -1070,7 +1074,7 @@ export function HomeAndSubjects({
             المواد الدراسية
           </h2>
           <span className="text-xs font-semibold text-[var(--text-secondary)] tabular-nums">
-            {filteredSubjects.length} مادة
+            <NumberTicker value={filteredSubjects.length} /> مادة
           </span>
         </div>
 
