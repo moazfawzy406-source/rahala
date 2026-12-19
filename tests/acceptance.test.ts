@@ -1682,21 +1682,36 @@ describe('Rahhala Full-Stack Acceptance Suite', () => {
       body: JSON.stringify({ username: 'stu_b', password: 'Pass12345' }),
     });
 
-    // Student blocked from admin endpoints
-    expect((await stuA.json('/api/study/units', { method: 'POST', body: JSON.stringify({ subjectId: 'subj_fiqh', title: 'ممنوع' }) })).status).toBe(403);
-    expect((await stuA.json('/api/quizzes/questions?subjectId=subj_fiqh')).status).toBe(403);
+    // Create two real subjects for Test P so it never relies on hardcoded seed IDs
+    const sFiqhRes = await owner.json('/api/resources/subjects', {
+      method: 'POST',
+      body: JSON.stringify({ name: 'فقه تجريبي للاختبار', accentColor: '#5FBF8F', iconName: 'book-open' }),
+    });
+    expect(sFiqhRes.status).toBe(201);
+    const subjFiqhId = sFiqhRes.data.subject.id as string;
 
-    // Owner creates unit in subj_fiqh and another unit in subj_balagha
+    const sBalaghaRes = await owner.json('/api/resources/subjects', {
+      method: 'POST',
+      body: JSON.stringify({ name: 'بلاغة تجريبية للاختبار', accentColor: '#7C93C3', iconName: 'book-open' }),
+    });
+    expect(sBalaghaRes.status).toBe(201);
+    const subjBalaghaId = sBalaghaRes.data.subject.id as string;
+
+    // Student blocked from admin endpoints
+    expect((await stuA.json('/api/study/units', { method: 'POST', body: JSON.stringify({ subjectId: subjFiqhId, title: 'ممنوع' }) })).status).toBe(403);
+    expect((await stuA.json(`/api/quizzes/questions?subjectId=${subjFiqhId}`)).status).toBe(403);
+
+    // Owner creates unit in subjFiqhId and another unit in subjBalaghaId
     const u1 = await owner.json('/api/study/units', {
       method: 'POST',
-      body: JSON.stringify({ subjectId: 'subj_fiqh', title: 'المحاضرة الأولى', unitNumber: 1, isPublished: true }),
+      body: JSON.stringify({ subjectId: subjFiqhId, title: 'المحاضرة الأولى', unitNumber: 1, isPublished: true }),
     });
     expect(u1.status).toBe(201);
     const unitId = u1.data.unit.id;
 
     const uOther = await owner.json('/api/study/units', {
       method: 'POST',
-      body: JSON.stringify({ subjectId: 'subj_balagha', title: 'محاضرة بلاغة', isPublished: true }),
+      body: JSON.stringify({ subjectId: subjBalaghaId, title: 'محاضرة بلاغة', isPublished: true }),
     });
     expect(uOther.status).toBe(201);
 
@@ -1756,7 +1771,7 @@ describe('Rahhala Full-Stack Acceptance Suite', () => {
         await owner.json('/api/quizzes/questions/import', {
           method: 'POST',
           body: JSON.stringify({
-            subjectId: 'subj_fiqh',
+            subjectId: subjFiqhId,
             questions: [
               { questionType: 'true_false', prompt: 'سؤال خاطئ', options: ['صح', 'خطأ', 'ربما'], correctIndex: 0 },
             ],
@@ -1769,7 +1784,7 @@ describe('Rahhala Full-Stack Acceptance Suite', () => {
     const imp = await owner.json('/api/quizzes/questions/import', {
       method: 'POST',
       body: JSON.stringify({
-        subjectId: 'subj_fiqh',
+        subjectId: subjFiqhId,
         unitId,
         questions: [
           { questionType: 'mcq', difficulty: 'easy', topic: 'موضوع١', prompt: 'سؤال ١', options: ['أ', 'ب', 'ج'], correctIndex: 0, explanation: 'شرح ١' },
@@ -1789,7 +1804,7 @@ describe('Rahhala Full-Stack Acceptance Suite', () => {
       (
         await owner.json('/api/quizzes', {
           method: 'POST',
-          body: JSON.stringify({ subjectId: 'subj_fiqh', unitId: uOther.data.unit.id, title: 'اختبار متعارض', questionIds: [q1Id, q2Id] }),
+          body: JSON.stringify({ subjectId: subjFiqhId, unitId: uOther.data.unit.id, title: 'اختبار متعارض', questionIds: [q1Id, q2Id] }),
         })
       ).status
     ).toBe(400);
@@ -1798,7 +1813,7 @@ describe('Rahhala Full-Stack Acceptance Suite', () => {
     const quizRes = await owner.json('/api/quizzes', {
       method: 'POST',
       body: JSON.stringify({
-        subjectId: 'subj_fiqh',
+        subjectId: subjFiqhId,
         unitId,
         title: 'اختبار زمني',
         timeLimitMinutes: 5,
@@ -1812,7 +1827,7 @@ describe('Rahhala Full-Stack Acceptance Suite', () => {
     // Student A starts timed exam; answer q1 right, q2 wrong; delete q3; submit -> 1/2 = 50% (NOT 1/3!)
     const attRes = await stuA.json('/api/quizzes/attempts', {
       method: 'POST',
-      body: JSON.stringify({ subjectId: 'subj_fiqh', quizId, mode: 'exam' }),
+      body: JSON.stringify({ subjectId: subjFiqhId, quizId, mode: 'exam' }),
     });
     expect(attRes.status).toBe(201);
     const attId = attRes.data.attempt.id;
@@ -1830,13 +1845,13 @@ describe('Rahhala Full-Stack Acceptance Suite', () => {
     expect(subRes.data.attempt.scorePercent).toBe(50);
 
     // Student A has 1 active mistake (q2); Student B has 0
-    expect((await stuA.json('/api/quizzes/mistakes?subjectId=subj_fiqh')).data.mistakes.length).toBe(1);
-    expect((await stuB.json('/api/quizzes/mistakes?subjectId=subj_fiqh')).data.mistakes.length).toBe(0);
+    expect((await stuA.json(`/api/quizzes/mistakes?subjectId=${subjFiqhId}`)).data.mistakes.length).toBe(1);
+    expect((await stuB.json(`/api/quizzes/mistakes?subjectId=${subjFiqhId}`)).data.mistakes.length).toBe(0);
 
     // Student A masters q2 in a mistakes_review attempt -> active mistakes clears to 0!
     const revStart = await stuA.json('/api/quizzes/attempts', {
       method: 'POST',
-      body: JSON.stringify({ subjectId: 'subj_fiqh', mode: 'mistakes_review' }),
+      body: JSON.stringify({ subjectId: subjFiqhId, mode: 'mistakes_review' }),
     });
     expect(revStart.status).toBe(201);
     expect(revStart.data.attempt.questions.length).toBe(1);
@@ -1845,13 +1860,13 @@ describe('Rahhala Full-Stack Acceptance Suite', () => {
       body: JSON.stringify({ questionId: q2Id, selectedIndex: 0 }),
     });
     await stuA.json(`/api/quizzes/attempts/${revStart.data.attempt.id}/submit`, { method: 'POST' });
-    expect((await stuA.json('/api/quizzes/mistakes?subjectId=subj_fiqh')).data.mistakes.length).toBe(0);
-    expect((await stuA.json('/api/study/my-progress?subjectId=subj_fiqh')).data.progress[0].weakTopics.length).toBe(0);
+    expect((await stuA.json(`/api/quizzes/mistakes?subjectId=${subjFiqhId}`)).data.mistakes.length).toBe(0);
+    expect((await stuA.json(`/api/study/my-progress?subjectId=${subjFiqhId}`)).data.progress[0].weakTopics.length).toBe(0);
 
     // Time limit enforcement on server
     const expAtt = await stuA.json('/api/quizzes/attempts', {
       method: 'POST',
-      body: JSON.stringify({ subjectId: 'subj_fiqh', quizId, mode: 'exam' }),
+      body: JSON.stringify({ subjectId: subjFiqhId, quizId, mode: 'exam' }),
     });
     ctx.db.prepare('UPDATE quiz_attempts SET started_at = ? WHERE id = ?').run(Date.now() - 10 * 60_000, expAtt.data.attempt.id);
     const lateAns = await stuA.json(`/api/quizzes/attempts/${expAtt.data.attempt.id}/answer`, {
