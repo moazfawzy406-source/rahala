@@ -13,6 +13,7 @@ import { formatRemainingCountdown } from '../hooks/useStudyReminders';
 import { ApiError, apiRequest } from '../lib/api';
 import { MATERIAL_KIND_LABELS } from '../lib/formatters';
 import { Icons, SubjectIcon } from './Icons';
+import { SubjectStudyView } from './SubjectStudyView';
 import { ConfirmDialog, EmptyState, ErrorRetryPanel, ModalShell, SubjectGridSkeleton } from './UI';
 
 function renderMaterialKindIcon(kind: MaterialKind) {
@@ -108,6 +109,7 @@ export function HomeAndSubjects({
   const [detailLoading, setDetailLoading] = useState(false);
   const [detailError, setDetailError] = useState<string | null>(null);
   const [collapsedSections, setCollapsedSections] = useState<Record<string, boolean>>({});
+  const [subjectSubTab, setSubjectSubTab] = useState<'resources' | 'study' | 'quizzes'>('study');
 
   // Resource edit/delete/menu modals (admin/owner)
   const [editingMaterial, setEditingMaterial] = useState<MaterialRecord | null>(null);
@@ -371,6 +373,31 @@ export function HomeAndSubjects({
           </div>
         </div>
 
+        {subjectDetail && (
+          <div className="flex items-center gap-1.5 p-1 rounded-2xl bg-[var(--bg-card)] border border-[var(--divider)] w-fit">
+            {(
+              [
+                { id: 'study', label: 'المذاكرة' },
+                { id: 'quizzes', label: 'الاختبارات' },
+                { id: 'resources', label: 'المصادر' },
+              ] as const
+            ).map((t) => (
+              <button
+                key={t.id}
+                type="button"
+                onClick={() => setSubjectSubTab(t.id)}
+                className={`min-h-[38px] px-4 rounded-xl text-xs font-extrabold transition-colors ${
+                  subjectSubTab === t.id
+                    ? 'bg-[var(--accent)] text-[var(--accent-fg)]'
+                    : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                }`}
+              >
+                {t.label}
+              </button>
+            ))}
+          </div>
+        )}
+
         {detailLoading ? (
           <div className="space-y-3">
             {[1, 2, 3].map((k) => (
@@ -379,6 +406,14 @@ export function HomeAndSubjects({
           </div>
         ) : detailError ? (
           <ErrorRetryPanel message={detailError} onRetry={() => loadSubjectDetail(selectedSubjectId)} />
+        ) : subjectDetail && subjectSubTab !== 'resources' ? (
+          <SubjectStudyView
+            user={user}
+            subjectId={subjectDetail.subject.id}
+            subjectName={subjectDetail.subject.name}
+            mode={subjectSubTab}
+            onToast={onToast}
+          />
         ) : subjectDetail ? (
           subjectDetail.sections.length === 0 ? (
             <EmptyState
