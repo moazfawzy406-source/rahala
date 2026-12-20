@@ -4,6 +4,7 @@ import type { StudyChallengeRecord, SubjectRecord } from '../../shared/types';
 import { useWebSocket } from '../hooks/useWebSocket';
 import { ApiError, apiRequest } from '../lib/api';
 import { Icons } from './Icons';
+import { WavyTwoTonePanel } from './WavePrimitives';
 import { Avatar, ConfirmDialog, EmptyState, ErrorRetryPanel, ModalShell } from './UI';
 
 type ChallengeFilter = 'active' | 'mine' | 'ended';
@@ -240,7 +241,8 @@ export function StudyChallengesSection({
           <div
             role="group"
             aria-label="تصفية التحديات"
-            className="inline-flex p-1 rounded-xl bg-[var(--bg-surface)] border border-[var(--divider)]"
+            className="inline-flex p-1 rounded-full shadow-sm"
+            style={{ backgroundColor: 'var(--ocean-pill-idle-bg)' }}
           >
             {(
               [
@@ -248,29 +250,35 @@ export function StudyChallengesSection({
                 { id: 'mine', label: 'تحدياتي' },
                 { id: 'ended', label: 'المنتهية' },
               ] as const
-            ).map((tab) => (
-              <button
-                key={tab.id}
-                type="button"
-                aria-pressed={filter === tab.id}
-                onClick={() => setFilter(tab.id)}
-                className={`min-h-[36px] px-3 py-1 rounded-lg text-xs font-bold transition-colors whitespace-nowrap shrink-0 ${
-                  filter === tab.id
-                    ? 'bg-[var(--accent)] text-[var(--accent-fg)]'
-                    : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
-                }`}
-              >
-                {tab.label}
-              </button>
-            ))}
+            ).map((tab) => {
+              const active = filter === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => setFilter(tab.id)}
+                  className="min-h-[34px] px-3.5 rounded-full text-xs font-extrabold transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                  style={{
+                    backgroundColor: active ? 'var(--ocean-pill-active-bg)' : 'transparent',
+                    color: active ? 'var(--ocean-pill-active-fg)' : 'var(--ocean-pill-idle-fg)',
+                  }}
+                >
+                  {tab.label}
+                </button>
+              );
+            })}
           </div>
 
           <button
             type="button"
             onClick={() => setCreateOpen(true)}
-            className="min-h-[42px] px-4 py-2 rounded-xl bg-[var(--accent)] text-[var(--accent-fg)] text-xs sm:text-sm font-bold flex items-center gap-1.5 hover:bg-[var(--accent-hi)] transition-colors whitespace-nowrap shrink-0"
+            className="min-h-[38px] px-5 rounded-full text-xs sm:text-sm font-extrabold flex items-center gap-1.5 shadow-sm whitespace-nowrap shrink-0 cursor-pointer"
+            style={{
+              backgroundColor: 'var(--ocean-pill-bg)',
+              color: 'var(--ocean-pill-fg)',
+            }}
           >
-            <Icons.Plus className="w-4 h-4" />
             <span>إنشاء تحدي</span>
           </button>
         </div>
@@ -288,41 +296,52 @@ export function StudyChallengesSection({
           <ErrorRetryPanel message={error} onRetry={() => void loadChallenges(false)} />
         </div>
       ) : visibleChallenges.length === 0 ? (
-        <div className="rahhala-card p-6 sm:p-8">
-          <EmptyState
-            icon={<Icons.Trophy className="w-6 h-6" />}
-            title={
-              filter === 'mine'
-                ? 'لم تنضم إلى أي تحدي بعد'
-                : filter === 'ended'
-                ? 'لا توجد تحديات منتهية'
-                : 'لا توجد تحديات مذاكرة نشطة حالياً'
-            }
-            subtitle={
-              filter === 'mine'
-                ? 'انضم لأحد التحديات النشطة أو أنشئ تحدياً جديداً ليدخل زملاؤك معك.'
-                : 'أنشئ تحدي مذاكرة لمادة معينة وحدد عدد الساعات المستهدف ليتنافس الزملاء معاً.'
-            }
-          />
-          <div className="mt-4 flex justify-center gap-2.5">
-            {filter !== 'active' && (
+        <WavyTwoTonePanel
+          topContent={
+            <div className="py-6 sm:py-8 text-center space-y-2">
+              <div className="text-xl sm:text-2xl font-extrabold text-white">
+                {filter === 'mine'
+                  ? 'لم تنضم إلى أي تحدي بعد'
+                  : filter === 'ended'
+                  ? 'لا توجد تحديات منتهية'
+                  : 'لا توجد تحديات مذاكرة نشطة حاليًا'}
+              </div>
+              <p className="text-xs sm:text-sm text-white/85 max-w-md mx-auto">
+                {filter === 'mine'
+                  ? 'انضم لأحد التحديات النشطة أو أنشئ تحديًا جديدًا.'
+                  : 'أنشئ تحدي مذاكرة لمادة معينة وحدد عدد الساعات المستهدف.'}
+              </p>
+            </div>
+          }
+          bottomContent={
+            <div className="flex flex-wrap justify-center gap-2.5 py-2">
+              {filter !== 'active' && (
+                <button
+                  type="button"
+                  onClick={() => setFilter('active')}
+                  className="min-h-[40px] px-5 rounded-full text-xs sm:text-sm font-extrabold cursor-pointer"
+                  style={{
+                    backgroundColor: 'var(--ocean-pill-idle-bg)',
+                    color: 'var(--ocean-pill-idle-fg)',
+                  }}
+                >
+                  عرض التحديات النشطة
+                </button>
+              )}
               <button
                 type="button"
-                onClick={() => setFilter('active')}
-                className="min-h-[42px] px-4 rounded-xl rahhala-glass-pill text-xs font-bold text-[var(--text-primary)] hover:border-[var(--accent)]"
+                onClick={() => setCreateOpen(true)}
+                className="min-h-[40px] px-6 rounded-full text-xs sm:text-sm font-extrabold shadow-sm cursor-pointer"
+                style={{
+                  backgroundColor: 'var(--ocean-pill-bg)',
+                  color: 'var(--ocean-pill-fg)',
+                }}
               >
-                عرض التحديات النشطة
+                إنشاء أول تحدي
               </button>
-            )}
-            <button
-              type="button"
-              onClick={() => setCreateOpen(true)}
-              className="min-h-[42px] px-5 rounded-xl bg-[var(--accent)] text-[var(--accent-fg)] text-xs sm:text-sm font-bold hover:bg-[var(--accent-hi)]"
-            >
-              إنشاء أول تحدي
-            </button>
-          </div>
-        </div>
+            </div>
+          }
+        />
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
           {visibleChallenges.map((challenge) => {

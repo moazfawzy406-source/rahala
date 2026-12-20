@@ -18,6 +18,7 @@ import { FEATURE_FLAGS } from '../lib/features';
 import { Icons, SubjectIcon } from './Icons';
 import { NumberTicker, SpotlightCard } from './MotionPrimitives';
 import { SubjectStudyView } from './SubjectStudyView';
+import { WavyHeroCard, WavySubjectCard, AnimatedWaveBand } from './WavePrimitives';
 import { ConfirmDialog, EmptyState, ErrorRetryPanel, ModalShell, SubjectGridSkeleton } from './UI';
 
 function renderMaterialKindIcon(kind: MaterialKind) {
@@ -353,18 +354,14 @@ export function HomeAndSubjects({
             className="absolute inset-0 pointer-events-none"
             style={{ backgroundColor: 'var(--illus-wave)' }}
           />
-          {/* Organic double-crest bottom wave curving into the airy gradient */}
-          <svg
-            aria-hidden="true"
-            viewBox="0 0 1440 160"
-            preserveAspectRatio="none"
-            className="absolute bottom-[-1px] left-0 right-0 w-full h-[64px] sm:h-[82px] pointer-events-none"
-          >
-            <path
-              d="M0,48 C90,96 200,118 320,86 C430,56 490,26 600,48 C705,70 790,114 910,94 C1030,74 1110,20 1235,38 C1325,52 1385,78 1440,86 L1440,160 L0,160 Z"
+          {/* Animated double-layer ocean wave bottom edge */}
+          <div className="absolute -bottom-px left-0 right-0 pointer-events-none z-0">
+            <AnimatedWaveBand
               fill="var(--illus-page-top)"
+              backFill="var(--ocean-sky-soft)"
+              heightClass="h-10 sm:h-12"
             />
-          </svg>
+          </div>
 
           <div className="relative z-10 flex flex-wrap items-center justify-between gap-3">
             {/* Right side (RTL): Back Chevron + Bold Subject Title */}
@@ -984,217 +981,104 @@ export function HomeAndSubjects({
     );
   }
 
-  // HOME SCREEN
+  // HOME SCREEN — Exact Artboards 1 (Desktop) & 5 (Mobile) with Animated Ocean Waves
+  const ORDERED_SUBJECT_SPECS = [
+    { label: 'الملل والنحل', keys: ['ملل', 'نحل'] },
+    { label: 'اللغة العربية (نحو وصرف)', keys: ['نحو', 'صرف', 'عربية'] },
+    { label: 'النظم الإسلامية', keys: ['نظم'] },
+    { label: 'الفلسفة', keys: ['فلسف'] },
+    { label: 'التفسير وعلوم القرآن', keys: ['تفسير', 'قرآن', 'قران'] },
+    { label: 'السيرة النبوية وتاريخ الخلفاء', keys: ['خلفاء', 'سيرة', 'سيره'] },
+    { label: 'التوحيد', keys: ['توحيد'] },
+  ];
+
+  const normAr = (val: string) =>
+    val.replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').toLowerCase();
+
+  const orderedCards = (() => {
+    const used = new Set<string>();
+    const out: Array<{ subject: SubjectRecord; displayTitle: string }> = [];
+    for (const spec of ORDERED_SUBJECT_SPECS) {
+      const hit = subjects.find(
+        (s) => !used.has(s.id) && spec.keys.some((k) => normAr(s.name).includes(normAr(k)))
+      );
+      if (hit) {
+        used.add(hit.id);
+        out.push({ subject: hit, displayTitle: spec.label });
+      }
+    }
+    for (const s of subjects) {
+      if (!used.has(s.id)) out.push({ subject: s, displayTitle: s.name });
+    }
+    return out;
+  })();
+
+  const topRowCards = orderedCards.slice(0, 4);
+  const bottomRowCards = orderedCards.slice(4);
+
   return (
     <div className="space-y-6">
-      {/* Bold Cobalt × Azure × Sky Bento Hero Banner */}
+      {/* Wavy Deep Cobalt Hero Banner (matching Artboards 1 & 5) */}
       <motion.section
-        initial={{ opacity: 0, y: 18, scale: 0.98 }}
-        animate={{ opacity: 1, y: 0, scale: 1 }}
-        transition={{ type: 'spring', stiffness: 280, damping: 26 }}
+        initial={{ opacity: 0, y: 14 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
       >
-        <SpotlightCard
-          spotlightOpacity={0.22}
-          className="rahhala-hero-banner rounded-[28px] p-6 sm:p-8"
-        >
-        <motion.div
-          aria-hidden="true"
-          animate={{ x: [0, 18, 0], y: [0, -12, 0] }}
-          transition={{ duration: 9, repeat: Infinity, ease: 'easeInOut' }}
-          className="pointer-events-none absolute -top-24 -left-16 w-72 h-72 rounded-full blur-3xl opacity-35"
-          style={{ background: '#4BB8FA' }}
-        />
-        <motion.div
-          aria-hidden="true"
-          animate={{ x: [0, -14, 0], y: [0, 16, 0] }}
-          transition={{ duration: 11, repeat: Infinity, ease: 'easeInOut' }}
-          className="pointer-events-none absolute -bottom-24 -right-12 w-64 h-64 rounded-full blur-3xl opacity-25"
-          style={{ background: '#C4E2F5' }}
-        />
-        <div className="relative flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div>
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#4BB8FA]/22 border border-[#C4E2F5]/45 text-[#FFFFFF] text-[11px] font-extrabold mb-3">
+        <WavyHeroCard className="bg-[var(--ocean-cobalt)]">
+          <div className="text-center sm:text-right space-y-2.5">
+            <span
+              className="inline-flex items-center px-3.5 py-1 rounded-full text-[11px] sm:text-xs font-extrabold shadow-sm"
+              style={{ backgroundColor: 'var(--ocean-azure)', color: '#FFFFFF' }}
+            >
               منصة الدفعة الدراسية
             </span>
-            <h1 className="font-display text-3xl sm:text-4xl font-bold text-[#FFFFFF] leading-tight">
-              أهلًا بعودتك <span className="text-[#C4E2F5]">{user.displayName}</span>
+            <h1 className="text-2xl sm:text-4xl font-extrabold text-white leading-tight">
+              أهلًا بعودتك {user.displayName}
             </h1>
-            <p className="text-sm sm:text-base text-[#C4E2F5] mt-1.5">
-              كل محاضراتك، تفريغاتك، ملخصاتك، واختباراتك في مكان واحد
-            </p>
           </div>
-        </div>
 
-        {/* Tactile Bento Quick Actions (balanced grid when Chat/Majalis hidden) */}
-        <div
-          className={`relative grid gap-3 mt-6 ${
-            FEATURE_FLAGS.chat && FEATURE_FLAGS.majalis
-              ? 'grid-cols-2 sm:grid-cols-4'
-              : 'grid-cols-1 sm:grid-cols-3'
-          }`}
-        >
-          <motion.button
-            type="button"
-            whileHover={{ y: -4, scale: 1.02 }}
-            whileTap={{ scale: 0.96 }}
-            transition={{ type: 'spring', stiffness: 400, damping: 24 }}
-            onClick={() => onOpenReminders(null)}
-            className="min-h-[60px] px-4 py-3.5 rounded-2xl bg-white/12 hover:bg-[#4BB8FA]/28 backdrop-blur-md border border-[#C4E2F5]/30 hover:border-[#FFFFFF] flex items-center justify-between gap-2 text-right transition-colors"
-          >
-            <span className="flex items-center gap-2.5 min-w-0">
-              <Icons.AlarmClock className="w-5 h-5 text-[#C4E2F5] shrink-0" />
-              <span className="text-xs sm:text-sm font-extrabold text-[#FFFFFF] truncate">
-                منبه المذاكرة
-              </span>
-            </span>
-            {activeReminderCount > 0 && (
-              <NumberTicker
-                value={activeReminderCount}
-                className="text-xs font-extrabold text-[#FFFFFF] shrink-0"
-              />
-            )}
-          </motion.button>
-
-          {FEATURE_FLAGS.chat && (
+          {/* 3 Wavy Azure Quick-Action Buttons (Desktop: 1×3 | Mobile: 2 top + حسابي centered) */}
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4 mt-6 sm:mt-7">
             <motion.button
               type="button"
-              whileHover={{ y: -4, scale: 1.02 }}
+              whileHover={{ y: -2, scale: 1.02 }}
               whileTap={{ scale: 0.96 }}
-              transition={{ type: 'spring', stiffness: 400, damping: 24 }}
-              onClick={() => onNavigateTab('chat')}
-              className="min-h-[60px] px-4 py-3.5 rounded-2xl bg-white/12 hover:bg-[#4BB8FA]/28 backdrop-blur-md border border-[#C4E2F5]/30 hover:border-[#FFFFFF] flex items-center justify-between gap-2 text-right transition-colors"
+              onClick={() => onNavigateTab('dashboard')}
+              className="relative overflow-hidden min-h-[50px] sm:min-h-[54px] px-4 rounded-2xl font-extrabold text-sm sm:text-[17px] text-white shadow-md cursor-pointer flex items-center justify-center"
+              style={{ backgroundColor: 'var(--ocean-azure)' }}
             >
-              <span className="flex items-center gap-2.5">
-                <Icons.MessageSquare className="w-5 h-5 text-[#C4E2F5] shrink-0" />
-                <span className="text-xs sm:text-sm font-extrabold text-[#FFFFFF]">
-                  المحادثة
-                </span>
-              </span>
-              {unreadChatCount > 0 && (
-                <NumberTicker
-                  value={unreadChatCount}
-                  className="text-xs font-extrabold text-[#FFFFFF]"
-                />
+              <span className="relative z-10">لوحة الإنجاز</span>
+            </motion.button>
+
+            <motion.button
+              type="button"
+              whileHover={{ y: -2, scale: 1.02 }}
+              whileTap={{ scale: 0.96 }}
+              onClick={() => onOpenReminders(null)}
+              className="relative overflow-hidden min-h-[50px] sm:min-h-[54px] px-4 rounded-2xl font-extrabold text-sm sm:text-[17px] text-white shadow-md cursor-pointer flex items-center justify-center gap-2"
+              style={{ backgroundColor: 'var(--ocean-azure)' }}
+            >
+              <span className="relative z-10">منبه المذاكرة</span>
+              {activeReminderCount > 0 && (
+                <NumberTicker value={activeReminderCount} className="relative z-10 text-xs opacity-90" />
               )}
             </motion.button>
-          )}
 
-          {FEATURE_FLAGS.majalis ? (
             <motion.button
               type="button"
-              whileHover={{ y: -4, scale: 1.02 }}
+              whileHover={{ y: -2, scale: 1.02 }}
               whileTap={{ scale: 0.96 }}
-              transition={{ type: 'spring', stiffness: 400, damping: 24 }}
-              onClick={() => onNavigateTab('majalis')}
-              className="min-h-[60px] px-4 py-3.5 rounded-2xl bg-white/12 hover:bg-[#4BB8FA]/28 backdrop-blur-md border border-[#C4E2F5]/30 hover:border-[#FFFFFF] flex items-center gap-2.5 text-right transition-colors"
+              onClick={() => onNavigateTab('account')}
+              className="col-span-2 sm:col-span-1 w-[58%] sm:w-full mx-auto relative overflow-hidden min-h-[50px] sm:min-h-[54px] px-4 rounded-2xl font-extrabold text-sm sm:text-[17px] text-white shadow-md cursor-pointer flex items-center justify-center"
+              style={{ backgroundColor: 'var(--ocean-azure)' }}
             >
-              <Icons.Video className="w-5 h-5 text-[#C4E2F5] shrink-0" />
-              <span className="text-xs sm:text-sm font-extrabold text-[#FFFFFF]">
-                مجالس المذاكرة
-              </span>
+              <span className="relative z-10">حسابي</span>
             </motion.button>
-          ) : (
-            <motion.button
-              type="button"
-              whileHover={{ y: -4, scale: 1.02 }}
-              whileTap={{ scale: 0.96 }}
-              transition={{ type: 'spring', stiffness: 400, damping: 24 }}
-              onClick={() => onNavigateTab('dashboard')}
-              className="min-h-[60px] px-4 py-3.5 rounded-2xl bg-white/12 hover:bg-[#4BB8FA]/28 backdrop-blur-md border border-[#C4E2F5]/30 hover:border-[#FFFFFF] flex items-center gap-2.5 text-right transition-colors"
-            >
-              <Icons.BarChart className="w-5 h-5 text-[#C4E2F5] shrink-0" />
-              <span className="text-xs sm:text-sm font-extrabold text-[#FFFFFF]">
-                لوحة الإنجاز
-              </span>
-            </motion.button>
-          )}
-
-          <motion.button
-            type="button"
-            whileHover={{ y: -4, scale: 1.02 }}
-            whileTap={{ scale: 0.96 }}
-            transition={{ type: 'spring', stiffness: 400, damping: 24 }}
-            onClick={() => onNavigateTab('account')}
-            className="min-h-[60px] px-4 py-3.5 rounded-2xl bg-white/12 hover:bg-[#4BB8FA]/28 backdrop-blur-md border border-[#C4E2F5]/30 hover:border-[#FFFFFF] flex items-center gap-2.5 text-right transition-colors"
-          >
-            <Icons.User className="w-5 h-5 text-[#C4E2F5] shrink-0" />
-            <span className="text-xs sm:text-sm font-extrabold text-[#FFFFFF]">
-              حسابي
-            </span>
-          </motion.button>
-        </div>
-
-        {/* Upcoming Study Reminder Strip */}
-        <div className="relative mt-5 pt-3.5 border-t border-[#C4E2F5]/22 flex flex-wrap items-center justify-between gap-2 text-xs">
-          {nextReminder ? (
-            <>
-              <div className="flex items-center gap-2 min-w-0">
-                <span
-                  className="w-2.5 h-2.5 rounded-full shrink-0"
-                  style={{
-                    backgroundColor: getSubjectColor
-                      ? getSubjectColor(nextReminder.subjectId)
-                      : '#4BB8FA',
-                  }}
-                  aria-hidden="true"
-                />
-                <span className="text-[#C4E2F5]">المنبه القادم:</span>
-                <span className="font-bold text-[#FFFFFF] truncate">
-                  {nextReminder.subjectName}
-                </span>
-                <span aria-hidden="true" className="text-[#C4E2F5]/60">·</span>
-                <span className="font-extrabold text-[#FFFFFF] tabular-nums">
-                  {formatRemainingCountdown(nextReminder.remindAt, nowTick)}
-                </span>
-              </div>
-              <button
-                type="button"
-                onClick={() => onOpenReminders(nextReminder.subjectId)}
-                className="font-bold text-[#C4E2F5] hover:text-white hover:underline whitespace-nowrap"
-              >
-                إدارة التذكيرات
-              </button>
-            </>
-          ) : (
-            <>
-              <div className="flex items-center gap-2 text-[#C4E2F5]">
-                <Icons.Clock className="w-4 h-4 text-[#4BB8FA] shrink-0" />
-                <span>اضبط منبهاً لمادة معينة ليتم تنبيهك داخل الموقع في موعد المذاكرة.</span>
-              </div>
-              <button
-                type="button"
-                onClick={() => onOpenReminders(null)}
-                className="font-bold text-[#FFFFFF] hover:underline whitespace-nowrap"
-              >
-                + ضبط منبه جديد
-              </button>
-            </>
-          )}
-        </div>
-        {/* Resume Last Study Quick Strip */}
-        {lastStudy && subjects.some((s) => s.id === lastStudy.subjectId) && (
-          <div className="relative mt-3 pt-3 border-t border-[#C4E2F5]/22 flex flex-wrap items-center justify-between gap-2 text-xs">
-            <div className="flex items-center gap-2 min-w-0">
-              <Icons.BookOpen className="w-4 h-4 text-[#4BB8FA] shrink-0" />
-              <span className="text-[#C4E2F5]">أكمل من حيث توقفت:</span>
-              <span className="font-bold text-[#FFFFFF] truncate">
-                {lastStudy.subjectName}
-                {lastStudy.materialTitle ? ` · ${lastStudy.materialTitle}` : ''}
-              </span>
-            </div>
-            <button
-              type="button"
-              onClick={() => onSelectSubject(lastStudy.subjectId)}
-              className="font-bold text-[#FFFFFF] hover:underline whitespace-nowrap"
-            >
-              فتح المادة
-            </button>
           </div>
-        )}
-        </SpotlightCard>
+        </WavyHeroCard>
       </motion.section>
 
-      {/* Live Year 2 Exam Schedule Countdown */}
+      {/* Wavy Azure Ribbon: الامتحان القادم */}
       {subjects.length > 0 && (
         <ExamCountdownBanner
           subjects={subjects}
@@ -1203,148 +1087,93 @@ export function HomeAndSubjects({
         />
       )}
 
-      <div data-pinned="subjects-search" className="rahhala-sticky-toolbar flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-sm font-extrabold">المواد الدراسية</h2>
-          <div className="relative w-full sm:w-72">
-            <Icons.Search className="w-4 h-4 text-[var(--text-secondary)] absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-            <input
-              type="search"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="ابحث في المواد والملخصات…"
-              aria-label="ابحث في المواد والمحتوى الدراسي"
-              className="rahhala-input w-full pr-10 pl-3.5 py-2"
-            />
-          </div>
-      </div>
-      {/* Cross-Subject Material Search Results when searching */}
-      {search.trim().length > 0 && (
-        <section aria-labelledby="material-search-heading" className="rahhala-card p-4 sm:p-5 space-y-3">
-          <div className="flex items-center justify-between">
-            <h2 id="material-search-heading" className="text-sm sm:text-base font-extrabold text-[var(--text-primary)]">
-              نتائج البحث داخل الدروس والملخصات
-            </h2>
-            <span className="text-xs text-[var(--text-secondary)] tabular-nums">
-              {materialSearchLoading ? 'جاري البحث…' : `${materialSearchResults.length} نتيجة`}
-            </span>
-          </div>
-
-          {!materialSearchLoading && materialSearchResults.length === 0 ? (
-            <p className="text-xs text-[var(--text-secondary)] py-2">
-              لا توجد ملخصات أو روابط مطابقة لعبارة «{search.trim()}».
-            </p>
-          ) : (
-            <div className="divide-y divide-[var(--divider)]">
-              {materialSearchResults.map((res) => (
-                <div key={res.id} className="py-2.5 first:pt-1 last:pb-1 flex items-center justify-between gap-3">
-                  <a
-                    href={res.url}
-                    target="_blank"
-                    rel="noopener noreferrer nofollow"
-                    onClick={() => rememberStudyVisit(res.subjectId, res.subjectName, res.title)}
-                    className="flex items-center gap-3 min-w-0 flex-1 group"
-                  >
-                    <span className="w-9 h-9 rounded-xl bg-[var(--bg-surface)] border border-[var(--divider)] flex items-center justify-center shrink-0">
-                      {renderMaterialKindIcon(res.kind)}
-                    </span>
-                    <div className="min-w-0">
-                      <div className="text-sm font-bold text-[var(--text-primary)] group-hover:text-[var(--accent)] truncate">
-                        {res.title}
-                      </div>
-                      <div className="text-xs text-[var(--text-secondary)] truncate">
-                        {res.subjectName} · {res.sectionLabel} · {MATERIAL_KIND_LABELS[res.kind]}
-                      </div>
-                    </div>
-                  </a>
-                  <button
-                    type="button"
-                    onClick={() => onSelectSubject(res.subjectId)}
-                    className="min-h-[38px] px-3 rounded-xl bg-[var(--bg-surface)] border border-[var(--divider)] hover:border-[var(--accent)] text-xs font-bold text-[var(--text-primary)] shrink-0 whitespace-nowrap"
-                  >
-                    فتح المادة
-                  </button>
-                </div>
-              ))}
-            </div>
-          )}
-        </section>
-      )}
-
-      {/* Subjects Grid */}
-      <section aria-labelledby="subjects-grid-heading">
-        <div className="flex items-center justify-between mb-3 px-1">
+      {/* Subjects Section matching Artboards 1 (4+3 centered) & 5 (2-col mobile + 7th centered) */}
+      <section aria-labelledby="subjects-grid-heading" className="space-y-4 sm:space-y-5">
+        <div className="flex items-center justify-between px-1">
           <h2
             id="subjects-grid-heading"
-            className="text-base font-extrabold text-[var(--text-primary)]"
+            className="text-lg sm:text-2xl font-extrabold flex items-center gap-2"
+            style={{ color: 'var(--ocean-ink)' }}
           >
-            المواد الدراسية
+            <CaretRight weight="bold" className="w-5 h-5 sm:w-6 sm:h-6" />
+            <span>المواد الدراسية</span>
           </h2>
-          <span className="text-xs font-semibold text-[var(--text-secondary)] tabular-nums">
-            <NumberTicker value={filteredSubjects.length} /> مادة
-          </span>
         </div>
 
         {loading ? (
           <SubjectGridSkeleton />
         ) : error ? (
           <ErrorRetryPanel message={error} onRetry={loadSubjects} />
-        ) : filteredSubjects.length === 0 ? (
+        ) : orderedCards.length === 0 ? (
           <EmptyState
-            icon={<Icons.Search className="w-6 h-6" />}
-            title={search.trim() ? 'لا توجد مادة بهذا الاسم' : 'لا توجد مواد مضافة بعد'}
-            subtitle={search.trim() ? 'جرّب كلمة بحث أخرى أو راجع نتائج الدروس بالأعلى' : 'سيضيف المشرف المواد قريبًا'}
+            icon={<Icons.BookOpen className="w-6 h-6" />}
+            title="لا توجد مواد مضافة بعد"
+            subtitle="سيضيف المشرف المواد قريبًا"
           />
         ) : (
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3.5">
-            {filteredSubjects.map((s, idx) => {
-              const cardColor = getSubjectColor ? getSubjectColor(s.id, s.accentColor) : s.accentColor;
-              return (
-              <motion.button
-                key={s.id}
-                type="button"
-                initial={{ opacity: 0, y: 20, scale: 0.94 }}
-                animate={{ opacity: 1, y: 0, scale: 1 }}
-                whileHover={{ y: -6, scale: 1.02 }}
-                whileTap={{ scale: 0.96 }}
-                transition={{
-                  type: 'spring',
-                  stiffness: 320,
-                  damping: 24,
-                  delay: Math.min(idx * 0.045, 0.32),
-                }}
-                onClick={() => onSelectSubject(s.id)}
-                className="rahhala-card rahhala-card-interactive relative overflow-hidden p-4 sm:p-5 text-right flex flex-col justify-between min-h-[152px] hover:border-[var(--accent)] group"
-              >
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute -top-8 -left-8 w-24 h-24 rounded-full blur-2xl opacity-15 group-hover:opacity-30 transition-opacity"
-                  style={{ backgroundColor: cardColor }}
-                />
-                <div className="relative flex items-start justify-between gap-2 w-full">
-                  <div
-                    className="w-11 h-11 rounded-2xl flex items-center justify-center shrink-0 border border-white/10"
-                    style={{
-                      backgroundColor: `${cardColor}24`,
-                      color: cardColor,
-                    }}
+          <>
+            {/* Desktop (4 on top row, remaining 3 centered on bottom row) */}
+            <div className="hidden lg:block space-y-5">
+              <div className="grid grid-cols-4 gap-5">
+                {topRowCards.map(({ subject: s, displayTitle }, idx) => (
+                  <motion.div
+                    key={s.id}
+                    initial={{ opacity: 0, y: 16 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.24, delay: idx * 0.04 }}
                   >
-                    <SubjectIcon name={s.iconName} className="w-5 h-5" />
-                  </div>
-                  <Icons.ChevronLeft className="w-4 h-4 text-[var(--text-secondary)] group-hover:text-[var(--accent)] group-hover:-translate-x-0.5 transition-transform mt-1" />
+                    <WavySubjectCard
+                      title={displayTitle}
+                      subtitle={`${s.materialCount} محتوى / ${s.sectionCount} أقسام`}
+                      onClick={() => onSelectSubject(s.id)}
+                    />
+                  </motion.div>
+                ))}
+              </div>
+              {bottomRowCards.length > 0 && (
+                <div className="flex flex-wrap justify-center gap-5">
+                  {bottomRowCards.map(({ subject: s, displayTitle }, idx) => (
+                    <motion.div
+                      key={s.id}
+                      initial={{ opacity: 0, y: 16 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ duration: 0.24, delay: 0.16 + idx * 0.04 }}
+                      className="w-[calc(25%-15px)]"
+                    >
+                      <WavySubjectCard
+                        title={displayTitle}
+                        subtitle={`${s.materialCount} محتوى / ${s.sectionCount} أقسام`}
+                        onClick={() => onSelectSubject(s.id)}
+                      />
+                    </motion.div>
+                  ))}
                 </div>
+              )}
+            </div>
 
-                <div className="relative mt-4">
-                  <div className="font-bold text-sm sm:text-base text-[var(--text-primary)] line-clamp-2">
-                    {s.name}
-                  </div>
-                  <div className="text-xs text-[var(--text-secondary)] mt-1 tabular-nums">
-                    {s.materialCount} محتوى · {s.sectionCount} أقسام
-                  </div>
-                </div>
-              </motion.button>
-              );
-            })}
-          </div>
+            {/* Mobile & Tablet (2 columns, odd last card centered like Page 5) */}
+            <div className="grid lg:hidden grid-cols-2 gap-3.5 sm:gap-4">
+              {orderedCards.map(({ subject: s, displayTitle }, idx) => {
+                const isLastOdd =
+                  orderedCards.length % 2 === 1 && idx === orderedCards.length - 1;
+                return (
+                  <motion.div
+                    key={s.id}
+                    initial={{ opacity: 0, y: 14 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.22, delay: Math.min(idx * 0.035, 0.25) }}
+                    className={isLastOdd ? 'col-span-2 w-[calc(50%-7px)] sm:w-[calc(50%-8px)] mx-auto' : ''}
+                  >
+                    <WavySubjectCard
+                      title={displayTitle}
+                      subtitle={`${s.materialCount} محتوى / ${s.sectionCount} أقسام`}
+                      onClick={() => onSelectSubject(s.id)}
+                    />
+                  </motion.div>
+                );
+              })}
+            </div>
+          </>
         )}
       </section>
     </div>

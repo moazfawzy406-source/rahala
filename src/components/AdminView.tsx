@@ -11,6 +11,8 @@ import type {
 import { ApiError, apiRequest, getAuthRequestHeaders } from '../lib/api';
 import { formatDateTime, MATERIAL_KIND_LABELS } from '../lib/formatters';
 import { Icons } from './Icons';
+import { FEATURE_FLAGS } from '../lib/features';
+import { WavyHeroCard, WavyPillAccordion } from './WavePrimitives';
 import { ErrorRetryPanel } from './UI';
 
 export function AdminView({
@@ -31,7 +33,7 @@ export function AdminView({
   const [registration,setRegistration]=useState<any>(null);
   const loadRegistration=useCallback(async()=>{if(user.role!=='owner')return;try{setRegistration(await apiRequest('/api/admin/registration'));}catch{}},[user.role]);
   useEffect(()=>{void loadRegistration();},[loadRegistration]);
-  const [openAcc, setOpenAcc] = useState<string>('registrations');
+  const [openAcc, setOpenAcc] = useState<string>('add-material');
   const [pendingUsers, setPendingUsers] = useState<PendingUserRecord[]>([]);
   const [pendingHistory, setPendingHistory] = useState<HistoryRequestRecord[]>([]);
   const [reqLoading, setReqLoading] = useState(true);
@@ -341,50 +343,30 @@ export function AdminView({
     title: string;
     badge?: number;
     children: React.ReactNode;
-  }) => {
-    const isOpen = openAcc === id;
-    return (
-      <section className="rahhala-card overflow-hidden">
-        <button
-          type="button"
-          aria-expanded={isOpen}
-          onClick={() => setOpenAcc(isOpen ? '' : id)}
-          className="w-full min-h-[56px] px-5 py-3.5 flex items-center justify-between gap-3 text-right hover:bg-[var(--bg-surface)]/50 transition-colors"
-        >
-          <div className="flex items-center gap-2.5">
-            <span className="font-extrabold text-sm sm:text-base text-[var(--text-primary)]">
-              {title}
-            </span>
-            {typeof badge === 'number' && badge > 0 && (
-              <span className="text-xs font-extrabold text-[var(--accent)] tabular-nums">
-                ({badge})
-              </span>
-            )}
-          </div>
-          <Icons.ChevronDown
-            className={`w-5 h-5 text-[var(--text-secondary)] transition-transform ${
-              isOpen ? 'rotate-180' : ''
-            }`}
-          />
-        </button>
-        {isOpen && (
-          <div className="p-5 border-t border-[var(--divider)]">{children}</div>
-        )}
-      </section>
-    );
-  };
+  }) => (
+    <WavyPillAccordion
+      title={title}
+      open={openAcc === id}
+      onToggle={() => setOpenAcc(openAcc === id ? '' : id)}
+      badge={badge}
+    >
+      {children}
+    </WavyPillAccordion>
+  );
 
   return (
-    <div className="space-y-4 max-w-3xl mx-auto">
-      <div data-pinned="admin-header" className="rahhala-sticky-toolbar px-1">
-        <h1 className="text-xl font-extrabold text-[var(--text-primary)]">لوحة الإدارة</h1>
-        <p className="text-xs text-[var(--text-secondary)] mt-0.5">
-          إدارة طلبات الانضمام، صلاحيات الرسائل القديمة، والمواد الدراسية.
+    <div className="space-y-4 sm:space-y-5 max-w-3xl mx-auto">
+      {/* Wavy Deep Cobalt Header matching Artboard 3 */}
+      <WavyHeroCard className="bg-[var(--ocean-cobalt)]">
+        <h1 className="text-xl sm:text-3xl font-extrabold text-white">لوحة الإدارة</h1>
+        <p className="text-xs sm:text-sm text-white/85 mt-1">
+          إدارة المواد الدراسية والأقسام والمحتوى الأكاديمي وإعدادات المنصة.
         </p>
-      </div>
+      </WavyHeroCard>
 
-      {/* 1. طلبات الانضمام */}
-      <AccordionItem id="registrations" title="طلبات الانضمام" badge={pendingUsers.length}>
+      {/* 1. طلبات الانضمام — hidden when queue is empty since direct signup is enabled */}
+      {pendingUsers.length > 0 && (
+      <AccordionItem id="registrations" title="طلبات الانضمام المعلّقة" badge={pendingUsers.length}>
         {reqLoading ? (
           <div className="h-20 rounded-xl bg-[var(--bg-surface)] animate-pulse" />
         ) : reqError ? (
@@ -433,8 +415,10 @@ export function AdminView({
           </div>
         )}
       </AccordionItem>
+      )}
 
-      {/* 2. طلبات الرسائل القديمة */}
+      {/* Chat history requests hidden via FEATURE_FLAGS.chat */}
+      {FEATURE_FLAGS.chat && (
       <AccordionItem id="history" title="طلبات الرسائل القديمة" badge={pendingHistory.length}>
         {reqLoading ? (
           <div className="h-20 rounded-xl bg-[var(--bg-surface)] animate-pulse" />
@@ -482,9 +466,10 @@ export function AdminView({
           </div>
         )}
       </AccordionItem>
+      )}
 
-      {/* 3. إضافة مادة (إضافة رابط محتوى داخل مادة موجودة) */}
-      <AccordionItem id="add-material" title="إضافة مادة">
+      {/* 3. إضافة محتوى داخل مادة موجودة */}
+      <AccordionItem id="add-material" title="إضافة محتوى داخل مادة">
         <p className="text-xs text-[var(--text-secondary)] mb-4">
           هنا بتضيف رابط ملخص أو محاضرة أو مرجع جوه مادة دراسية موجودة بالفعل (لإنشاء مادة دراسية جديدة استخدم القسم التالي).
         </p>
@@ -699,11 +684,11 @@ export function AdminView({
 
       {user.role==='owner'&&<AccordionItem id="signup-security" title="التسجيل وسجل الحسابات"><div className="space-y-3 text-sm"><p>دخول الحسابات الجديدة: {registration?.enabled?'مباشر بعد التحقق الأمني':'بانتظار الموافقة'}</p><p>مزامنة سجل التسجيل: {registration?.syncConfigured?'مُعدّة':'لم تُربط بعد'} · المتبقي: {registration?.outbox?.pending??'…'}</p><p className="text-xs text-[var(--text-secondary)]">السجل لا يحتوي على كلمات المرور أو أكواد الاسترجاع. حسابات الانتظار الحالية لا تتغير.</p><div className="flex gap-2"><button className="min-h-[44px] px-3 rounded-xl bg-[var(--bg-surface)]" onClick={()=>void loadRegistration()}>تحديث الحالة</button><button disabled={!registration?.enabled} className="min-h-[44px] px-3 rounded-xl bg-[var(--accent)] text-[var(--accent-fg)] disabled:opacity-50" onClick={async()=>{try{await apiRequest('/api/admin/registration',{method:'PATCH',body:{paused:!registration?.paused}});await loadRegistration();}catch(e){onToast(e instanceof Error?e.message:'تعذر التحديث',true);}}}>{registration?.paused?'استئناف التسجيل':'إيقاف التسجيل مؤقتًا'}</button></div></div></AccordionItem>}
 
-      {/* 6. إعدادات الهوية ومجلس المذاكرة */}
-      <AccordionItem id="settings" title="إعدادات المنصة ومجلس المذاكرة">
+      {/* 6. إعدادات المنصة (without hidden Majalis settings) */}
+      <AccordionItem id="settings" title="إعدادات المنصة">
         <form onSubmit={handleSaveSettings} className="space-y-3.5">
           <div>
-            <label className="block text-xs font-bold text-[var(--text-secondary)] mb-1">
+            <label className="block text-xs font-bold mb-1" style={{ color: 'var(--illus-drawer-fg)' }}>
               العنوان الفرعي للمؤسسة (اختياري)
             </label>
             <input
@@ -711,96 +696,14 @@ export function AdminView({
               value={instSubtitle}
               onChange={(e) => setInstSubtitle(e.target.value)}
               placeholder="كلية الدعوة الإسلامية - الأزهر الشريف"
-              className="rahhala-input w-full px-3.5 py-2"
+              className="ocean-input w-full px-3.5 py-2.5 text-sm"
             />
           </div>
-          <div>
-            <label className="block text-xs font-bold text-[var(--text-secondary)] mb-1">
-              وضع مجلس المذاكرة
-            </label>
-            <select
-              value={meetingMode}
-              onChange={(e) => setMeetingMode(e.target.value as typeof meetingMode)}
-              className="rahhala-input w-full px-3 py-2"
-            >
-              <option value="builtin">مجلس مدمج حقيقي (غرفة تحضير، صوت، فيديو، شاشة، وضوابط مضيف)</option>
-              <option value="external">مزود اجتماعات خارجي مخصص (مثل Google Meet أو Jitsi)</option>
-              <option value="unconfigured">غير مُعَد / معطّل مؤقتًا</option>
-            </select>
-          </div>
-
-          {meetingMode === 'builtin' && (
-            <div className="space-y-3.5 p-3.5 rounded-xl bg-[var(--bg-surface)] border border-[var(--divider)]">
-              <div>
-                <label className="block text-xs font-bold text-[var(--text-secondary)] mb-1">
-                  سياسة الدخول الافتراضية للمجالس الجديدة
-                </label>
-                <select
-                  value={defaultRoomAccess}
-                  onChange={(e) => setDefaultRoomAccess(e.target.value as 'open' | 'knock')}
-                  className="rahhala-input w-full px-3 py-2"
-                >
-                  <option value="open">مفتوح — يدخل الطلاب الموثقون مباشرة</option>
-                  <option value="knock">موثوق (قاعة انتظار) — يطلب الطالب الإذن ويقبله المضيف</option>
-                </select>
-              </div>
-
-              <div className="pt-2 border-t border-[var(--divider)] space-y-2.5">
-                <div className="text-xs font-bold text-[var(--text-primary)]">
-                  خادم TURN إضافي للشبكات المقيدة (اختياري)
-                </div>
-                <p className="text-[11px] text-[var(--text-secondary)] leading-relaxed">
-                  يعمل البث عبر Google STUN تلقائياً. أضف خادم TURN إذا كان الطلاب يتصلون عبر شبكات جامعية أو بيانات هاتف مقيدة.
-                </p>
-                <input
-                  type="text"
-                  dir="ltr"
-                  value={turnUrl}
-                  onChange={(e) => setTurnUrl(e.target.value)}
-                  placeholder="turn:global.relay.metered.ca:80"
-                  className="rahhala-input w-full px-3 py-2 text-left text-xs"
-                />
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                  <input
-                    type="text"
-                    dir="ltr"
-                    value={turnUsername}
-                    onChange={(e) => setTurnUsername(e.target.value)}
-                    placeholder="TURN Username (اختياري)"
-                    className="rahhala-input w-full px-3 py-2 text-left text-xs"
-                  />
-                  <input
-                    type="password"
-                    dir="ltr"
-                    value={turnCredential}
-                    onChange={(e) => setTurnCredential(e.target.value)}
-                    placeholder="TURN Credential (اختياري)"
-                    className="rahhala-input w-full px-3 py-2 text-left text-xs"
-                  />
-                </div>
-              </div>
-            </div>
-          )}
-
-          {meetingMode === 'external' && (
-            <div>
-              <label className="block text-xs font-bold text-[var(--text-secondary)] mb-1">
-                رابط غرفة المزود الخارجي
-              </label>
-              <input
-                type="url"
-                dir="ltr"
-                value={meetingUrl}
-                onChange={(e) => setMeetingUrl(e.target.value)}
-                placeholder="https://meet.google.com/xxx-xxxx-xxx"
-                className="rahhala-input w-full px-3.5 py-2 text-left"
-              />
-            </div>
-          )}
           <button
             type="submit"
             disabled={settingsBusy}
-            className="min-h-[44px] px-5 rounded-xl bg-[var(--accent)] text-[var(--accent-fg)] text-sm font-bold disabled:opacity-60"
+            className="min-h-[42px] px-6 rounded-full text-sm font-extrabold disabled:opacity-60 shadow-sm cursor-pointer"
+            style={{ backgroundColor: 'var(--ocean-pill-bg)', color: 'var(--ocean-pill-fg)' }}
           >
             {settingsBusy ? 'جاري الحفظ...' : 'حفظ الإعدادات'}
           </button>

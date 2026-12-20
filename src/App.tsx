@@ -14,6 +14,7 @@ import { CommandPalette, KeyboardShortcutsModal } from './components/CommandPale
 import { GuestMajalisJoin } from './components/GuestMajalisJoin';
 import { HomeAndSubjects } from './components/HomeAndSubjects';
 import { Icons, RahhalaBookMark } from './components/Icons';
+import { AnimatedVerticalWave, AnimatedWaveBand } from './components/WavePrimitives';
 
 const DashboardView = lazy(() =>
   import('./components/DashboardView').then((mod) => ({ default: mod.DashboardView }))
@@ -462,7 +463,7 @@ export default function App() {
   const visibleNavItems = user.isGuest
     ? navItems.filter((item) => item.id === 'majalis')
     : navItems;
-  const mobileNavItems = visibleNavItems.filter((item) => item.id !== 'account');
+  const mobileNavItems = visibleNavItems;
 
   const handleNavClick = (tab: NavTab) => {
     if (tab === 'subjects' && activeTab === 'subjects' && selectedSubjectId) {
@@ -478,7 +479,7 @@ export default function App() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="h-dvh overflow-hidden flex flex-col text-[var(--text-primary)]">
+      <div className="h-dvh overflow-hidden flex flex-col rahhala-ocean-canvas text-[var(--ocean-ink)]">
         <PWAStatusBanners isOnline={isOnline} />
 
         {/* In-App Study Alarm Banner */}
@@ -496,165 +497,170 @@ export default function App() {
         />
         )}
 
-        {/* Top Header */}
+        {/* Top Wavy Sky-Blue Header matching Artboards 1–5 */}
         {!isTheaterActive && (
-        <header className="shrink-0 relative z-30 h-14 border-b border-[var(--glass-border)] bg-[var(--bg-nav)] backdrop-blur-xl px-3 sm:px-6 flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2.5 min-w-0">
-            {activeTab === 'subjects' && selectedSubjectId && (
-              <button
-                type="button"
-                onClick={() => setSelectedSubjectId(null)}
-                aria-label="رجوع"
-                className="min-h-[40px] min-w-[40px] rounded-xl rahhala-glass-pill flex items-center justify-center md:hidden"
+        <header
+          className="shrink-0 relative z-30 pt-2.5 sm:pt-3 pb-7 sm:pb-9 px-3 sm:px-6"
+          style={{ backgroundColor: 'var(--ocean-sky)' }}
+        >
+          <div className="relative z-10 flex items-center justify-between gap-2">
+            {/* Right side (RTL): Ra Monogram + Brand Name + Institution Subtitle */}
+            <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+              <div
+                className="w-9 h-9 sm:w-11 sm:h-11 rounded-2xl flex items-center justify-center shrink-0 shadow-sm border"
+                style={{
+                  backgroundColor: 'var(--ocean-pill-bg)',
+                  color: 'var(--ocean-pill-fg)',
+                  borderColor: 'rgba(255,255,255,0.22)',
+                }}
               >
-                <Icons.ArrowRight className="w-4 h-4" />
-              </button>
-            )}
-            <div className="w-9 h-9 rounded-xl bg-[var(--accent-soft)] text-[var(--accent)] flex items-center justify-center shrink-0 border border-[var(--glass-border)]">
-              <RahhalaBookMark className="w-5 h-5" />
-            </div>
-            <div className="min-w-0">
-              <div className="text-base font-extrabold text-[var(--accent)] leading-none truncate">
-                {config.brandName}
+                <RahhalaBookMark className="w-5 h-5 sm:w-6 sm:h-6" />
               </div>
-              {config.institutionSubtitle && (
-                <div className="text-xs text-[var(--text-secondary)] truncate mt-0.5 hidden sm:block">
-                  {config.institutionSubtitle}
+              <div className="min-w-0">
+                <div
+                  className="text-[19px] sm:text-[26px] font-extrabold leading-tight truncate"
+                  style={{ color: 'var(--ocean-card-ink)' }}
+                >
+                  {config.brandName}
                 </div>
-              )}
-            </div>
-          </div>
-
-          <div className="flex items-center gap-2 shrink-0">
-            {!user.isGuest && (
-            <>
-            <button
-              type="button"
-              onClick={() => setCommandPaletteOpen(true)}
-              aria-label="البحث والأوامر السريعة"
-              className="min-h-[40px] px-2.5 sm:px-3 rounded-xl rahhala-glass-pill text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--accent)] flex items-center gap-2 transition-colors"
-            >
-              <Icons.Search className="w-4 h-4 text-[var(--accent)]" />
-              <span className="hidden lg:inline text-xs font-bold">بحث سريع</span>
-              <kbd
-                dir="ltr"
-                className="hidden lg:inline px-1.5 py-0.5 rounded bg-[var(--bg-surface)] border border-[var(--divider)] text-[10px] font-bold"
-              >
-                Ctrl+K
-              </kbd>
-            </button>
-
-            <PWAInstallButton />
-
-            <button
-              type="button"
-              onClick={() => openRemindersForSubject(selectedSubjectId)}
-              aria-label="منبه المذاكرة"
-              className={`relative min-h-[40px] px-2.5 rounded-xl rahhala-glass-pill text-[var(--text-primary)] flex items-center justify-center gap-1.5 hover:border-[var(--accent)] transition-colors ${
-                studyReminders.dueAlerts.length > 0 ? 'border-[var(--accent)] text-[var(--accent)]' : ''
-              }`}
-            >
-              <Icons.AlarmClock className="w-4 h-4 text-[var(--accent)]" />
-              {reminderBadgeCount > 0 && (
-                <span className="text-xs font-extrabold text-[var(--accent)] tabular-nums">
-                  {reminderBadgeCount}
-                </span>
-              )}
-            </button>
-
-            </>
-            )}
-
-            <motion.button
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.92 }}
-              type="button"
-              onClick={toggleTheme}
-              title={theme === 'dark' ? 'التبديل إلى الوضع الفاتح (White)' : 'التبديل إلى الوضع الداكن (Dark)'}
-              aria-label={theme === 'dark' ? 'تفعيل الوضع الفاتح' : 'تفعيل الوضع الداكن'}
-              className="min-h-[40px] px-3 rounded-xl rahhala-glass-pill text-[var(--accent)] flex items-center gap-1.5 text-xs font-extrabold hover:border-[var(--accent)] transition-colors"
-            >
-              <AnimatePresence mode="wait" initial={false}>
-                {theme === 'dark' ? (
-                  <motion.span
-                    key="sun"
-                    initial={{ rotate: -60, opacity: 0, scale: 0.6 }}
-                    animate={{ rotate: 0, opacity: 1, scale: 1 }}
-                    exit={{ rotate: 60, opacity: 0, scale: 0.6 }}
-                    transition={{ duration: 0.18 }}
-                    className="flex items-center gap-1.5"
+                {config.institutionSubtitle && (
+                  <div
+                    className="text-[10px] sm:text-[12px] font-bold truncate opacity-85"
+                    style={{ color: 'var(--ocean-card-muted)' }}
                   >
-                    <Sun weight="duotone" className="w-4 h-4" />
-                    <span className="hidden sm:inline">White</span>
-                  </motion.span>
-                ) : (
-                  <motion.span
-                    key="moon"
-                    initial={{ rotate: 60, opacity: 0, scale: 0.6 }}
-                    animate={{ rotate: 0, opacity: 1, scale: 1 }}
-                    exit={{ rotate: -60, opacity: 0, scale: 0.6 }}
-                    transition={{ duration: 0.18 }}
-                    className="flex items-center gap-1.5"
-                  >
-                    <MoonStars weight="duotone" className="w-4 h-4" />
-                    <span className="hidden sm:inline">Dark</span>
-                  </motion.span>
-                )}
-              </AnimatePresence>
-            </motion.button>
-
-            {user.isGuest ? (
-              <>
-                <div className="min-h-[40px] pl-3 pr-1.5 py-1 rounded-xl rahhala-glass-pill flex items-center gap-2 max-w-[170px]">
-                  <Avatar name={user.displayName} assetId={user.avatarAssetId} size="sm" />
-                  <div className="text-right min-w-0 hidden sm:block">
-                    <div className="text-xs font-bold text-[var(--text-primary)] truncate">
-                      {user.displayName}
-                    </div>
-                    <div className="text-[11px] text-[var(--accent)] leading-none">ضيف</div>
+                    {config.institutionSubtitle}
                   </div>
-                </div>
+                )}
+              </div>
+            </div>
+
+            {/* Left side (RTL): 3 Cobalt Rounded Pills (بحث سريع | فاتح/داكن | اسم المستخدم) */}
+            <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+              {!user.isGuest && (
+                <>
+                  <motion.button
+                    whileHover={{ y: -1 }}
+                    whileTap={{ scale: 0.95 }}
+                    type="button"
+                    onClick={() => setCommandPaletteOpen(true)}
+                    aria-label="بحث سريع"
+                    className="min-h-[34px] sm:min-h-[38px] px-3 sm:px-5 rounded-full text-[11px] sm:text-[13px] font-extrabold shadow-sm flex items-center gap-1.5 whitespace-nowrap cursor-pointer"
+                    style={{
+                      backgroundColor: 'var(--ocean-pill-bg)',
+                      color: 'var(--ocean-pill-fg)',
+                    }}
+                  >
+                    <Icons.Search className="w-3.5 h-3.5 shrink-0 hidden sm:inline" />
+                    <span>بحث سريع</span>
+                  </motion.button>
+
+                  <div className="hidden lg:block">
+                    <PWAInstallButton />
+                  </div>
+                </>
+              )}
+
+              <motion.button
+                whileHover={{ y: -1 }}
+                whileTap={{ scale: 0.95 }}
+                type="button"
+                onClick={toggleTheme}
+                aria-label={theme === 'dark' ? 'تفعيل الوضع الفاتح' : 'تفعيل الوضع الداكن'}
+                className="min-h-[34px] sm:min-h-[38px] px-3 sm:px-5 rounded-full text-[11px] sm:text-[13px] font-extrabold shadow-sm flex items-center gap-1 whitespace-nowrap cursor-pointer"
+                style={{
+                  backgroundColor: 'var(--ocean-pill-bg)',
+                  color: 'var(--ocean-pill-fg)',
+                }}
+              >
+                <AnimatePresence mode="wait" initial={false}>
+                  {theme === 'dark' ? (
+                    <motion.span
+                      key="moon"
+                      initial={{ opacity: 0, y: 4 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -4 }}
+                      transition={{ duration: 0.14 }}
+                      className="flex items-center gap-1"
+                    >
+                      <MoonStars weight="fill" className="w-3.5 h-3.5" />
+                      <span>داكن</span>
+                    </motion.span>
+                  ) : (
+                    <motion.span
+                      key="sun"
+                      initial={{ opacity: 0, y: 4 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -4 }}
+                      transition={{ duration: 0.14 }}
+                      className="flex items-center gap-1"
+                    >
+                      <Sun weight="fill" className="w-3.5 h-3.5" />
+                      <span>فاتح</span>
+                    </motion.span>
+                  )}
+                </AnimatePresence>
+              </motion.button>
+
+              {user.isGuest ? (
                 <button
                   type="button"
                   onClick={() => {
                     void apiRequest('/api/auth/logout', { method: 'POST' }).catch(() => {});
                     handleLoggedOut();
                   }}
-                  aria-label="إنهاء دخول الضيف"
-                  className="min-h-[40px] px-3 rounded-xl rahhala-glass-pill text-xs font-bold text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--accent)] transition-colors"
+                  className="min-h-[34px] sm:min-h-[38px] px-3 sm:px-5 rounded-full text-[11px] sm:text-[13px] font-extrabold shadow-sm"
+                  style={{
+                    backgroundColor: 'var(--ocean-pill-bg)',
+                    color: 'var(--ocean-pill-fg)',
+                  }}
                 >
                   خروج
                 </button>
-              </>
-            ) : (
-              <button
-                type="button"
-                onClick={() => setActiveTab('account')}
-                aria-label="فتح حسابي"
-                className="min-h-[40px] pl-3 pr-1.5 py-1 rounded-xl rahhala-glass-pill hover:border-[var(--accent)] flex items-center gap-2 max-w-[160px] transition-colors"
-              >
-                <Avatar name={user.displayName} assetId={user.avatarAssetId} size="sm" />
-                <div className="text-right min-w-0 hidden sm:block">
-                  <div className="text-xs font-bold text-[var(--text-primary)] truncate">
-                    {user.displayName}
-                  </div>
-                  <div className="text-[11px] text-[var(--accent)] leading-none">
-                    {ROLE_LABELS[user.role]}
-                  </div>
-                </div>
-              </button>
-            )}
+              ) : (
+                <motion.button
+                  whileHover={{ y: -1 }}
+                  whileTap={{ scale: 0.95 }}
+                  type="button"
+                  onClick={() => setActiveTab('account')}
+                  aria-label="فتح حسابي"
+                  className="min-h-[34px] sm:min-h-[38px] px-3 sm:px-5 rounded-full text-[11px] sm:text-[13px] font-extrabold shadow-sm max-w-[115px] sm:max-w-[175px] truncate cursor-pointer"
+                  style={{
+                    backgroundColor: 'var(--ocean-pill-bg)',
+                    color: 'var(--ocean-pill-fg)',
+                  }}
+                >
+                  {user.displayName}
+                </motion.button>
+              )}
+            </div>
+          </div>
+
+          {/* Animated double-layer ocean wave bottom edge */}
+          <div className="absolute -bottom-px left-0 right-0 pointer-events-none z-0">
+            <AnimatedWaveBand
+              fill="var(--ocean-bg-top)"
+              backFill="var(--ocean-sky-soft)"
+              heightClass="h-6 sm:h-8"
+            />
           </div>
         </header>
         )}
 
-        {/* Main Shell: Desktop RTL Sticky Sidebar + Content */}
-        <div className="flex-1 flex min-h-0">
+        {/* Main Shell: Desktop RTL Wavy Sky-Blue Sidebar + Content */}
+        <div className="flex-1 flex min-h-0 relative">
           {!isTheaterActive && (
           <aside
             aria-label="التنقل الرئيسي"
-            className="hidden md:flex flex-col w-60 shrink-0 overflow-y-auto overscroll-contain border-l border-[var(--glass-border)] bg-[var(--glass-bg)] backdrop-blur-xl p-3 gap-1.5"
+            className="hidden md:flex relative flex-col w-52 lg:w-56 shrink-0 pt-6 pb-6 pr-4 pl-10 gap-3.5 overflow-y-auto overscroll-contain z-20"
+            style={{ backgroundColor: 'var(--ocean-sky)' }}
           >
+            {/* Animated vertical ocean wave on inner (left) edge */}
+            <AnimatedVerticalWave
+              fill="var(--ocean-bg-top)"
+              backFill="var(--ocean-sky-soft)"
+              className="absolute top-0 bottom-0 left-[-1px] z-0"
+            />
+
             {visibleNavItems.map((item) => {
               const active = activeTab === item.id;
               return (
@@ -662,29 +668,29 @@ export default function App() {
                   key={item.id}
                   type="button"
                   onClick={() => handleNavClick(item.id)}
-                  className={`relative min-h-[48px] px-4 rounded-2xl flex items-center justify-between gap-2 text-sm font-extrabold transition-colors ${
-                    active
-                      ? 'text-[var(--accent-fg)]'
-                      : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface)]/65'
-                  }`}
+                  className="relative z-10 min-h-[44px] px-5 rounded-full flex items-center justify-center gap-2 text-[16px] font-extrabold transition-all shadow-sm cursor-pointer"
+                  style={{
+                    backgroundColor: active ? 'transparent' : 'var(--ocean-pill-idle-bg)',
+                    color: active ? 'var(--ocean-pill-active-fg)' : 'var(--ocean-pill-idle-fg)',
+                  }}
                 >
                   {active && (
                     <motion.span
                       layoutId="desktop-nav-active"
                       transition={{ type: 'spring', stiffness: 420, damping: 32 }}
-                      className="absolute inset-0 rounded-2xl bg-[var(--accent)] shadow-md"
+                      className="absolute inset-0 rounded-full shadow-md"
+                      style={{ backgroundColor: 'var(--ocean-pill-active-bg)' }}
                       aria-hidden="true"
                     />
                   )}
-                  <span className="relative z-10 flex items-center gap-3">
-                    {item.icon}
-                    <span>{item.label}</span>
-                  </span>
+                  <span className="relative z-10 truncate">{item.label}</span>
                   {typeof item.badge === 'number' && item.badge > 0 && (
                     <span
-                      className={`relative z-10 text-xs font-extrabold tabular-nums px-2 py-0.5 rounded-full ${
-                        active ? 'bg-black/15 text-[var(--accent-fg)]' : 'bg-[var(--accent-soft)] text-[var(--accent)]'
-                      }`}
+                      className="relative z-10 text-[10px] font-extrabold tabular-nums px-1.5 py-0.5 rounded-full"
+                      style={{
+                        backgroundColor: 'rgba(255,255,255,0.28)',
+                        color: active ? 'var(--ocean-pill-active-fg)' : 'var(--ocean-pill-idle-fg)',
+                      }}
                     >
                       {item.badge}
                     </span>
@@ -696,12 +702,12 @@ export default function App() {
           )}
 
           <main
-            className={`flex-1 min-w-0 min-h-0 overflow-y-auto overscroll-contain px-3 sm:px-6 mx-auto w-full ${
+            className={`flex-1 min-w-0 min-h-0 overflow-y-auto overscroll-contain px-3 sm:px-6 lg:px-8 mx-auto w-full ${
               isTheaterActive
                 ? 'max-w-[1520px] py-3 sm:py-4'
                 : activeTab === 'chat'
-                ? 'max-w-[1440px] py-2 sm:py-3 pb-16 md:pb-3'
-                : 'max-w-6xl py-4 sm:py-6 pb-24 md:pb-6'
+                ? 'max-w-[1440px] py-2 sm:py-3 pb-24 md:pb-3'
+                : 'max-w-6xl py-4 sm:py-6 pb-28 md:pb-8'
             }`}
           >
             <AnimatePresence mode="wait">
@@ -812,43 +818,54 @@ export default function App() {
           </main>
         </div>
 
-        {/* Mobile Bottom Navigation */}
+        {/* Mobile Wavy Sky-Blue Bottom Navigation matching Page 5 */}
         {!isTheaterActive && (
         <nav
           aria-label="التنقل السفلي"
-          className="md:hidden fixed bottom-0 left-0 right-0 z-30 border-t border-[var(--glass-border)] bg-[var(--bg-nav)] backdrop-blur-xl safe-bottom-nav"
+          className="md:hidden fixed bottom-0 left-0 right-0 z-30 safe-bottom-nav"
+          style={{ backgroundColor: 'var(--ocean-sky)' }}
         >
-        <div
-          className="grid items-center h-14 px-1"
-          style={{ gridTemplateColumns: `repeat(${mobileNavItems.length}, minmax(0, 1fr))` }}
-        >
-          {mobileNavItems.map((item) => {
-            const active = activeTab === item.id;
-            return (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => handleNavClick(item.id)}
-                className={`relative min-h-[44px] flex flex-col items-center justify-center gap-0.5 rounded-xl transition-colors ${
-                  active ? 'text-[var(--accent)]' : 'text-[var(--text-secondary)]'
-                }`}
-              >
-                <div className="relative">
-                  {item.icon}
-                  {typeof item.badge === 'number' && item.badge > 0 && (
-                    <span className="absolute -top-1.5 -left-2.5 min-w-[16px] h-4 px-1 rounded-full bg-[var(--accent)] text-[var(--accent-fg)] text-[10px] font-extrabold flex items-center justify-center tabular-nums">
-                      {item.badge > 99 ? '99+' : item.badge}
-                    </span>
+          <div className="absolute -top-6 left-0 right-0 pointer-events-none">
+            <AnimatedWaveBand
+              fill="var(--ocean-sky)"
+              backFill="var(--ocean-sky-soft)"
+              heightClass="h-6"
+            />
+          </div>
+          <div
+            className="relative z-10 grid items-center gap-1.5 px-2.5 pt-2 pb-2.5"
+            style={{ gridTemplateColumns: `repeat(${mobileNavItems.length}, minmax(0, 1fr))` }}
+          >
+            {mobileNavItems.map((item) => {
+              const active = activeTab === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => handleNavClick(item.id)}
+                  className="relative min-h-[38px] px-1.5 rounded-full flex items-center justify-center transition-colors shadow-sm"
+                  style={{
+                    backgroundColor: active ? 'transparent' : 'var(--ocean-pill-idle-bg)',
+                    color: active ? 'var(--ocean-pill-active-fg)' : 'var(--ocean-pill-idle-fg)',
+                  }}
+                >
+                  {active && (
+                    <motion.span
+                      layoutId="mobile-nav-active"
+                      transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                      className="absolute inset-0 rounded-full shadow-md"
+                      style={{ backgroundColor: 'var(--ocean-pill-active-bg)' }}
+                      aria-hidden="true"
+                    />
                   )}
-                </div>
-                <span className="text-[11px] font-bold leading-none whitespace-nowrap">
-                  {item.mobileLabel || item.label}
-                </span>
-              </button>
-            );
-          })}
-        </div>
-      </nav>
+                  <span className="relative z-10 text-[12px] font-extrabold leading-none whitespace-nowrap truncate">
+                    {item.label}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </nav>
         )}
 
       {/* Always-mounted remote audio bridge so Majalis audio continues across tabs & listener mode */}

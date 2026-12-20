@@ -39,7 +39,7 @@
     "NODE_ENV": "production",
     "RAHHALA_PREVIEW_DEMO": "false",
     "TURNSTILE_SITE_KEY": "0x4AAAAAAGPMge1TxCwflWdT",
-    "OPEN_REGISTRATION": "false"
+    "OPEN_REGISTRATION": "true"
   },
   "observability": {
     "enabled": false

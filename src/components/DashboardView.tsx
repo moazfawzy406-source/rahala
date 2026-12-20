@@ -21,6 +21,7 @@ import type {
 import { ApiError, apiRequest } from '../lib/api';
 import { Icons } from './Icons';
 import { StudyChallengesSection } from './StudyChallengesSection';
+import { WavyHeroCard, WavyTwoTonePanel } from './WavePrimitives';
 import { DashboardSkeleton, EmptyState, ErrorRetryPanel } from './UI';
 
 type TimeRange = 'weekly' | 'monthly';
@@ -559,74 +560,81 @@ export function DashboardView({
 
   return (
     <div className="space-y-6">
-      {/* Header Row + Weekly / Monthly Segmented Toggle */}
-      <div data-pinned="dashboard-header" className="rahhala-sticky-toolbar flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="font-display text-2xl sm:text-3xl font-bold text-[var(--text-primary)] leading-tight">
-            لوحة إنجاز المذاكرة
-          </h1>
-          <div className="flex flex-wrap items-center gap-2 text-xs sm:text-sm text-[var(--text-secondary)] mt-0.5">
-            <span>{windowLabel}</span>
-            <span aria-hidden="true">·</span>
-            <span className="tabular-nums">{windowDateSpan}</span>
-          </div>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2.5">
-          <div
-            role="group"
-            aria-label="الفترة الزمنية"
-            className="inline-flex p-1 rounded-xl bg-[var(--bg-surface)] border border-[var(--divider)]"
-          >
-            {(
-              [
-                { id: 'weekly', label: 'أسبوعي (7 أيام)' },
-                { id: 'monthly', label: 'شهري (30 يوماً)' },
-              ] as const
-            ).map((opt) => {
-              const isSelected = timeRange === opt.id;
-              return (
-                <button
-                  key={opt.id}
-                  type="button"
-                  aria-pressed={isSelected}
-                  onClick={() => setTimeRange(opt.id)}
-                  className={`min-h-[38px] px-3.5 py-1.5 rounded-lg text-xs font-bold transition-colors whitespace-nowrap shrink-0 ${
-                    isSelected
-                      ? 'bg-[var(--accent)] text-[var(--accent-fg)]'
-                      : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
-                  }`}
-                >
-                  {opt.label}
-                </button>
-              );
-            })}
+      {/* Wavy Deep Cobalt Header matching Artboard 2 */}
+      <WavyHeroCard className="bg-[var(--ocean-cobalt)]">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div className="min-w-0">
+            <h1 className="text-xl sm:text-3xl font-extrabold text-white leading-tight">
+              لوحة إنجاز المذاكرة
+            </h1>
+            <div className="flex flex-wrap items-center gap-2 text-xs sm:text-sm text-white/85 mt-1">
+              <span>{windowLabel}</span>
+              <span aria-hidden="true">·</span>
+              <span className="tabular-nums">{windowDateSpan}</span>
+            </div>
           </div>
 
-          <button
-            type="button"
-            onClick={() => {
-              setChallengeCreateTrigger((c) => c + 1);
-              document.getElementById('study-challenges')?.scrollIntoView({ behavior: 'smooth' });
-            }}
-            className="min-h-[44px] px-3.5 py-2 rounded-xl rahhala-glass-pill text-xs sm:text-sm font-bold text-[var(--text-primary)] hover:border-[var(--accent)] flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0"
-          >
-            <Icons.Trophy className="w-4 h-4 text-[var(--accent)]" />
-            <span>تحدي جديد</span>
-          </button>
+          <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+            <div
+              role="group"
+              aria-label="الفترة الزمنية"
+              className="inline-flex p-1 rounded-full shadow-sm"
+              style={{ backgroundColor: 'var(--ocean-pill-idle-bg)' }}
+            >
+              {(
+                [
+                  { id: 'weekly', label: 'أسبوعي' },
+                  { id: 'monthly', label: 'شهري' },
+                ] as const
+              ).map((opt) => {
+                const isSelected = timeRange === opt.id;
+                return (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    aria-pressed={isSelected}
+                    onClick={() => setTimeRange(opt.id)}
+                    className="min-h-[34px] px-4 rounded-full text-xs font-extrabold transition-colors whitespace-nowrap cursor-pointer"
+                    style={{
+                      backgroundColor: isSelected ? 'var(--ocean-pill-active-bg)' : 'transparent',
+                      color: isSelected ? 'var(--ocean-pill-active-fg)' : 'var(--ocean-pill-idle-fg)',
+                    }}
+                  >
+                    {opt.label}
+                  </button>
+                );
+              })}
+            </div>
 
-          <button
-            type="button"
-            onClick={() => onOpenReminders(null)}
-            className="min-h-[44px] px-4 py-2 rounded-xl bg-[var(--accent)] text-[var(--accent-fg)] text-xs sm:text-sm font-bold flex items-center gap-2 hover:bg-[var(--accent-hi)] transition-colors whitespace-nowrap shrink-0"
-          >
-            <Icons.AlarmClock className="w-4 h-4" />
-            <span>ضبط منبه جديد</span>
-          </button>
+            <div className="inline-flex p-1 rounded-full shadow-sm" style={{ backgroundColor: 'var(--ocean-pill-idle-bg)' }}>
+              <button
+                type="button"
+                onClick={() => {
+                  setChallengeCreateTrigger((c) => c + 1);
+                  document.getElementById('study-challenges')?.scrollIntoView({ behavior: 'smooth' });
+                }}
+                className="min-h-[34px] px-3.5 rounded-full text-xs font-extrabold whitespace-nowrap cursor-pointer"
+                style={{ color: 'var(--ocean-pill-idle-fg)' }}
+              >
+                تحدي جديد
+              </button>
+              <button
+                type="button"
+                onClick={() => onOpenReminders(null)}
+                className="min-h-[34px] px-3.5 rounded-full text-xs font-extrabold whitespace-nowrap cursor-pointer"
+                style={{
+                  backgroundColor: 'var(--ocean-azure)',
+                  color: '#FFFFFF',
+                }}
+              >
+                منبه جديد
+              </button>
+            </div>
+          </div>
         </div>
-      </div>
+      </WavyHeroCard>
 
-      {/* 4-Column Summary KPI Strip (Synchronized with Weekly/Monthly) */}
+      {/* 4 Soft Ice KPI Cards matching Artboard 2 */}
       <AnimatePresence mode="wait">
         <motion.section
           key={timeRange}
@@ -634,60 +642,51 @@ export function DashboardView({
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: -4 }}
           transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
-          className="grid grid-cols-2 lg:grid-cols-4 gap-3.5"
+          className="grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4"
           aria-label="ملخص الإنجاز"
         >
-          <div className="rahhala-card p-4">
-            <div className="text-xs font-semibold text-[var(--text-secondary)]">
-              وقت المذاكرة المنجز
+          {[
+            {
+              label: 'وقت المذاكرة',
+              val: formatDurationMinutes(summary.totalCompletedMinutes),
+              sub: `${summary.activeDaysCount} أيام مكتملة`,
+            },
+            {
+              label: 'معدل الإنجاز',
+              val: `${summary.overallCompletionRate}%`,
+              sub: `خلال ${windowLabel}`,
+            },
+            {
+              label: 'الجلسات المكتملة',
+              val: `${summary.totalCompletedCount} / ${summary.totalRemindersCount}`,
+              sub: 'منبهات الفترة',
+            },
+            {
+              label: 'المادة الأكثر التزامًا',
+              val: summary.topSubject,
+              sub: `الأعلى في ${windowLabel}`,
+            },
+          ].map((kpi) => (
+            <div
+              key={kpi.label}
+              className="rounded-[22px] p-4 sm:p-5 shadow-sm border"
+              style={{
+                backgroundColor: 'var(--ocean-ice)',
+                borderColor: 'var(--illus-shell-border)',
+                color: 'var(--ocean-card-ink)',
+              }}
+            >
+              <div className="text-xs sm:text-sm font-extrabold opacity-90">{kpi.label}</div>
+              <div className="text-lg sm:text-2xl font-extrabold mt-2 tabular-nums truncate">
+                {kpi.val}
+              </div>
+              <div className="text-[11px] font-bold opacity-75 mt-1">{kpi.sub}</div>
             </div>
-            <div className="text-xl sm:text-2xl font-extrabold text-[var(--accent)] mt-1.5 tabular-nums">
-              {formatDurationMinutes(summary.totalCompletedMinutes)}
-            </div>
-            <div className="text-xs text-[var(--text-secondary)] mt-1 tabular-nums">
-              {summary.activeDaysCount} أيام مذاكرة مكتملة
-            </div>
-          </div>
-
-          <div className="rahhala-card p-4">
-            <div className="text-xs font-semibold text-[var(--text-secondary)]">
-              معدل الإنجاز
-            </div>
-            <div className="text-xl sm:text-2xl font-extrabold text-[var(--success)] mt-1.5 tabular-nums">
-              {summary.overallCompletionRate}%
-            </div>
-            <div className="text-xs text-[var(--text-secondary)] mt-1">
-              خلال {windowLabel}
-            </div>
-          </div>
-
-          <div className="rahhala-card p-4">
-            <div className="text-xs font-semibold text-[var(--text-secondary)]">
-              الجلسات المكتملة
-            </div>
-            <div className="text-xl sm:text-2xl font-extrabold text-[var(--text-primary)] mt-1.5 tabular-nums">
-              {summary.totalCompletedCount} / {summary.totalRemindersCount}
-            </div>
-            <div className="text-xs text-[var(--text-secondary)] mt-1">
-              منبهات الفترة المحددة
-            </div>
-          </div>
-
-          <div className="rahhala-card p-4">
-            <div className="text-xs font-semibold text-[var(--text-secondary)]">
-              المادة الأكثر التزاماً
-            </div>
-            <div className="text-base sm:text-lg font-extrabold text-[var(--text-primary)] mt-2 truncate">
-              {summary.topSubject}
-            </div>
-            <div className="text-xs text-[var(--text-secondary)] mt-1">
-              الأعلى في {windowLabel}
-            </div>
-          </div>
+          ))}
         </motion.section>
       </AnimatePresence>
 
-      {/* Main Charts or Loading / Error / Empty States */}
+      {/* Main Charts or Loading / Error / Empty Wavy Two-Tone Panel */}
       {loading ? (
         <DashboardSkeleton />
       ) : error ? (
@@ -695,39 +694,48 @@ export function DashboardView({
           <ErrorRetryPanel message={error} onRetry={loadSubjects} />
         </section>
       ) : !hasWindowReminders && !hasAnyPeakActivity ? (
-        <section className="rahhala-card p-5 sm:p-8">
-          <EmptyState
-            icon={<Icons.BarChart className="w-6 h-6" />}
-            title={
-              hasAnyReminders
-                ? `لا توجد جلسات مذاكرة في ${windowLabel}`
-                : 'لا توجد بيانات مذاكرة مكتملة بعد'
-            }
-            subtitle={
-              hasAnyReminders && timeRange === 'weekly'
-                ? 'لديك سجل مذاكرة في فترات سابقة. يمكنك استعراض العرض الشهري لمتابعة عاداتك أو ضبط منبه جديد لهذا الأسبوع.'
-                : 'اضبط منبه مذاكرة لإحدى المواد وأكمل جلستك الأولى ليظهر الرسم البياني لعاداتك وتقدمك هنا.'
-            }
-          />
-          <div className="mt-4 flex flex-wrap items-center justify-center gap-2.5">
-            {hasAnyReminders && timeRange === 'weekly' && (
+        <WavyTwoTonePanel
+          topContent={
+            <div className="py-6 sm:py-8 text-center space-y-2">
+              <div className="text-xl sm:text-2xl font-extrabold text-white">
+                {hasAnyReminders ? `لا توجد جلسات في ${windowLabel}` : 'لا توجد جلسات'}
+              </div>
+              <p className="text-xs sm:text-sm text-white/85 max-w-md mx-auto">
+                {hasAnyReminders && timeRange === 'weekly'
+                  ? 'لديك سجل مذاكرة في فترات سابقة. استعرض العرض الشهري أو اضبط منبهًا جديدًا.'
+                  : 'اضبط منبه مذاكرة لإحدى المواد وأكمل جلستك الأولى ليظهر الرسم البياني هنا.'}
+              </p>
+            </div>
+          }
+          bottomContent={
+            <div className="flex flex-wrap items-center justify-center gap-2.5 py-2">
+              {hasAnyReminders && timeRange === 'weekly' && (
+                <button
+                  type="button"
+                  onClick={() => setTimeRange('monthly')}
+                  className="min-h-[40px] px-5 rounded-full text-xs sm:text-sm font-extrabold shadow-sm cursor-pointer"
+                  style={{
+                    backgroundColor: 'var(--ocean-pill-idle-bg)',
+                    color: 'var(--ocean-pill-idle-fg)',
+                  }}
+                >
+                  عرض آخر 30 يوم
+                </button>
+              )}
               <button
                 type="button"
-                onClick={() => setTimeRange('monthly')}
-                className="min-h-[44px] px-5 py-2 rounded-xl rahhala-glass-pill text-sm font-bold text-[var(--text-primary)] hover:border-[var(--accent)] transition-colors whitespace-nowrap"
+                onClick={() => onOpenReminders(null)}
+                className="min-h-[40px] px-5 rounded-full text-xs sm:text-sm font-extrabold shadow-sm cursor-pointer"
+                style={{
+                  backgroundColor: 'var(--ocean-pill-bg)',
+                  color: 'var(--ocean-pill-fg)',
+                }}
               >
-                عرض آخر 30 يوماً
+                {hasAnyReminders ? 'ضبط منبه جديد' : 'ضبط أول منبه مذاكرة'}
               </button>
-            )}
-            <button
-              type="button"
-              onClick={() => onOpenReminders(null)}
-              className="min-h-[44px] px-5 py-2 rounded-xl bg-[var(--accent)] text-[var(--accent-fg)] text-sm font-bold hover:bg-[var(--accent-hi)] transition-colors whitespace-nowrap"
-            >
-              {hasAnyReminders ? 'ضبط منبه جديد' : 'ضبط أول منبه مذاكرة'}
-            </button>
-          </div>
-        </section>
+            </div>
+          }
+        />
       ) : (
         <>
           <div className="grid grid-cols-1 xl:grid-cols-2 gap-5 items-stretch">

@@ -198,14 +198,18 @@ export function createAuthRouter(
 
     // Existing pending accounts are unchanged; this switch applies only to newly inserted members.
     const recoveryCode=open?generateOpaqueToken(24):null;
+    const rawSessionToken=open?generateOpaqueToken(32):null;
     db.transaction(()=>{db.prepare(
       `INSERT INTO users (id, display_name, username, email, password_hash, role, approval_status, history_granted, bio, avatar_asset_id, created_at, updated_at)
        VALUES (?, ?, ?, ?, ?, 'member', ?, 0, '', NULL, ?, ?)`
     ).run(userId, displayName, username, email, passwordHash,open?'approved':'pending', now, now);
-    if(recoveryCode){db.prepare('INSERT INTO account_recovery VALUES(?,?,?)').run(userId,sha256Hex(recoveryCode),now);const id='signup_'+randomUUID();db.prepare('INSERT INTO signup_outbox(id,user_id,payload,created_at) VALUES(?,?,?,?)').run(id,userId,JSON.stringify({eventId:id,userId,name:displayName,username,signupTime:new Date(now).toISOString(),recoveryEnabled:true}),now);}})();
+    if(recoveryCode){db.prepare('INSERT INTO account_recovery VALUES(?,?,?)').run(userId,sha256Hex(recoveryCode),now);const id='signup_'+randomUUID();db.prepare('INSERT INTO signup_outbox(id,user_id,payload,created_at) VALUES(?,?,?,?)').run(id,userId,JSON.stringify({eventId:id,userId,name:displayName,username,signupTime:new Date(now).toISOString(),recoveryEnabled:true}),now);}
+    if(rawSessionToken){const sessionId=`ses_${randomUUID()}`;const expiresAt=now+config.sessionIdleMs;const deviceLabel=describeDevice(req.headers['user-agent']);db.prepare(`INSERT INTO sessions (id, user_id, token_hash, device_label, created_at, last_activity_at, expires_at, revoked_at) VALUES (?, ?, ?, ?, ?, ?, ?, NULL)`).run(sessionId,userId,sha256Hex(rawSessionToken),deviceLabel,now,now,expiresAt);}})();
     recordFailedAttempt(db, ipKey, REG_MAX_ATTEMPTS, REG_WINDOW_MS, REG_LOCK_MS);
     hub.broadcastAdminRequestsUpdated?.();
-    res.setHeader('Cache-Control','no-store');res.status(201).json({message:open?'تم إنشاء حسابك. احفظ كود الاسترجاع ثم ادخل مباشرة.':'تم إنشاء حسابك بنجاح! حسابك بانتظار موافقة المشرف.',approvalStatus:open?'approved':'pending',...(recoveryCode?{recoveryCode}:{})});
+    let createdUser:ReturnType<typeof mapUserRow>|undefined;
+    if(rawSessionToken){setSessionCookie(req,res,rawSessionToken,config.sessionIdleMs);const row=db.prepare(`SELECT id, display_name, username, role, approval_status, history_granted, bio, avatar_asset_id, created_at, updated_at FROM users WHERE id = ?`).get(userId) as any;if(row)createdUser=mapUserRow(row);}
+    res.setHeader('Cache-Control','no-store');res.status(201).json({message:open?'تم إنشاء حسابك. احفظ كود الاسترجاع ثم ادخل مباشرة.':'تم إنشاء حسابك بنجاح! حسابك بانتظار موافقة المشرف.',approvalStatus:open?'approved':'pending',...(recoveryCode?{recoveryCode}:{}),...(rawSessionToken&&createdUser?{sessionToken:rawSessionToken,user:createdUser}:{})});
     } catch(error){next(error);}
   });
 

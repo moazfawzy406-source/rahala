@@ -38,6 +38,10 @@ export function AuthScreens({
   const [regConfirm, setRegConfirm] = useState('');
   const [showRegPass, setShowRegPass] = useState(false);
   const [pendingCreated, setPendingCreated] = useState(false);
+  const [registeredSession, setRegisteredSession] = useState<{
+    user: AuthUser;
+    sessionToken: string;
+  } | null>(null);
 
   useEffect(()=>{if(mode!=='register'||!config.turnstileSiteKey||pendingCreated||recovering)return;let id:string|undefined,cancel=false;const render=()=>{const t=(window as any).turnstile;if(t&&challenge.current&&!cancel)id=t.render(challenge.current,{sitekey:config.turnstileSiteKey,action:'register',callback:(token:string)=>setTurnstileToken(token),'expired-callback':()=>setTurnstileToken(''),'error-callback':()=>setTurnstileToken('')});};let script=document.querySelector<HTMLScriptElement>('script[data-rahala-turnstile]');if((window as any).turnstile)render();else{if(!script){script=document.createElement('script');script.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';script.dataset.rahalaTurnstile='1';script.async=true;document.head.appendChild(script);}script.addEventListener('load',render);}return()=>{cancel=true;script?.removeEventListener('load',render);if(id)(window as any).turnstile?.remove(id);setTurnstileToken('');};},[mode,config.turnstileSiteKey,pendingCreated,recovering]);
   useEffect(()=>{if(!recoveryCode)return;const protect=(e:BeforeUnloadEvent)=>{e.preventDefault();e.returnValue='';};window.addEventListener('beforeunload',protect);return()=>window.removeEventListener('beforeunload',protect);},[recoveryCode]);
@@ -71,7 +75,13 @@ export function AuthScreens({
     }
     setBusy(true);
     try {
-      const res = await apiRequest<{ message: string;recoveryCode?:string;approvalStatus:string }>('/api/auth/register', {
+      const res = await apiRequest<{
+        message: string;
+        recoveryCode?: string;
+        approvalStatus: string;
+        user?: AuthUser;
+        sessionToken?: string;
+      }>('/api/auth/register', {
         method: 'POST',
         body: {
           displayName: regName,
@@ -82,6 +92,9 @@ export function AuthScreens({
         },
         skipUnauthorizedHandler: true,
       });
+      if (res.user && res.sessionToken) {
+        setRegisteredSession({ user: res.user, sessionToken: res.sessionToken });
+      }
       setCodeSaved(false);setRecoveryCode(res.recoveryCode??null);setPendingCreated(true);
       setNotice(res.message);
       setRegPassword('');
@@ -270,12 +283,21 @@ export function AuthScreens({
               <button
                 type="button" disabled={Boolean(recoveryCode)&&!codeSaved}
                 onClick={() => {
+                  if (registeredSession) {
+                    setStoredSessionToken(registeredSession.sessionToken);
+                    const nextUser = registeredSession.user;
+                    setRegisteredSession(null);
+                    setPendingCreated(false);
+                    setRecoveryCode(null);
+                    onAuthenticated(nextUser);
+                    return;
+                  }
                   setPendingCreated(false);setRecoveryCode(null);setRecovering(false);
                   setMode('login');
                 }}
                 className="w-full min-h-[44px] disabled:opacity-50 rounded-xl bg-[var(--accent)] text-[var(--accent-fg)] font-bold text-sm"
               >
-                العودة لتسجيل الدخول
+                {registeredSession ? 'دخول إلى رَحّالَة مباشرة' : 'العودة لتسجيل الدخول'}
               </button>
             </div>
           ) : (

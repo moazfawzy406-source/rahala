@@ -17,6 +17,7 @@ import { ApiError, apiRequest, setStoredSessionToken, uploadAssetBinary } from '
 import { formatDateTime, formatFullDate } from '../lib/formatters';
 import { resizeImageForUpload } from '../lib/imageResize';
 import { Icons, SubjectIcon } from './Icons';
+import { WavyHeroCard, WavyTwoTonePanel } from './WavePrimitives';
 import { Avatar, ConfirmDialog, ErrorRetryPanel } from './UI';
 
 export function AccountView({
@@ -293,25 +294,27 @@ export function AccountView({
   };
 
   return (
-    <div className="space-y-5 max-w-2xl mx-auto">
-      {/* Identity Card */}
-      <section data-pinned="account-header" className="rahhala-card rahhala-sticky-toolbar p-3 sm:p-5 flex items-center justify-between gap-4">
+    <div className="space-y-5 max-w-3xl mx-auto">
+      {/* Wavy Deep Cobalt Profile Header matching Artboard 4 */}
+      <WavyHeroCard className="bg-[var(--ocean-cobalt)]">
         <div className="flex items-center gap-4 min-w-0">
-          <Avatar name={user.displayName} assetId={user.avatarAssetId} size="lg" />
+          <div className="shrink-0 ring-2 ring-white/40 rounded-full">
+            <Avatar name={user.displayName} assetId={user.avatarAssetId} size="lg" />
+          </div>
           <div className="min-w-0">
-            <h1 className="text-lg font-extrabold text-[var(--text-primary)] truncate">
+            <h1 className="text-xl sm:text-2xl font-extrabold text-white truncate">
               {user.displayName}
             </h1>
-            <div className="flex flex-wrap items-center gap-2 text-xs text-[var(--text-secondary)] mt-0.5">
+            <div className="flex flex-wrap items-center gap-2 text-xs sm:text-sm text-white/85 mt-0.5">
               <span dir="ltr">@{user.username}</span>
               <span>·</span>
-              <span className="font-bold text-[var(--accent)]">{ROLE_LABELS[user.role]}</span>
+              <span className="font-bold text-white">{ROLE_LABELS[user.role]}</span>
               <span>·</span>
               <span>انضم في {formatFullDate(user.createdAt)}</span>
             </div>
           </div>
         </div>
-      </section>
+      </WavyHeroCard>
 
       {/* إعدادات تخصيص ألوان ونغمات تنبيهات المواد */}
       <section
@@ -536,176 +539,203 @@ export function AccountView({
         ))}
       </section>
 
-      {/* الاسم الظاهر */}
-      <section className="rahhala-card p-5">
-        <h2 className="text-base font-extrabold text-[var(--text-primary)]">الاسم الظاهر</h2>
-        <p className="text-xs text-[var(--text-secondary)] mt-1 mb-3">
-          ده الاسم اللي بيشوفه زمايلك في المواد والمحادثة وقائمة الأعضاء.
-        </p>
-        <form onSubmit={handleSaveDisplayName} className="flex flex-col sm:flex-row gap-2.5">
-          <input
-            type="text"
-            required
-            minLength={2}
-            maxLength={60}
-            value={displayName}
-            onChange={(e) => setDisplayName(e.target.value)}
-            className="rahhala-input flex-1 px-3.5 py-2"
-          />
-          <button
-            type="submit"
-            disabled={nameBusy}
-            className="min-h-[44px] px-5 rounded-xl bg-[var(--accent)] text-[var(--accent-fg)] text-sm font-bold disabled:opacity-60"
-          >
-            {nameBusy ? 'جاري الحفظ...' : 'حفظ الاسم'}
-          </button>
-        </form>
-      </section>
-
-      {/* اسم المستخدم */}
-      <section className="rahhala-card p-5">
-        <h2 className="text-base font-extrabold text-[var(--text-primary)]">اسم المستخدم</h2>
-        <p className="text-xs text-[var(--text-secondary)] mt-1 mb-3">
-          تذكير مهم: اسم المستخدم يُستخدم لتسجيل الدخول لحسابك — احفظ الاسم الجديد بعد التعديل.
-        </p>
-        <form onSubmit={handleSaveUsername} className="flex flex-col sm:flex-row gap-2.5">
-          <input
-            type="text"
-            dir="ltr"
-            required
-            minLength={3}
-            maxLength={30}
-            value={username}
-            onChange={(e) => setUsername(e.target.value)}
-            className="rahhala-input flex-1 px-3.5 py-2 text-left"
-          />
-          <button
-            type="submit"
-            disabled={userBusy}
-            className="min-h-[44px] px-5 rounded-xl bg-[var(--accent)] text-[var(--accent-fg)] text-sm font-bold disabled:opacity-60"
-          >
-            {userBusy ? 'جاري الحفظ...' : 'حفظ اسم المستخدم'}
-          </button>
-        </form>
-      </section>
-
-      {/* الصورة والبايو */}
-      <section className="rahhala-card p-5 space-y-4">
-        <div>
-          <h2 className="text-base font-extrabold text-[var(--text-primary)]">الصورة والبايو</h2>
-          <p className="text-xs text-[var(--text-secondary)] mt-1">
-            صورتك الشخصية والنبذة التعريفية بتظهر لباقي الأعضاء في ملفك.
-          </p>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-3">
-          <Avatar name={user.displayName} assetId={avatarAssetId} size="lg" />
-          <input
-            ref={avatarInputRef}
-            type="file"
-            accept="image/*"
-            className="hidden"
-            onChange={(e) => {
-              const f = e.target.files?.[0];
-              e.target.value = '';
-              if (f) void handleAvatarFileSelected(f);
-            }}
-          />
-          <button
-            type="button"
-            disabled={profileBusy}
-            onClick={() => avatarInputRef.current?.click()}
-            className="min-h-[42px] px-4 rounded-xl bg-[var(--bg-surface)] border border-[var(--divider)] text-xs font-bold flex items-center gap-1.5 hover:border-[var(--accent)]"
-          >
-            <Icons.Upload className="w-4 h-4" />
-            <span>{avatarAssetId ? 'تغيير الصورة' : 'رفع صورة'}</span>
-          </button>
-          {avatarAssetId && (
-            <button
-              type="button"
-              disabled={profileBusy}
-              onClick={handleRemoveAvatar}
-              className="min-h-[42px] px-4 rounded-xl bg-[var(--error-soft)] text-[var(--error)] text-xs font-bold"
-            >
-              إزالة الصورة
-            </button>
-          )}
-        </div>
-
-        <form onSubmit={handleSaveBioAndAvatar} className="space-y-3">
+      {/* 1. الاسم الظاهر — Wavy Two-Tone Panel matching Artboard 4 */}
+      <WavyTwoTonePanel
+        topContent={
           <div>
-            <div className="flex justify-between text-xs text-[var(--text-secondary)] mb-1">
-              <label htmlFor="bio-input" className="font-semibold">
-                البايو (بحد أقصى ١٦٠ حرفًا)
-              </label>
-              <span className="tabular-nums">{bio.length} / 160</span>
-            </div>
-            <textarea
-              id="bio-input"
-              rows={2}
-              maxLength={160}
-              value={bio}
-              onChange={(e) => setBio(e.target.value)}
-              placeholder="اكتب نبذة قصيرة عنك…"
-              className="rahhala-input w-full px-3.5 py-2.5 resize-none"
-            />
+            <h2 className="text-lg sm:text-xl font-extrabold text-white">الاسم الظاهر</h2>
+            <p className="text-xs sm:text-sm text-white/85 mt-1">
+              الاسم الذي يظهر لزملائك في المواد وقائمة الأعضاء.
+            </p>
           </div>
-          <button
-            type="submit"
-            disabled={profileBusy}
-            className="min-h-[44px] px-5 rounded-xl bg-[var(--accent)] text-[var(--accent-fg)] text-sm font-bold disabled:opacity-60"
-          >
-            {profileBusy ? 'جاري الحفظ...' : 'حفظ الصورة والبايو'}
-          </button>
-        </form>
-      </section>
+        }
+        bottomContent={
+          <form onSubmit={handleSaveDisplayName} className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center">
+            <input
+              type="text"
+              required
+              minLength={2}
+              maxLength={60}
+              value={displayName}
+              onChange={(e) => setDisplayName(e.target.value)}
+              className="ocean-input flex-1 px-4 py-2.5 text-sm font-bold"
+            />
+            <button
+              type="submit"
+              disabled={nameBusy}
+              className="min-h-[42px] px-6 rounded-full text-sm font-extrabold disabled:opacity-60 shadow-sm shrink-0 cursor-pointer"
+              style={{ backgroundColor: 'var(--ocean-pill-bg)', color: 'var(--ocean-pill-fg)' }}
+            >
+              {nameBusy ? 'جاري الحفظ...' : 'حفظ الاسم'}
+            </button>
+          </form>
+        }
+      />
 
-      {user.role==='member'&&<section className="rahhala-card p-5 space-y-3"><h2 className="font-extrabold">كود استرجاع الحساب</h2><p className="text-xs text-[var(--text-secondary)]">لو نسيت كلمة المرور، تقدر تستخدم الكود مع اسم المستخدم. إصدار كود جديد يُلغي القديم. الكود يظهر مرة واحدة ولا نحتفظ بنسخة قابلة للقراءة.</p><form className="space-y-3" onSubmit={async e=>{e.preventDefault();setRecoveryBusy(true);try{const r=await apiRequest<{recoveryCode:string}>('/api/auth/recovery-code',{method:'POST',body:{password:recoveryPassword}});setIssuedRecovery(r.recoveryCode);setRecoveryPassword('');}catch(e){onToast(e instanceof Error?e.message:'تعذر إصدار الكود',true);}finally{setRecoveryBusy(false);}}}><input type="password" autoComplete="current-password" aria-label="كلمة المرور لإصدار كود استرجاع" placeholder="كلمة المرور الحالية" className="rahhala-input w-full p-3" required value={recoveryPassword} onChange={e=>setRecoveryPassword(e.target.value)}/><button disabled={recoveryBusy} className="min-h-[44px] px-4 rounded-xl bg-[var(--accent)] text-[var(--accent-fg)] font-bold">إصدار كود جديد</button></form>{issuedRecovery&&<div className="space-y-3"><code dir="ltr" className="block p-3 select-all break-all rounded-xl bg-[var(--bg-surface)]">{issuedRecovery}</code><button className="min-h-[44px] text-sm" onClick={()=>setIssuedRecovery(null)}>حفظت الكود، إخفاء</button></div>}</section>}
+      {/* 2. اسم المستخدم — Wavy Two-Tone Panel matching Artboard 4 */}
+      <WavyTwoTonePanel
+        topContent={
+          <div>
+            <h2 className="text-lg sm:text-xl font-extrabold text-white">اسم المستخدم</h2>
+            <p className="text-xs sm:text-sm text-white/85 mt-1">
+              تذكير مهم: اسم المستخدم يُستخدم لتسجيل الدخول لحسابك — احفظ الاسم الجديد بعد التعديل.
+            </p>
+          </div>
+        }
+        bottomContent={
+          <form onSubmit={handleSaveUsername} className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center">
+            <input
+              type="text"
+              dir="ltr"
+              required
+              minLength={3}
+              maxLength={30}
+              value={username}
+              onChange={(e) => setUsername(e.target.value)}
+              className="ocean-input flex-1 px-4 py-2.5 text-sm font-bold text-left"
+            />
+            <button
+              type="submit"
+              disabled={userBusy}
+              className="min-h-[42px] px-6 rounded-full text-sm font-extrabold disabled:opacity-60 shadow-sm shrink-0 cursor-pointer"
+              style={{ backgroundColor: 'var(--ocean-pill-bg)', color: 'var(--ocean-pill-fg)' }}
+            >
+              {userBusy ? 'جاري الحفظ...' : 'حفظ اسم المستخدم'}
+            </button>
+          </form>
+        }
+      />
 
-      {/* تغيير كلمة المرور */}
-      <section className="rahhala-card p-5 space-y-3.5">
-        <h2 className="text-base font-extrabold text-[var(--text-primary)]">تغيير كلمة المرور</h2>
-        <form onSubmit={handleChangePassword} className="space-y-3">
-          <input
-            type="password"
-            autoComplete="current-password"
-            required
-            value={currentPassword}
-            onChange={(e) => setCurrentPassword(e.target.value)}
-            placeholder="كلمة المرور الحالية"
-            className="rahhala-input w-full px-3.5 py-2"
-          />
-          <input
-            type="password"
-            autoComplete="new-password"
-            required
-            minLength={6}
-            maxLength={100}
-            value={newPassword}
-            onChange={(e) => setNewPassword(e.target.value)}
-            placeholder="كلمة المرور الجديدة (٦ أحرف على الأقل)"
-            className="rahhala-input w-full px-3.5 py-2"
-          />
-          <input
-            type="password"
-            autoComplete="new-password"
-            required
-            minLength={6}
-            maxLength={100}
-            value={confirmNewPassword}
-            onChange={(e) => setConfirmNewPassword(e.target.value)}
-            placeholder="تأكيد كلمة المرور الجديدة"
-            className="rahhala-input w-full px-3.5 py-2"
-          />
-          <button
-            type="submit"
-            disabled={passBusy}
-            className="min-h-[44px] px-5 rounded-xl bg-[var(--accent)] text-[var(--accent-fg)] text-sm font-bold disabled:opacity-60"
-          >
-            {passBusy ? 'جاري التحديث...' : 'تغيير كلمة المرور'}
-          </button>
-        </form>
-      </section>
+      {/* 3. الصورة والبايو — Wavy Two-Tone Panel matching Artboard 4 */}
+      <WavyTwoTonePanel
+        topContent={
+          <div>
+            <h2 className="text-lg sm:text-xl font-extrabold text-white">الصورة والبايو</h2>
+            <p className="text-xs sm:text-sm text-white/85 mt-1">
+              صورتك الشخصية والنبذة التعريفية بتظهر لباقي الأعضاء في ملفك.
+            </p>
+          </div>
+        }
+        bottomContent={
+          <div className="space-y-4">
+            <div className="flex flex-wrap items-center gap-3">
+              <div className="ring-2 ring-white/50 rounded-full">
+                <Avatar name={user.displayName} assetId={avatarAssetId} size="lg" />
+              </div>
+              <input
+                ref={avatarInputRef}
+                type="file"
+                accept="image/*"
+                className="hidden"
+                onChange={(e) => {
+                  const f = e.target.files?.[0];
+                  e.target.value = '';
+                  if (f) void handleAvatarFileSelected(f);
+                }}
+              />
+              <button
+                type="button"
+                disabled={profileBusy}
+                onClick={() => avatarInputRef.current?.click()}
+                className="min-h-[40px] px-4 rounded-full bg-white/22 hover:bg-white/32 border border-white/40 text-xs font-extrabold text-white flex items-center gap-1.5 cursor-pointer"
+              >
+                <Icons.Upload className="w-4 h-4" />
+                <span>{avatarAssetId ? 'تغيير الصورة' : 'رفع صورة'}</span>
+              </button>
+              {avatarAssetId && (
+                <button
+                  type="button"
+                  disabled={profileBusy}
+                  onClick={handleRemoveAvatar}
+                  className="min-h-[40px] px-4 rounded-full bg-red-600/20 text-white text-xs font-extrabold border border-red-200/40 cursor-pointer"
+                >
+                  إزالة الصورة
+                </button>
+              )}
+            </div>
+
+            <form onSubmit={handleSaveBioAndAvatar} className="space-y-3">
+              <div>
+                <div className="flex justify-between text-xs text-white/90 mb-1">
+                  <label htmlFor="bio-input" className="font-bold">
+                    البايو (بحد أقصى ١٦٠ حرفًا)
+                  </label>
+                  <span className="tabular-nums">{bio.length} / 160</span>
+                </div>
+                <textarea
+                  id="bio-input"
+                  rows={2}
+                  maxLength={160}
+                  value={bio}
+                  onChange={(e) => setBio(e.target.value)}
+                  placeholder="اكتب نبذة قصيرة عنك…"
+                  className="ocean-input w-full px-4 py-2.5 text-sm resize-none"
+                />
+              </div>
+              <button
+                type="submit"
+                disabled={profileBusy}
+                className="min-h-[42px] px-6 rounded-full text-sm font-extrabold disabled:opacity-60 shadow-sm cursor-pointer"
+                style={{ backgroundColor: 'var(--ocean-pill-bg)', color: 'var(--ocean-pill-fg)' }}
+              >
+                {profileBusy ? 'جاري الحفظ...' : 'حفظ الصورة والبايو'}
+              </button>
+            </form>
+          </div>
+        }
+      />
+
+      {user.role==='member'&&<section className="rahhala-card p-5 space-y-3"><h2 className="font-extrabold">كود استرجاع الحساب</h2><p className="text-xs text-[var(--text-secondary)]">لو نسيت كلمة المرور، تقدر تستخدم الكود مع اسم المستخدم. إصدار كود جديد يُلغي القديم. الكود يظهر مرة واحدة ولا نحتفظ بنسخة قابلة للقراءة.</p><form className="space-y-3" onSubmit={async e=>{e.preventDefault();setRecoveryBusy(true);try{const r=await apiRequest<{recoveryCode:string}>('/api/auth/recovery-code',{method:'POST',body:{password:recoveryPassword}});setIssuedRecovery(r.recoveryCode);setRecoveryPassword('');}catch(e){onToast(e instanceof Error?e.message:'تعذر إصدار الكود',true);}finally{setRecoveryBusy(false);}}}><input type="password" autoComplete="current-password" aria-label="كلمة المرور لإصدار كود استرجاع" placeholder="كلمة المرور الحالية" className="rahhala-input w-full p-3" required value={recoveryPassword} onChange={e=>setRecoveryPassword(e.target.value)}/><button disabled={recoveryBusy} className="min-h-[44px] px-5 rounded-full bg-[var(--accent)] text-[var(--accent-fg)] font-extrabold">إصدار كود جديد</button></form>{issuedRecovery&&<div className="space-y-3"><code dir="ltr" className="block p-3 select-all break-all rounded-xl bg-[var(--bg-surface)]">{issuedRecovery}</code><button className="min-h-[44px] text-sm" onClick={()=>setIssuedRecovery(null)}>حفظت الكود، إخفاء</button></div>}</section>}
+
+      {/* 4. تغيير كلمة المرور — Wavy Two-Tone Panel matching Artboard 4 */}
+      <WavyTwoTonePanel
+        topContent={
+          <h2 className="text-lg sm:text-xl font-extrabold text-white">تغيير كلمة المرور</h2>
+        }
+        bottomContent={
+          <form onSubmit={handleChangePassword} className="space-y-3">
+            <input
+              type="password"
+              autoComplete="current-password"
+              required
+              value={currentPassword}
+              onChange={(e) => setCurrentPassword(e.target.value)}
+              placeholder="كلمة المرور الحالية"
+              className="ocean-input w-full px-4 py-2.5 text-sm"
+            />
+            <input
+              type="password"
+              autoComplete="new-password"
+              required
+              minLength={6}
+              maxLength={100}
+              value={newPassword}
+              onChange={(e) => setNewPassword(e.target.value)}
+              placeholder="كلمة المرور الجديدة (٦ أحرف على الأقل)"
+              className="ocean-input w-full px-4 py-2.5 text-sm"
+            />
+            <input
+              type="password"
+              autoComplete="new-password"
+              required
+              minLength={6}
+              maxLength={100}
+              value={confirmNewPassword}
+              onChange={(e) => setConfirmNewPassword(e.target.value)}
+              placeholder="تأكيد كلمة المرور الجديدة"
+              className="ocean-input w-full px-4 py-2.5 text-sm"
+            />
+            <button
+              type="submit"
+              disabled={passBusy}
+              className="min-h-[42px] px-6 rounded-full text-sm font-extrabold disabled:opacity-60 shadow-sm cursor-pointer"
+              style={{ backgroundColor: 'var(--ocean-pill-bg)', color: 'var(--ocean-pill-fg)' }}
+            >
+              {passBusy ? 'جاري التحديث...' : 'تغيير كلمة المرور'}
+            </button>
+          </form>
+        }
+      />
 
       {/* الأجهزة / جلسات الدخول */}
       <section className="rahhala-card p-5 space-y-4">

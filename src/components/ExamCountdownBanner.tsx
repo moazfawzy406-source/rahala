@@ -2,7 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import type { SubjectRecord } from '../../shared/types';
 import { Icons } from './Icons';
-import { NumberTicker, SpotlightCard } from './MotionPrimitives';
+import { NumberTicker } from './MotionPrimitives';
 
 interface ExamItem {
   order: number;
@@ -72,32 +72,49 @@ export function ExamCountdownBanner({
       initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
+      className="relative overflow-hidden rounded-[22px] shadow-md"
+      style={{ backgroundColor: 'var(--ocean-azure)' }}
     >
-      <SpotlightCard className="rahhala-card rahhala-card-interactive p-4 sm:p-5">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div className="flex items-start gap-3.5 min-w-0">
-            <div className="w-12 h-12 rounded-2xl bg-[var(--accent-soft)] text-[var(--accent)] flex items-center justify-center shrink-0">
-              <Icons.Clock className="w-6 h-6" />
-            </div>
+      {/* Subtle drifting wave along lower edge of the Exam Ribbon */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute bottom-0 left-0 right-0 h-6 overflow-hidden opacity-22"
+      >
+        <svg
+          viewBox="0 0 1200 120"
+          preserveAspectRatio="none"
+          className="w-[200%] h-full wave-layer-slow-a"
+        >
+          <path
+            d="M0,56 C100,14 200,98 300,56 C400,14 500,98 600,56 C700,14 800,98 900,56 C1000,14 1100,98 1200,56 L1200,120 L0,120 Z"
+            fill="#FFFFFF"
+          />
+        </svg>
+      </div>
+
+      <div className="relative z-10 px-4 sm:px-6 py-4 sm:py-5 text-white">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div className="flex items-center gap-3 min-w-0">
+            <span
+              aria-hidden="true"
+              className="w-2.5 h-2.5 rotate-45 rounded-[2px] bg-white/90 shrink-0"
+            />
             <div className="min-w-0">
               <div className="flex items-center gap-2 flex-wrap">
-                <span className="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-[var(--accent-soft)] text-[var(--accent)]">
+                <span className="text-[15px] sm:text-[18px] font-extrabold text-white">
                   الامتحان القادم ({nextExam.order}/7)
                 </span>
-                <span className="text-[11px] font-bold text-[var(--text-secondary)]">
-                  {nextExam.day} {nextExam.displayDate} · {nextExam.time}
+                <span className="text-xs sm:text-sm font-bold text-white/90">
+                  — {nextExam.shortName} ({nextExam.code})
                 </span>
               </div>
-              <h2 className="text-base sm:text-lg font-extrabold text-[var(--text-primary)] mt-1 truncate">
-                {nextExam.shortName}
-                <span className="text-xs font-bold text-[var(--text-secondary)] mr-2">
-                  ({nextExam.code})
-                </span>
-              </h2>
+              <p className="text-[11px] sm:text-xs font-semibold text-white/85 mt-0.5">
+                {nextExam.day} {nextExam.displayDate} · {nextExam.time}
+              </p>
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
             <div className="flex items-center gap-1.5">
               {[
                 { val: days, lbl: 'يوم' },
@@ -106,12 +123,12 @@ export function ExamCountdownBanner({
               ].map((u) => (
                 <div
                   key={u.lbl}
-                  className="min-w-[54px] px-2.5 py-1.5 rounded-xl bg-[var(--bg-surface)] border border-[var(--divider)] text-center"
+                  className="min-w-[52px] px-2.5 py-1.5 rounded-2xl bg-white/18 backdrop-blur-sm border border-white/25 text-center"
                 >
-                  <div className="text-base font-extrabold text-[var(--accent)] leading-none">
+                  <div className="text-sm sm:text-base font-extrabold text-white leading-none tabular-nums">
                     <NumberTicker value={u.val} />
                   </div>
-                  <div className="text-[10px] font-bold text-[var(--text-secondary)] mt-0.5">
+                  <div className="text-[10px] font-bold text-white/85 mt-0.5">
                     {u.lbl}
                   </div>
                 </div>
@@ -124,7 +141,11 @@ export function ExamCountdownBanner({
                 whileTap={{ scale: 0.96 }}
                 type="button"
                 onClick={() => onSelectSubject(nextSubjectId)}
-                className="min-h-[42px] px-4 rounded-xl bg-[var(--accent)] text-[var(--accent-fg)] text-xs font-extrabold hover:bg-[var(--accent-hi)] transition-colors"
+                className="min-h-[38px] px-4 rounded-full text-xs font-extrabold transition-colors shadow-sm cursor-pointer"
+                style={{
+                  backgroundColor: 'var(--ocean-pill-bg)',
+                  color: 'var(--ocean-pill-fg)',
+                }}
               >
                 مذاكرة المادة
               </motion.button>
@@ -134,7 +155,7 @@ export function ExamCountdownBanner({
               type="button"
               onClick={() => setExpanded((v) => !v)}
               aria-expanded={expanded}
-              className="min-h-[42px] px-3 rounded-xl bg-[var(--bg-surface)] border border-[var(--divider)] text-xs font-bold text-[var(--text-primary)] hover:border-[var(--accent)] flex items-center gap-1"
+              className="min-h-[38px] px-3.5 rounded-full bg-white/18 hover:bg-white/28 border border-white/30 text-xs font-bold text-white flex items-center gap-1 cursor-pointer"
             >
               <span>الجدول</span>
               <Icons.ChevronDown
@@ -153,7 +174,7 @@ export function ExamCountdownBanner({
               transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
               className="overflow-hidden"
             >
-              <div className="mt-4 pt-4 border-t border-[var(--divider)] grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
+              <div className="mt-4 pt-4 border-t border-white/25 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
                 {YEAR2_EXAMS.map((ex) => {
                   const sid = matchSubjectId(ex.subjectKeywords);
                   const isPast = new Date(ex.isoDate).getTime() + 2 * 3_600_000 <= nowTick;
@@ -164,21 +185,21 @@ export function ExamCountdownBanner({
                       type="button"
                       disabled={!sid}
                       onClick={() => sid && onSelectSubject(sid)}
-                      className={`p-3 rounded-2xl border text-right transition-colors ${
+                      className={`p-3 rounded-2xl border text-right transition-colors cursor-pointer ${
                         isNext
-                          ? 'bg-[var(--accent-soft)] border-[var(--accent)]'
+                          ? 'bg-white text-[#2C5EAD] border-white shadow-sm'
                           : isPast
-                          ? 'bg-[var(--bg-surface)]/40 border-[var(--divider)] opacity-60'
-                          : 'bg-[var(--bg-surface)] border-[var(--divider)] hover:border-[var(--accent)]'
+                          ? 'bg-white/10 border-white/15 text-white/60'
+                          : 'bg-white/15 border-white/25 text-white hover:bg-white/25'
                       }`}
                     >
                       <div className="flex items-center justify-between gap-2 text-[11px] font-bold">
-                        <span className={isNext ? 'text-[var(--accent)]' : 'text-[var(--text-secondary)]'}>
+                        <span>
                           {ex.day} {ex.displayDate}
                         </span>
-                        <span className="text-[var(--text-secondary)] tabular-nums">{ex.code}</span>
+                        <span className="tabular-nums opacity-80">{ex.code}</span>
                       </div>
-                      <div className="text-xs font-extrabold text-[var(--text-primary)] mt-1 truncate">
+                      <div className="text-xs font-extrabold mt-1 truncate">
                         {ex.order}. {ex.shortName}
                       </div>
                     </button>
@@ -188,7 +209,7 @@ export function ExamCountdownBanner({
             </motion.div>
           )}
         </AnimatePresence>
-      </SpotlightCard>
+      </div>
     </motion.section>
   );
 }

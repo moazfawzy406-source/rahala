@@ -398,3 +398,165 @@ html[data-theme="light"] {
 .rahhala-illus-row:hover {
   background-color: var(--illus-drawer-hover);
 }
+
+/* =========================================================================
+ * Global Animated Ocean Design System (تابع تصميم الموقع الوجهات الاساسية.ai)
+ * Pure GPU transform animations (60 FPS, zero layout reflow, battery-friendly)
+ * ========================================================================= */
+:root,
+html[data-theme="dark"] {
+  --ocean-sky: #165B9E;
+  --ocean-sky-soft: #2074BE;
+  --ocean-azure: #134A85;
+  --ocean-azure-low: #1B64A6;
+  --ocean-cobalt: #0D3263;
+  --ocean-cobalt-deep: #09244A;
+  --ocean-ice: #112C52;
+  --ocean-ice-soft: #0F2647;
+  --ocean-bg-top: #0B203D;
+  --ocean-bg-bottom: #061428;
+  --ocean-ink: #F2F8FE;
+  --ocean-ink-muted: #B8D9F2;
+  --ocean-ink-on-dark: #F2F8FE;
+  --ocean-card-ink: #F2F8FE;
+  --ocean-card-muted: #C4E2F5;
+  --ocean-pill-bg: #081E3E;
+  --ocean-pill-fg: #F2F8FE;
+  --ocean-pill-active-bg: #4BB8FA;
+  --ocean-pill-active-fg: #05162C;
+  --ocean-pill-idle-bg: #112C52;
+  --ocean-pill-idle-fg: #C4E2F5;
+  --ocean-input-bg: rgba(6, 20, 40, 0.56);
+  --ocean-input-border: rgba(196, 226, 245, 0.28);
+  --ocean-input-fg: #F2F8FE;
+}
+
+html[data-theme="light"] {
+  --ocean-sky: #5EB4E6;
+  --ocean-sky-soft: #81C7EE;
+  --ocean-azure: #2292D1;
+  --ocean-azure-low: #58B0E2;
+  --ocean-cobalt: #2C5EAD;
+  --ocean-cobalt-deep: #224B8E;
+  --ocean-ice: #C6E3F6;
+  --ocean-ice-soft: #DCEEF9;
+  --ocean-bg-top: #FFFFFF;
+  --ocean-bg-bottom: #CFE7F8;
+  --ocean-ink: #2C5EAD;
+  --ocean-ink-muted: #3A679F;
+  --ocean-ink-on-dark: #FFFFFF;
+  --ocean-card-ink: #2C5EAD;
+  --ocean-card-muted: #245096;
+  --ocean-pill-bg: #2C5EAD;
+  --ocean-pill-fg: #FFFFFF;
+  --ocean-pill-active-bg: #2C5EAD;
+  --ocean-pill-active-fg: #FFFFFF;
+  --ocean-pill-idle-bg: #C4E2F5;
+  --ocean-pill-idle-fg: #2C5EAD;
+  --ocean-input-bg: rgba(255, 255, 255, 0.88);
+  --ocean-input-border: rgba(44, 94, 173, 0.28);
+  --ocean-input-fg: #13396E;
+}
+
+.rahhala-ocean-canvas {
+  background: linear-gradient(180deg, var(--ocean-bg-top) 0%, var(--ocean-bg-bottom) 100%);
+}
+
+@keyframes ocean-drift-a {
+  0% { transform: translate3d(0, 0, 0); }
+  100% { transform: translate3d(-50%, 0, 0); }
+}
+
+@keyframes ocean-drift-b {
+  0% { transform: translate3d(-50%, 0, 0); }
+  100% { transform: translate3d(0, 0, 0); }
+}
+
+@keyframes ocean-drift-v-a {
+  0% { transform: translate3d(0, 0, 0); }
+  100% { transform: translate3d(0, -50%, 0); }
+}
+
+@keyframes ocean-drift-v-b {
+  0% { transform: translate3d(0, -50%, 0); }
+  100% { transform: translate3d(0, 0, 0); }
+}
+
+@keyframes ocean-float-gentle {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(0, -3px, 0); }
+}
+
+.wave-layer-a {
+  will-change: transform;
+  animation: ocean-drift-a 16s linear infinite;
+}
+
+.wave-layer-b {
+  will-change: transform;
+  animation: ocean-drift-b 24s linear infinite;
+}
+
+.wave-layer-slow-a {
+  will-change: transform;
+  animation: ocean-drift-a 26s linear infinite;
+}
+
+.wave-layer-slow-b {
+  will-change: transform;
+  animation: ocean-drift-b 34s linear infinite;
+}
+
+.wave-layer-v-a {
+  will-change: transform;
+  animation: ocean-drift-v-a 22s linear infinite;
+}
+
+.wave-layer-v-b {
+  will-change: transform;
+  animation: ocean-drift-v-b 30s linear infinite;
+}
+
+.wave-subject-card {
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1),
+    filter 0.25s ease;
+}
+
+.wave-subject-card:hover {
+  transform: translate3d(0, -4px, 0);
+  filter: brightness(1.03);
+}
+
+.wave-subject-card:active {
+  transform: translate3d(0, -1px, 0) scale(0.985);
+}
+
+.ocean-input {
+  background-color: var(--ocean-input-bg);
+  border: 1px solid var(--ocean-input-border);
+  color: var(--ocean-input-fg);
+  border-radius: 16px;
+  outline: none;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.ocean-input::placeholder {
+  color: var(--ocean-input-fg);
+  opacity: 0.55;
+}
+
+.ocean-input:focus {
+  border-color: var(--ocean-cobalt);
+  box-shadow: 0 0 0 3px rgba(75, 184, 250, 0.25);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wave-layer-a,
+  .wave-layer-b,
+  .wave-layer-slow-a,
+  .wave-layer-slow-b,
+  .wave-layer-v-a,
+  .wave-layer-v-b {
+    animation: none !important;
+  }
+}
