@@ -25,10 +25,6 @@ const SINGLE_WAVE_H =
 const SINGLE_WAVE_V =
   'M50,0 C4,150 96,450 50,600 C4,750 96,1050 50,1200 L136,1200 L136,0 Z';
 
-// Single clean curved outer silhouette matching the Illustrator wavy subject cards (Artboards 1 & 5)
-const SUBJECT_CARD_SHAPE =
-  'M0,18 Q75,0 150,12 Q225,24 300,10 L300,162 Q225,148 150,160 Q75,172 0,154 Z';
-
 /**
  * Single smooth horizontal gliding wave.
  * direction="up":   wave crest faces UP, solid fill covers bottom (for mobile bottom bar & two-tone divider).
@@ -215,8 +211,11 @@ export function WavyTwoTonePanel({
 }
 
 /**
- * Pure solid sky-blue wavy subject card matching Artboards 1 & 5 in Illustrator.
- * Zero inner lines, zero stacked layers, zero side notches — the outer shape itself is softly wavy!
+ * Two-tone animated ocean wave subject card matching the exact reference panel (WavyTwoTonePanel):
+ *   - Rounded 24px card with overflow-hidden (zero jagged corners, zero glitches!).
+ *   - Top half (--ocean-azure): crisp white subject title, height aligned across rows.
+ *   - Middle: ONE single smooth horizontal gliding wave (marginTop: -2px overlap -> zero seam!).
+ *   - Bottom half (--ocean-azure-low): crisp white real content/lecture count.
  */
 export function WavySubjectCard({
   title,
@@ -233,39 +232,40 @@ export function WavySubjectCard({
     <button
       type="button"
       onClick={onClick}
-      className={`wave-subject-card relative text-right w-full min-h-[132px] sm:min-h-[150px] flex flex-col justify-between p-5 sm:p-6 cursor-pointer ${className}`}
-      style={{ backgroundColor: 'transparent', border: 'none' }}
+      className={`wave-subject-card relative text-right w-full min-h-[142px] sm:min-h-[154px] rounded-[24px] overflow-hidden shadow-lg flex flex-col cursor-pointer p-0 border-0 ${className}`}
+      style={{ backgroundColor: 'var(--ocean-azure)' }}
     >
-      {/* Pure single wavy sky-blue shape (exact Illustrator silhouette) */}
-      <svg
-        viewBox="0 0 300 172"
-        preserveAspectRatio="none"
-        aria-hidden="true"
-        style={{
-          position: 'absolute',
-          inset: 0,
-          width: '100%',
-          height: '100%',
-          display: 'block',
-          filter: 'drop-shadow(0 6px 14px rgba(44, 94, 173, 0.14))',
-        }}
+      {/* Top half — deeper ocean blue holding Subject Name */}
+      <div
+        className="relative z-10 w-full px-5 pt-5 pb-2 flex-1 flex items-center"
+        style={{ color: 'var(--ocean-ink-on-dark)' }}
       >
-        <path d={SUBJECT_CARD_SHAPE} fill="var(--ocean-sky)" />
-      </svg>
+        <span className="text-[16px] sm:text-[18px] font-extrabold leading-snug line-clamp-2">
+          {title}
+        </span>
+      </div>
 
-      <span
-        className="relative z-10 text-[16px] sm:text-[19px] font-extrabold leading-snug pt-2"
-        style={{ color: 'var(--ocean-card-ink)' }}
-      >
-        {title}
-      </span>
-
-      <span
-        className="relative z-10 text-[12px] sm:text-[13px] font-bold tabular-nums opacity-90 pb-2"
-        style={{ color: 'var(--ocean-card-muted)' }}
-      >
-        {subtitle}
-      </span>
+      {/* Single smooth seamless wave divider + bottom lighter half */}
+      <div className="w-full shrink-0" style={{ marginTop: '2px' }}>
+        <AnimatedWaveBand
+          fill="var(--ocean-azure-low)"
+          direction="up"
+          heightPx={20}
+          slow
+        />
+        <div
+          className="relative z-10 w-full px-5 pt-1 pb-4 text-right"
+          style={{
+            backgroundColor: 'var(--ocean-azure-low)',
+            marginTop: '-2px',
+            color: 'var(--ocean-ink-on-dark)',
+          }}
+        >
+          <span className="text-[12px] sm:text-[13px] font-bold tabular-nums opacity-95">
+            {subtitle}
+          </span>
+        </div>
+      </div>
     </button>
   );
 }

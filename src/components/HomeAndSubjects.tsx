@@ -1167,7 +1167,7 @@ export function HomeAndSubjects({
                     >
                       <WavySubjectCard
                         title={displayTitle}
-                        subtitle={`${s.materialCount} محتوى / ${s.sectionCount} أقسام`}
+                        subtitle={formatSubjectCounts(s)}
                         onClick={() => onSelectSubject(s.id)}
                       />
                     </motion.div>
@@ -1181,13 +1181,7 @@ export function HomeAndSubjects({
               {orderedCards.map(({ subject: s, displayTitle }, idx) => {
                 const isLastOdd =
                   orderedCards.length % 2 === 1 && idx === orderedCards.length - 1;
-                const formatSubjectCounts = (s: SubjectRecord) => {
-    const totalContent = (s.studyDocCount ?? 0) + (s.quizCount ?? 0) + s.materialCount;
-    const totalLectures = s.studyUnitCount ?? 0;
-    return `${totalContent} محتوى / ${totalLectures} محاضرة`;
-  };
-
-  return (
+                return (
                   <motion.div
                     key={s.id}
                     initial={{ opacity: 0, y: 14 }}
