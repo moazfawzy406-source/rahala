@@ -115,13 +115,13 @@ export function SubjectStudyView({
   const [progress, setProgress] = useState<SubjectAcademicProgress | null>(null);
   const [expandedUnitIds, setExpandedUnitIds] = useState<Record<string, boolean>>({});
   const [openBars, setOpenBars] = useState<Record<string, boolean>>({
-    audio: true,
+    audio: false,
     notes: false,
     transcripts: false,
-    book: true,
-    summaries: true,
-    timed: true,
-    pastExams: true,
+    book: false,
+    summaries: false,
+    timed: false,
+    pastExams: false,
     attempts: false,
     weak: false,
   });
@@ -214,24 +214,40 @@ export function SubjectStudyView({
   } | null>(null);
   const [deletingBusy, setDeletingBusy] = useState(false);
 
-  const loadData = useCallback(async () => {
-    setLoading(true);
-    setError(null);
+  const examsLoadedForRef = useRef<string | null>(null);
+
+  const loadExamsData = useCallback(async (force = false) => {
+    if (!force && examsLoadedForRef.current === subjectId) return;
+    examsLoadedForRef.current = subjectId;
     try {
-      const [uRes, dRes, pRes, qRes, aRes, mRes] = await Promise.all([
-        fetchStudyUnits(subjectId),
-        fetchStudyDocuments(subjectId),
-        fetchMyAcademicProgress(subjectId).catch(() => [] as SubjectAcademicProgress[]),
+      const [qRes, aRes, mRes] = await Promise.all([
         fetchSubjectQuizzes(subjectId).catch(() => [] as QuizSummaryRecord[]),
         fetchMyAttempts(subjectId).catch(() => [] as QuizAttemptSummaryRecord[]),
         fetchMyMistakes(subjectId).catch(() => [] as StudentMistakeRecord[]),
       ]);
-      setUnits(uRes);
-      setDocuments(dRes);
-      setProgress(pRes[0] ?? null);
       setQuizzes(qRes);
       setAttempts(aRes);
       setMistakes(mRes);
+    } catch {
+      examsLoadedForRef.current = null;
+    }
+  }, [subjectId]);
+
+  const loadData = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const [uRes, dRes, pRes] = await Promise.all([
+        fetchStudyUnits(subjectId),
+        fetchStudyDocuments(subjectId),
+        fetchMyAcademicProgress(subjectId).catch(() => [] as SubjectAcademicProgress[]),
+      ]);
+      setUnits(uRes);
+      setDocuments(dRes);
+      setProgress(pRes[0] ?? null);
+      if (examsLoadedForRef.current === subjectId) {
+        await loadExamsData(true);
+      }
       if (uRes.length > 0 && Object.keys(expandedUnitIds).length === 0) {
         setExpandedUnitIds({ [uRes[0].id]: true });
       }
@@ -240,7 +256,14 @@ export function SubjectStudyView({
     } finally {
       setLoading(false);
     }
-  }, [subjectId]);
+  }, [subjectId, loadExamsData]);
+
+  // Lazy-fetch exam data only once per subject when entering the "امتحانات" tab
+  useEffect(() => {
+    if (mode === 'exams') {
+      void loadExamsData(false);
+    }
+  }, [mode, loadExamsData]);
 
   useEffect(() => {
     setDocTypeFilter('all');
@@ -248,6 +271,17 @@ export function SubjectStudyView({
     setBookmarkedOnly(false);
     setActiveAttempt(null);
     setExpandedUnitIds({});
+    setOpenBars({
+      audio: false,
+      notes: false,
+      transcripts: false,
+      book: false,
+      summaries: false,
+      timed: false,
+      pastExams: false,
+      attempts: false,
+      weak: false,
+    });
     try {
       setLastDocId(window.localStorage.getItem(lastDocStorageKey));
     } catch {
@@ -466,6 +500,17 @@ export function SubjectStudyView({
   const toggleExpandAll = () => {
     if (allUnitsExpanded) {
       setExpandedUnitIds({});
+    setOpenBars({
+      audio: false,
+      notes: false,
+      transcripts: false,
+      book: false,
+      summaries: false,
+      timed: false,
+      pastExams: false,
+      attempts: false,
+      weak: false,
+    });
     } else {
       const next: Record<string, boolean> = {};
       for (const u of visibleUnits) next[u.id] = true;

@@ -250,7 +250,7 @@ export default function App() {
   }, [bootstrapSession]);
 
   const refreshUnread = useCallback(async () => {
-    if (!user || user.isGuest) {
+    if (!FEATURE_FLAGS.chat || !user || user.isGuest) {
       setUnreadCounts({ announcements: 0, questions: 0, general: 0 });
       setUnreadTotal(0);
       return;
@@ -304,7 +304,9 @@ export default function App() {
     return () => document.removeEventListener('visibilitychange',refresh);
   }, [user, refreshUnread, refreshAdminBadge]);
 
-  useWebSocket(Boolean(user), useCallback((event) => {
+  // Only open persistent WebSocket when live Chat or Majalis are active (saves hundreds of idle DO sockets!)
+  const realtimeEnabled = Boolean(user) && (FEATURE_FLAGS.chat || FEATURE_FLAGS.majalis);
+  useWebSocket(realtimeEnabled, useCallback((event) => {
     if(event.type === 'session:revoked') { forceLogoutWithMessage('انتهت الجلسة، سجل دخول من جديد'); return; }
     if(event.type === 'user:updated') void refreshCurrentUser();
     if(event.type === 'message:created' || event.type === 'chat:channel_wiped') void refreshUnread();

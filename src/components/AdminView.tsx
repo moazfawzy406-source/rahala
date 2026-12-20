@@ -33,7 +33,7 @@ export function AdminView({
   const [registration,setRegistration]=useState<any>(null);
   const loadRegistration=useCallback(async()=>{if(user.role!=='owner')return;try{setRegistration(await apiRequest('/api/admin/registration'));}catch{}},[user.role]);
   useEffect(()=>{void loadRegistration();},[loadRegistration]);
-  const [openAcc, setOpenAcc] = useState<string>('add-material');
+  const [openAcc, setOpenAcc] = useState<string>('');
   const [pendingUsers, setPendingUsers] = useState<PendingUserRecord[]>([]);
   const [pendingHistory, setPendingHistory] = useState<HistoryRequestRecord[]>([]);
   const [reqLoading, setReqLoading] = useState(true);

@@ -240,7 +240,7 @@ export function createAuthRouter(
     const ipBucket = `login:ip:${req.ip || 'unknown'}`;
 
     const userLimit = checkRateLimit(db, userBucket, LOGIN_MAX_ATTEMPTS, LOGIN_WINDOW_MS, LOGIN_LOCK_MS);
-    const ipLimit = checkRateLimit(db, ipBucket, LOGIN_MAX_ATTEMPTS * 3, LOGIN_WINDOW_MS, LOGIN_LOCK_MS);
+    const ipLimit = checkRateLimit(db, ipBucket, LOGIN_MAX_ATTEMPTS * 8, LOGIN_WINDOW_MS, LOGIN_LOCK_MS);
 
     if (!userLimit.allowed || !ipLimit.allowed) {
       const waitMins = Math.max(
@@ -282,7 +282,7 @@ export function createAuthRouter(
         LOGIN_WINDOW_MS,
         LOGIN_LOCK_MS
       );
-      recordFailedAttempt(db, ipBucket, LOGIN_MAX_ATTEMPTS * 3, LOGIN_WINDOW_MS, LOGIN_LOCK_MS);
+      recordFailedAttempt(db, ipBucket, LOGIN_MAX_ATTEMPTS * 8, LOGIN_WINDOW_MS, LOGIN_LOCK_MS);
 
       if (attemptRes.locked) {
         res.status(429).json({
