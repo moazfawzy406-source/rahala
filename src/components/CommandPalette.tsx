@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from 'motion/react';
 import type { MaterialSearchResult, SubjectRecord } from '../../shared/types';
 import { apiRequest } from '../lib/api';
 import { MATERIAL_KIND_LABELS } from '../lib/formatters';
+import { FEATURE_FLAGS } from '../lib/features';
 import { Icons, SubjectIcon } from './Icons';
 import { ModalShell } from './UI';
 
@@ -106,30 +107,38 @@ export function CommandPalette({
           onClose();
         },
       },
-      {
-        id: 'nav-majalis',
-        group: 'تنقل',
-        title: 'مجالس المذاكرة',
-        subtitle: 'غرف الصوت والفيديو والمذاكرة المشتركة',
-        shortcut: '3',
-        icon: <Icons.Video className="w-4 h-4 text-[var(--accent)]" />,
-        onSelect: () => {
-          onNavigateTab('majalis');
-          onClose();
-        },
-      },
-      {
-        id: 'nav-chat',
-        group: 'تنقل',
-        title: 'محادثة الدفعة',
-        subtitle: 'الإعلانات، الأسئلة، والدردشة العامة',
-        shortcut: '4',
-        icon: <Icons.MessageSquare className="w-4 h-4 text-[var(--accent)]" />,
-        onSelect: () => {
-          onNavigateTab('chat');
-          onClose();
-        },
-      },
+      ...(FEATURE_FLAGS.majalis
+        ? [
+            {
+              id: 'nav-majalis',
+              group: 'تنقل' as const,
+              title: 'مجالس المذاكرة',
+              subtitle: 'غرف الصوت والفيديو والمذاكرة المشتركة',
+              shortcut: '3',
+              icon: <Icons.Video className="w-4 h-4 text-[var(--accent)]" />,
+              onSelect: () => {
+                onNavigateTab('majalis');
+                onClose();
+              },
+            },
+          ]
+        : []),
+      ...(FEATURE_FLAGS.chat
+        ? [
+            {
+              id: 'nav-chat',
+              group: 'تنقل' as const,
+              title: 'محادثة الدفعة',
+              subtitle: 'الإعلانات، الأسئلة، والدردشة العامة',
+              shortcut: '4',
+              icon: <Icons.MessageSquare className="w-4 h-4 text-[var(--accent)]" />,
+              onSelect: () => {
+                onNavigateTab('chat');
+                onClose();
+              },
+            },
+          ]
+        : []),
       ...(isAdminOrOwner
         ? [
             {
@@ -393,9 +402,13 @@ export function KeyboardShortcutsModal({
   const shortcuts = [
     { keys: 'Ctrl / ⌘ + K', desc: 'فتح البحث الشامل والأوامر السريعة' },
     { keys: '?', desc: 'عرض اختصارات لوحة المفاتيح' },
-    { keys: 'M', desc: 'كتم أو فتح الميكروفون داخل المجلس' },
-    { keys: 'V', desc: 'إغلاق أو تشغيل الكاميرا داخل المجلس' },
-    { keys: 'H', desc: 'رفع أو خفض اليد داخل المجلس' },
+    ...(FEATURE_FLAGS.majalis
+      ? [
+          { keys: 'M', desc: 'كتم أو فتح الميكروفون داخل المجلس' },
+          { keys: 'V', desc: 'إغلاق أو تشغيل الكاميرا داخل المجلس' },
+          { keys: 'H', desc: 'رفع أو خفض اليد داخل المجلس' },
+        ]
+      : []),
     { keys: 'Esc', desc: 'إغلاق النوافذ والقوائم المنبثقة' },
   ];
 

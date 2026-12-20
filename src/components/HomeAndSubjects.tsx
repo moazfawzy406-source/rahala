@@ -13,6 +13,7 @@ import { formatRemainingCountdown } from '../hooks/useStudyReminders';
 import { ApiError, apiRequest } from '../lib/api';
 import { MATERIAL_KIND_LABELS } from '../lib/formatters';
 import { ExamCountdownBanner } from './ExamCountdownBanner';
+import { FEATURE_FLAGS } from '../lib/features';
 import { Icons, SubjectIcon } from './Icons';
 import { NumberTicker, SpotlightCard } from './MotionPrimitives';
 import { SubjectStudyView } from './SubjectStudyView';
@@ -867,8 +868,14 @@ export function HomeAndSubjects({
           </div>
         </div>
 
-        {/* Four Tactile Bento Quick Actions */}
-        <div className="relative grid grid-cols-2 sm:grid-cols-4 gap-3 mt-6">
+        {/* Tactile Bento Quick Actions (balanced grid when Chat/Majalis hidden) */}
+        <div
+          className={`relative grid gap-3 mt-6 ${
+            FEATURE_FLAGS.chat && FEATURE_FLAGS.majalis
+              ? 'grid-cols-2 sm:grid-cols-4'
+              : 'grid-cols-1 sm:grid-cols-3'
+          }`}
+        >
           <motion.button
             type="button"
             whileHover={{ y: -4, scale: 1.02 }}
@@ -891,41 +898,59 @@ export function HomeAndSubjects({
             )}
           </motion.button>
 
-          <motion.button
-            type="button"
-            whileHover={{ y: -4, scale: 1.02 }}
-            whileTap={{ scale: 0.96 }}
-            transition={{ type: 'spring', stiffness: 400, damping: 24 }}
-            onClick={() => onNavigateTab('chat')}
-            className="min-h-[60px] px-4 py-3.5 rounded-2xl bg-white/12 hover:bg-[#4BB8FA]/28 backdrop-blur-md border border-[#C4E2F5]/30 hover:border-[#FFFFFF] flex items-center justify-between gap-2 text-right transition-colors"
-          >
-            <span className="flex items-center gap-2.5">
-              <Icons.MessageSquare className="w-5 h-5 text-[#C4E2F5] shrink-0" />
-              <span className="text-xs sm:text-sm font-extrabold text-[#FFFFFF]">
-                المحادثة
+          {FEATURE_FLAGS.chat && (
+            <motion.button
+              type="button"
+              whileHover={{ y: -4, scale: 1.02 }}
+              whileTap={{ scale: 0.96 }}
+              transition={{ type: 'spring', stiffness: 400, damping: 24 }}
+              onClick={() => onNavigateTab('chat')}
+              className="min-h-[60px] px-4 py-3.5 rounded-2xl bg-white/12 hover:bg-[#4BB8FA]/28 backdrop-blur-md border border-[#C4E2F5]/30 hover:border-[#FFFFFF] flex items-center justify-between gap-2 text-right transition-colors"
+            >
+              <span className="flex items-center gap-2.5">
+                <Icons.MessageSquare className="w-5 h-5 text-[#C4E2F5] shrink-0" />
+                <span className="text-xs sm:text-sm font-extrabold text-[#FFFFFF]">
+                  المحادثة
+                </span>
               </span>
-            </span>
-            {unreadChatCount > 0 && (
-              <NumberTicker
-                value={unreadChatCount}
-                className="text-xs font-extrabold text-[#FFFFFF]"
-              />
-            )}
-          </motion.button>
+              {unreadChatCount > 0 && (
+                <NumberTicker
+                  value={unreadChatCount}
+                  className="text-xs font-extrabold text-[#FFFFFF]"
+                />
+              )}
+            </motion.button>
+          )}
 
-          <motion.button
-            type="button"
-            whileHover={{ y: -4, scale: 1.02 }}
-            whileTap={{ scale: 0.96 }}
-            transition={{ type: 'spring', stiffness: 400, damping: 24 }}
-            onClick={() => onNavigateTab('majalis')}
-            className="min-h-[60px] px-4 py-3.5 rounded-2xl bg-white/12 hover:bg-[#4BB8FA]/28 backdrop-blur-md border border-[#C4E2F5]/30 hover:border-[#FFFFFF] flex items-center gap-2.5 text-right transition-colors"
-          >
-            <Icons.Video className="w-5 h-5 text-[#C4E2F5] shrink-0" />
-            <span className="text-xs sm:text-sm font-extrabold text-[#FFFFFF]">
-              مجالس المذاكرة
-            </span>
-          </motion.button>
+          {FEATURE_FLAGS.majalis ? (
+            <motion.button
+              type="button"
+              whileHover={{ y: -4, scale: 1.02 }}
+              whileTap={{ scale: 0.96 }}
+              transition={{ type: 'spring', stiffness: 400, damping: 24 }}
+              onClick={() => onNavigateTab('majalis')}
+              className="min-h-[60px] px-4 py-3.5 rounded-2xl bg-white/12 hover:bg-[#4BB8FA]/28 backdrop-blur-md border border-[#C4E2F5]/30 hover:border-[#FFFFFF] flex items-center gap-2.5 text-right transition-colors"
+            >
+              <Icons.Video className="w-5 h-5 text-[#C4E2F5] shrink-0" />
+              <span className="text-xs sm:text-sm font-extrabold text-[#FFFFFF]">
+                مجالس المذاكرة
+              </span>
+            </motion.button>
+          ) : (
+            <motion.button
+              type="button"
+              whileHover={{ y: -4, scale: 1.02 }}
+              whileTap={{ scale: 0.96 }}
+              transition={{ type: 'spring', stiffness: 400, damping: 24 }}
+              onClick={() => onNavigateTab('dashboard')}
+              className="min-h-[60px] px-4 py-3.5 rounded-2xl bg-white/12 hover:bg-[#4BB8FA]/28 backdrop-blur-md border border-[#C4E2F5]/30 hover:border-[#FFFFFF] flex items-center gap-2.5 text-right transition-colors"
+            >
+              <Icons.BarChart className="w-5 h-5 text-[#C4E2F5] shrink-0" />
+              <span className="text-xs sm:text-sm font-extrabold text-[#FFFFFF]">
+                لوحة الإنجاز
+              </span>
+            </motion.button>
+          )}
 
           <motion.button
             type="button"

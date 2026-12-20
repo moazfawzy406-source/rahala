@@ -48,6 +48,7 @@ import { useSubjectPreferences } from './hooks/useSubjectPreferences';
 import { useTheme } from './hooks/useTheme';
 import { useWebSocket } from './hooks/useWebSocket';
 import { ApiError, apiRequest, setStoredSessionToken, setUnauthorizedHandler } from './lib/api';
+import { FEATURE_FLAGS } from './lib/features';
 
 type NavTab = 'subjects' | 'dashboard' | 'majalis' | 'chat' | 'admin' | 'account';
 
@@ -244,7 +245,7 @@ export default function App() {
   });
 
   useEffect(() => {
-    if (!user || !pendingInviteRoomId) return;
+    if (!FEATURE_FLAGS.majalis || !user || !pendingInviteRoomId) return;
     setActiveTab('majalis');
     const matched = majalisController.rooms.find((r) => r.id === pendingInviteRoomId);
     if (matched) {
@@ -285,6 +286,14 @@ export default function App() {
   }, [majalisController]);
 
   const isAdminOrOwner = user?.role === 'admin' || user?.role === 'owner';
+
+  // Ensure hidden/disabled tabs redirect cleanly back to Subjects
+  useEffect(() => {
+    if (!user) return;
+    if (user.isGuest) return;
+    if (!FEATURE_FLAGS.majalis && activeTab === 'majalis') setActiveTab('subjects');
+    if (!FEATURE_FLAGS.chat && activeTab === 'chat') setActiveTab('subjects');
+  }, [user, activeTab]);
 
   // Ensure non-admins cannot remain on admin tab if demoted immediately
   useEffect(() => {
@@ -417,18 +426,26 @@ export default function App() {
       mobileLabel: 'الإنجاز',
       icon: <Icons.BarChart className="w-5 h-5" />,
     },
-    {
-      id: 'majalis',
-      label: 'مجالس',
-      icon: <Icons.Video className="w-5 h-5" />,
-      badge: majalisController.knockQueue.length,
-    },
-    {
-      id: 'chat',
-      label: 'المحادثة',
-      icon: <Icons.MessageSquare className="w-5 h-5" />,
-      badge: unreadTotal,
-    },
+    ...(FEATURE_FLAGS.majalis
+      ? [
+          {
+            id: 'majalis' as const,
+            label: 'مجالس',
+            icon: <Icons.Video className="w-5 h-5" />,
+            badge: majalisController.knockQueue.length,
+          },
+        ]
+      : []),
+    ...(FEATURE_FLAGS.chat
+      ? [
+          {
+            id: 'chat' as const,
+            label: 'المحادثة',
+            icon: <Icons.MessageSquare className="w-5 h-5" />,
+            badge: unreadTotal,
+          },
+        ]
+      : []),
     ...(isAdminOrOwner
       ? [
           {
@@ -735,7 +752,7 @@ export default function App() {
                   </Suspense>
                 )}
 
-                {activeTab === 'majalis' && (
+                {FEATURE_FLAGS.majalis && activeTab === 'majalis' && (
                   <MajalisView
                     config={config}
                     user={user}
@@ -746,7 +763,7 @@ export default function App() {
                   />
                 )}
 
-                {activeTab === 'chat' && (
+                {FEATURE_FLAGS.chat && activeTab === 'chat' && (
                   <Suspense fallback={<div className="rahhala-card p-6 h-72 animate-pulse" />}>
                     <ChatView
                       onCloseChat={()=>setActiveTab('subjects')}
@@ -835,10 +852,10 @@ export default function App() {
         )}
 
       {/* Always-mounted remote audio bridge so Majalis audio continues across tabs & listener mode */}
-      <MajalisAudioBridge controller={majalisController} />
+      {FEATURE_FLAGS.majalis && <MajalisAudioBridge controller={majalisController} />}
 
       {/* Minimized Floating Majalis Panel when browsing other tabs */}
-      {activeTab !== 'majalis' && (
+      {FEATURE_FLAGS.majalis && activeTab !== 'majalis' && (
         <FloatingMajalisPanel
           controller={majalisController}
           onExpand={() => setActiveTab('majalis')}
