@@ -366,7 +366,7 @@ export function HomeAndSubjects({
             className="left-0 right-0 pointer-events-none"
             style={{ position: 'absolute', top: 'calc(100% - 2px)', zIndex: 5 }}
           >
-            <AnimatedWaveBand fill="var(--illus-wave)" direction="down" heightPx={26} />
+            <AnimatedWaveBand fill="var(--illus-wave)" direction="down" heightPx={32} />
           </div>
 
           <div className="relative z-10 flex flex-wrap items-center justify-between gap-3">
@@ -1049,7 +1049,7 @@ export function HomeAndSubjects({
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
       >
-        <WavyHeroCard className="bg-[var(--ocean-cobalt)]">
+        <WavyHeroCard>
           <div className="text-center sm:text-right space-y-2.5">
             <span
               className="inline-flex items-center px-3.5 py-1 rounded-full text-[11px] sm:text-xs font-extrabold shadow-sm"

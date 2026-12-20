@@ -15,14 +15,15 @@ import React from 'react';
  */
 
 // Exact 2-period seamless horizontal wave (period = 600 units, total = 1200).
-// Solid body extends down to y=132 (past viewBox height 100) to guarantee zero bottom seam.
+// Slightly richer amplitude (4..96) for a clearly felt yet calm ocean motion.
+// Solid body extends down to y=136 (past viewBox height 100) to guarantee zero seam line.
 const SINGLE_WAVE_H =
-  'M0,50 C150,14 450,86 600,50 C750,14 1050,86 1200,50 L1200,132 L0,132 Z';
+  'M0,50 C150,4 450,96 600,50 C750,4 1050,96 1200,50 L1200,136 L0,136 Z';
 
 // Exact 2-period seamless vertical wave (period = 600 units, total = 1200).
-// Solid body extends right to x=132 (past viewBox width 100) to attach seamlessly to the right sidebar.
+// Matching amplitude (4..96), solid body extends right to x=136 to attach seamlessly to the sidebar.
 const SINGLE_WAVE_V =
-  'M50,0 C14,150 86,450 50,600 C14,750 86,1050 50,1200 L132,1200 L132,0 Z';
+  'M50,0 C4,150 96,450 50,600 C4,750 96,1050 50,1200 L136,1200 L136,0 Z';
 
 // Single clean curved outer silhouette matching the Illustrator wavy subject cards (Artboards 1 & 5)
 const SUBJECT_CARD_SHAPE =
@@ -125,7 +126,9 @@ export function AnimatedVerticalWave({
 }
 
 /**
- * Pure solid deep cobalt hero container (no internal horizontal seam lines!).
+ * Deep cobalt hero container with the exact same smooth single-layer gliding ocean wave
+ * flowing seamlessly along its bottom edge (used on Home "أهلًا بعودتك", Dashboard, Admin, Account).
+ * Zero inner lines — the card's actual bottom silhouette moves gently like water!
  */
 export function WavyHeroCard({
   children,
@@ -136,13 +139,28 @@ export function WavyHeroCard({
 }) {
   return (
     <div
-      className={`relative rounded-[28px] overflow-hidden shadow-xl ${className}`}
+      className={`relative ${className}`}
       style={{
-        backgroundColor: 'var(--ocean-cobalt)',
-        color: 'var(--ocean-ink-on-dark)',
+        filter: 'drop-shadow(0 12px 26px rgba(20, 60, 120, 0.22))',
       }}
     >
-      <div className="relative z-10 px-5 sm:px-8 py-6 sm:py-8">{children}</div>
+      <div
+        className="relative z-10 rounded-t-[28px] px-5 sm:px-8 pt-6 sm:pt-8 pb-4 sm:pb-5"
+        style={{
+          backgroundColor: 'var(--ocean-cobalt)',
+          color: 'var(--ocean-ink-on-dark)',
+        }}
+      >
+        {children}
+      </div>
+      <div style={{ marginTop: '-2px' }}>
+        <AnimatedWaveBand
+          fill="var(--ocean-cobalt)"
+          direction="down"
+          heightPx={26}
+          slow
+        />
+      </div>
     </div>
   );
 }

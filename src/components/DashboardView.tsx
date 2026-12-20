@@ -561,7 +561,7 @@ export function DashboardView({
   return (
     <div className="space-y-6">
       {/* Wavy Deep Cobalt Header matching Artboard 2 */}
-      <WavyHeroCard className="bg-[var(--ocean-cobalt)]">
+      <WavyHeroCard>
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div className="min-w-0">
             <h1 className="text-xl sm:text-3xl font-extrabold text-white leading-tight">

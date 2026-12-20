@@ -357,7 +357,7 @@ export function AdminView({
   return (
     <div className="space-y-4 sm:space-y-5 max-w-3xl mx-auto">
       {/* Wavy Deep Cobalt Header matching Artboard 3 */}
-      <WavyHeroCard className="bg-[var(--ocean-cobalt)]">
+      <WavyHeroCard>
         <h1 className="text-xl sm:text-3xl font-extrabold text-white">لوحة الإدارة</h1>
         <p className="text-xs sm:text-sm text-white/85 mt-1">
           إدارة المواد الدراسية والأقسام والمحتوى الأكاديمي وإعدادات المنصة.

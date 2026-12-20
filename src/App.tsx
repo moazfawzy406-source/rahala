@@ -733,7 +733,12 @@ export default function App() {
             className="left-0 right-0 md:right-48 lg:right-52 pointer-events-none"
             style={{ position: 'absolute', top: 'calc(100% - 2px)', zIndex: 5 }}
           >
-            <AnimatedWaveBand fill="var(--ocean-sky)" direction="down" heightPx={24} />
+            <div className="hidden md:block">
+              <AnimatedWaveBand fill="var(--ocean-sky)" direction="down" heightPx={38} />
+            </div>
+            <div className="md:hidden">
+              <AnimatedWaveBand fill="var(--ocean-sky)" direction="down" heightPx={28} />
+            </div>
           </div>
         </header>
         )}
@@ -788,20 +793,20 @@ export default function App() {
             {/* Exact same single smooth wave gliding vertically on the sidebar's left edge */}
             <div
               className="pointer-events-none"
-              style={{ position: 'absolute', top: 0, bottom: 0, left: '-22px', zIndex: 5 }}
+              style={{ position: 'absolute', top: 0, bottom: 0, left: '-36px', zIndex: 5 }}
             >
-              <AnimatedVerticalWave fill="var(--ocean-sky)" widthPx={24} />
+              <AnimatedVerticalWave fill="var(--ocean-sky)" widthPx={38} />
             </div>
           </div>
           )}
 
           <main
-            className={`flex-1 min-w-0 min-h-0 overflow-y-auto overscroll-contain px-3 sm:px-6 md:pr-11 lg:pr-12 lg:pl-8 mx-auto w-full ${
+            className={`flex-1 min-w-0 min-h-0 overflow-y-auto overscroll-contain px-3 sm:px-6 md:pr-14 lg:pr-16 lg:pl-8 mx-auto w-full ${
               isTheaterActive
                 ? 'max-w-[1520px] py-3 sm:py-4'
                 : activeTab === 'chat'
                 ? 'max-w-[1440px] py-2 sm:py-3 pb-24 md:pb-3'
-                : 'max-w-6xl pt-10 sm:pt-11 pb-28 md:pb-10'
+                : 'max-w-6xl pt-11 sm:pt-12 pb-28 md:pb-10'
             }`}
           >
             <AnimatePresence mode="wait">
@@ -924,7 +929,7 @@ export default function App() {
             className="left-0 right-0 pointer-events-none"
             style={{ position: 'absolute', bottom: 'calc(100% - 2px)' }}
           >
-            <AnimatedWaveBand fill="var(--ocean-sky)" direction="up" heightPx={24} />
+            <AnimatedWaveBand fill="var(--ocean-sky)" direction="up" heightPx={28} />
           </div>
           <div
             className="relative z-10 grid items-center gap-1.5 px-2.5 pt-2 pb-2.5"

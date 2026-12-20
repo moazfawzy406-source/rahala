@@ -296,7 +296,7 @@ export function AccountView({
   return (
     <div className="space-y-5 max-w-3xl mx-auto">
       {/* Wavy Deep Cobalt Profile Header matching Artboard 4 */}
-      <WavyHeroCard className="bg-[var(--ocean-cobalt)]">
+      <WavyHeroCard>
         <div className="flex items-center gap-4 min-w-0">
           <div className="shrink-0 ring-2 ring-white/40 rounded-full">
             <Avatar name={user.displayName} assetId={user.avatarAssetId} size="lg" />
