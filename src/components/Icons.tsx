@@ -85,31 +85,25 @@ import {
 export function RahhalaBookMark({ className = 'w-7 h-7' }: { className?: string }) {
   return (
     <svg
-      viewBox="0 0 36 36"
+      viewBox="0 0 96 96"
       fill="none"
       className={className}
       aria-hidden="true"
     >
+      {/* Guiding 4-point Compass Star */}
       <path
-        d="M5.5 9.5C5.5 7.84315 6.84315 6.5 8.5 6.5H15C16.6569 6.5 18 7.84315 18 9.5V29C18 27.6193 16.8807 26.5 15.5 26.5H8.5C6.84315 26.5 5.5 25.1569 5.5 23.5V9.5Z"
+        d="M48 10L53.6 26.8L70.4 32.4L53.6 38L48 54.8L42.4 38L25.6 32.4L42.4 26.8L48 10Z"
+        fill="currentColor"
+      />
+      {/* Open Book */}
+      <path
+        d="M15 47C15 43.134 18.134 40 22 40H35C41.5 40 46.2 44.1 48 50.2C49.8 44.1 54.5 40 61 40H74C77.866 40 81 43.134 81 47V69C81 72.866 77.866 76 74 76H58.5C53.5 76 49.6 78.2 48 82C46.4 78.2 42.5 76 37.5 76H22C18.134 76 15 72.866 15 69V47Z"
         stroke="currentColor"
-        strokeWidth="1.9"
-        strokeLinecap="round"
+        strokeWidth="6"
         strokeLinejoin="round"
       />
-      <path
-        d="M30.5 9.5C30.5 7.84315 29.1569 6.5 27.5 6.5H21C19.3431 6.5 18 7.84315 18 9.5V29C18 27.6193 19.1193 26.5 20.5 26.5H27.5C29.1569 26.5 30.5 25.1569 30.5 23.5V9.5Z"
-        stroke="currentColor"
-        strokeWidth="1.9"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <path
-        d="M9.5 12.5H14M9.5 17H14M22 12.5H26.5M22 17H26.5"
-        stroke="currentColor"
-        strokeWidth="1.7"
-        strokeLinecap="round"
-      />
+      <path d="M48 50V81" stroke="currentColor" strokeWidth="5.2" strokeLinecap="round" />
+      <path d="M27 55H38M58 55H69" stroke="currentColor" strokeWidth="4.6" strokeLinecap="round" opacity="0.72" />
     </svg>
   );
 }
