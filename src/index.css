@@ -1,5 +1,14 @@
 @import "tailwindcss";
 
+/* Exact custom Arabic font from تصميم الموقع.ai (Zeyada OTF — 24 KB) */
+@font-face {
+  font-family: 'RahhalaIllus';
+  src: url('/fonts/zeyada.otf?v=1') format('opentype');
+  font-weight: 400 800;
+  font-style: normal;
+  font-display: swap;
+}
+
 /* =========================================================================
  * Rahhala Custom 2-Mode Palette: Cobalt Blue × Azure × Sky × Ice Mist
  *   #2C5EAD  Deep Cobalt Blue
@@ -98,7 +107,7 @@ html,
 body {
   margin: 0;
   padding: 0;
-  font-family: 'Cairo', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Tahoma, sans-serif;
+  font-family: 'RahhalaIllus', 'Cairo', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Tahoma, sans-serif;
   background-color: var(--bg-page);
   background-image:
     radial-gradient(ellipse 75% 55% at 12% 0%, var(--ambient-1), transparent 72%),
@@ -119,7 +128,18 @@ body {
 }
 
 .font-display {
-  font-family: 'Amiri', 'Cairo', Georgia, serif;
+  font-family: 'RahhalaIllus', 'Amiri', 'Cairo', Georgia, serif;
+}
+
+/* Keep long-form Markdown transcripts crisp & effortless to read in Cairo */
+.rahhala-reader-prose {
+  font-family: 'Cairo', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Tahoma, sans-serif;
+}
+
+/* Avoid fake browser faux-bold on the single-weight OTF Illustrator font */
+.rahhala-illus-shell {
+  font-family: 'RahhalaIllus', 'Cairo', system-ui, sans-serif;
+  font-synthesis: weight;
 }
 
 .rahhala-card {

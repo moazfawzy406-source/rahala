@@ -1826,7 +1826,7 @@ export function SubjectStudyView({
                     جارٍ تحميل المحتوى...
                   </div>
                 ) : readerDoc.format === 'markdown' ? (
-                  <article className="max-w-[78ch] mx-auto pb-10">
+                  <article className="rahhala-reader-prose max-w-[78ch] mx-auto pb-10">
                     <MarkdownRenderer content={readerDoc.markdownBody} fontSize={readerFontSize} />
                   </article>
                 ) : readerDoc.format === 'pdf' && readerDoc.assetId ? (

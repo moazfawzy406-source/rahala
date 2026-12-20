@@ -13,7 +13,7 @@ export default defineConfig(() => {
       VitePWA({
         registerType: 'prompt',
         injectRegister: false,
-        includeAssets: ['icon.svg', 'apple-touch-icon.png', 'favicon.ico'],
+        includeAssets: ['icon.svg', 'apple-touch-icon.png', 'favicon.ico', 'fonts/zeyada.otf'],
         manifest: {
           id: '/',
           name: 'رَحّالَة | مركز الدفعة الدراسي',
@@ -53,7 +53,7 @@ export default defineConfig(() => {
           cleanupOutdatedCaches: true,
           ignoreURLParametersMatching: [/^v$/],
           maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
-          globPatterns: ['**/*.{js,css,html,ico,png,svg,woff,woff2}'],
+          globPatterns: ['**/*.{js,css,html,ico,png,svg,woff,woff2,otf}'],
           navigateFallbackDenylist: [/^\/api\//, /^\/ws/],
           runtimeCaching: [
             {
