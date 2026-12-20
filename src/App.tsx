@@ -9,10 +9,7 @@ import {
   type AuthUser,
   type ChannelId,
 } from '../shared/types';
-import { AccountView } from './components/AccountView';
-import { AdminView } from './components/AdminView';
 import { AuthScreens } from './components/AuthScreens';
-import { ChatView } from './components/ChatView';
 import { CommandPalette, KeyboardShortcutsModal } from './components/CommandPalette';
 import { GuestMajalisJoin } from './components/GuestMajalisJoin';
 import { HomeAndSubjects } from './components/HomeAndSubjects';
@@ -20,6 +17,15 @@ import { Icons, RahhalaBookMark } from './components/Icons';
 
 const DashboardView = lazy(() =>
   import('./components/DashboardView').then((mod) => ({ default: mod.DashboardView }))
+);
+const ChatView = lazy(() =>
+  import('./components/ChatView').then((mod) => ({ default: mod.ChatView }))
+);
+const AdminView = lazy(() =>
+  import('./components/AdminView').then((mod) => ({ default: mod.AdminView }))
+);
+const AccountView = lazy(() =>
+  import('./components/AccountView').then((mod) => ({ default: mod.AccountView }))
 );
 import {
   FloatingMajalisPanel,
@@ -741,42 +747,48 @@ export default function App() {
                 )}
 
                 {activeTab === 'chat' && (
-                  <ChatView
-                    onCloseChat={()=>setActiveTab('subjects')}
-                    user={user}
-                    unreadByChannel={unreadCounts}
-                    onUnreadRefresh={refreshUnread}
-                    onOpenMembersAndMedia={() => setMembersModalOpen(true)}
-                    onOpenImage={setViewerImage}
-                    onToast={showToast}
-                    onUserRefresh={refreshCurrentUser}
-                    onForceLogout={forceLogoutWithMessage}
-                  />
+                  <Suspense fallback={<div className="rahhala-card p-6 h-72 animate-pulse" />}>
+                    <ChatView
+                      onCloseChat={()=>setActiveTab('subjects')}
+                      user={user}
+                      unreadByChannel={unreadCounts}
+                      onUnreadRefresh={refreshUnread}
+                      onOpenMembersAndMedia={() => setMembersModalOpen(true)}
+                      onOpenImage={setViewerImage}
+                      onToast={showToast}
+                      onUserRefresh={refreshCurrentUser}
+                      onForceLogout={forceLogoutWithMessage}
+                    />
+                  </Suspense>
                 )}
 
                 {activeTab === 'admin' && isAdminOrOwner && (
-                  <AdminView
-                    user={user}
-                    config={config}
-                    onConfigUpdated={loadPublicConfig}
-                    onResourcesUpdated={() => setResourcesRefreshKey((k) => k + 1)}
-                    onToast={showToast}
-                    onRequestsBadgeChange={setAdminPendingCount}
-                  />
+                  <Suspense fallback={<div className="rahhala-card p-6 h-56 animate-pulse" />}>
+                    <AdminView
+                      user={user}
+                      config={config}
+                      onConfigUpdated={loadPublicConfig}
+                      onResourcesUpdated={() => setResourcesRefreshKey((k) => k + 1)}
+                      onToast={showToast}
+                      onRequestsBadgeChange={setAdminPendingCount}
+                    />
+                  </Suspense>
                 )}
 
                 {activeTab === 'account' && (
-                  <AccountView
-                    user={user}
-                    onUserUpdated={setUser}
-                    onLoggedOut={handleLoggedOut}
-                    onToast={showToast}
-                    preferencesMap={subjectPreferences.preferencesMap}
-                    onSaveSubjectPreference={subjectPreferences.savePreference}
-                    onResetSubjectPreference={subjectPreferences.resetPreference}
-                    focusAlertSettings={focusAlertSettings}
-                    onFocusHandled={() => setFocusAlertSettings(false)}
-                  />
+                  <Suspense fallback={<div className="rahhala-card p-6 h-56 animate-pulse" />}>
+                    <AccountView
+                      user={user}
+                      onUserUpdated={setUser}
+                      onLoggedOut={handleLoggedOut}
+                      onToast={showToast}
+                      preferencesMap={subjectPreferences.preferencesMap}
+                      onSaveSubjectPreference={subjectPreferences.savePreference}
+                      onResetSubjectPreference={subjectPreferences.resetPreference}
+                      focusAlertSettings={focusAlertSettings}
+                      onFocusHandled={() => setFocusAlertSettings(false)}
+                    />
+                  </Suspense>
                 )}
               </motion.div>
             </AnimatePresence>

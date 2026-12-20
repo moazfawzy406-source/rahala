@@ -12,6 +12,7 @@ import type {
 import { formatRemainingCountdown } from '../hooks/useStudyReminders';
 import { ApiError, apiRequest } from '../lib/api';
 import { MATERIAL_KIND_LABELS } from '../lib/formatters';
+import { ExamCountdownBanner } from './ExamCountdownBanner';
 import { Icons, SubjectIcon } from './Icons';
 import { NumberTicker, SpotlightCard } from './MotionPrimitives';
 import { SubjectStudyView } from './SubjectStudyView';
@@ -1010,6 +1011,15 @@ export function HomeAndSubjects({
         )}
         </SpotlightCard>
       </motion.section>
+
+      {/* Live Year 2 Exam Schedule Countdown */}
+      {subjects.length > 0 && (
+        <ExamCountdownBanner
+          subjects={subjects}
+          nowTick={nowTick}
+          onSelectSubject={onSelectSubject}
+        />
+      )}
 
       <div data-pinned="subjects-search" className="rahhala-sticky-toolbar flex flex-wrap items-center justify-between gap-2">
         <h2 className="text-sm font-extrabold">المواد الدراسية</h2>
