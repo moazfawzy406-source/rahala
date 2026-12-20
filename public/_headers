@@ -1,0 +1,16 @@
+/
+  Cache-Control: no-cache, no-store, must-revalidate
+/index.html
+  Cache-Control: no-cache, no-store, must-revalidate
+/sw.js
+  Cache-Control: no-cache, no-store, must-revalidate
+/manifest.webmanifest
+  Cache-Control: no-cache, must-revalidate
+/icon.svg
+  Cache-Control: public, max-age=300, must-revalidate
+/pwa-*.png
+  Cache-Control: public, max-age=300, must-revalidate
+/apple-touch-icon.png
+  Cache-Control: public, max-age=300, must-revalidate
+/favicon.ico
+  Cache-Control: public, max-age=300, must-revalidate
