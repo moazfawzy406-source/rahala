@@ -3415,14 +3415,21 @@ export function MajalisView({
         className="w-full max-w-6xl mx-auto px-3 sm:px-6 py-4 sm:py-8 pb-10"
       >
         <div className="rahhala-card overflow-visible border border-[var(--divider)]">
-          <div className="relative rounded-t-[20px] bg-gradient-to-br from-[var(--accent-soft)] via-[var(--bg-card)] to-[var(--bg-surface)] px-5 py-6 sm:px-8 sm:py-8">
-            <div className="absolute left-6 top-6 hidden md:block opacity-20" aria-hidden="true">
-              <Icons.LayoutGrid className="w-24 h-24 text-[var(--accent)]" />
+          <div className="rahhala-hero-banner relative rounded-t-[24px] px-5 py-7 sm:px-8 sm:py-9 overflow-hidden">
+            <motion.div
+              aria-hidden="true"
+              animate={{ x: [0, 16, 0], y: [0, -10, 0] }}
+              transition={{ duration: 10, repeat: Infinity, ease: 'easeInOut' }}
+              className="pointer-events-none absolute -top-24 -left-16 w-72 h-72 rounded-full blur-3xl opacity-30"
+              style={{ background: '#B9D175' }}
+            />
+            <div className="absolute left-6 top-6 hidden md:block opacity-15" aria-hidden="true">
+              <Icons.LayoutGrid className="w-24 h-24 text-[#B9D175]" />
             </div>
             <div className="relative flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
               <div className="max-w-2xl">
-                <div className="inline-flex items-center gap-2 rounded-full bg-[var(--bg-card)]/85 border border-[var(--divider)] px-3.5 py-1.5 text-xs font-bold text-[var(--accent)] shadow-sm">
-                  {activeRooms.length > 0 ? <LivePulseDot /> : <Icons.Video className="w-4 h-4" />}
+                <div className="inline-flex items-center gap-2 rounded-full bg-[#B9D175]/18 border border-[#B9D175]/40 px-3.5 py-1.5 text-xs font-extrabold text-[#D9EFBD] shadow-sm">
+                  {activeRooms.length > 0 ? <LivePulseDot /> : <Icons.Video className="w-4 h-4 text-[#B9D175]" />}
                   <span>
                     {activeRooms.length > 0 ? (
                       <>
@@ -3433,10 +3440,10 @@ export function MajalisView({
                     )}
                   </span>
                 </div>
-                <h1 className="mt-4 text-2xl sm:text-3xl font-extrabold text-[var(--text-primary)]">
+                <h1 className="mt-4 text-2xl sm:text-3xl font-extrabold text-[#F5FBDA]">
                   اجتماعات مذاكرة آمنة لفريق رحالة
                 </h1>
-                <p className="mt-2 text-sm sm:text-base text-[var(--text-secondary)] leading-7">
+                <p className="mt-2 text-sm sm:text-base text-[#D9EFBD]/90 leading-7">
                   ابدأ مجلسًا فوريًا، جهز رابطًا لوقت لاحق، أو ادخل برابط دعوة من زملائك.
                 </p>
               </div>

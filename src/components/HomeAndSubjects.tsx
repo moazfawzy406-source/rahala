@@ -828,107 +828,121 @@ export function HomeAndSubjects({
   // HOME SCREEN
   return (
     <div className="space-y-6">
-      {/* Greeting Hero Glass Card with Spotlight */}
+      {/* Bold Royal Plum × Matcha Bento Hero Banner */}
       <motion.section
-        initial={{ opacity: 0, y: 10 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
+        initial={{ opacity: 0, y: 18, scale: 0.98 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        transition={{ type: 'spring', stiffness: 280, damping: 26 }}
       >
-        <SpotlightCard className="rahhala-card p-5 sm:p-6">
-        <div
+        <SpotlightCard
+          spotlightOpacity={0.22}
+          className="rahhala-hero-banner rounded-[28px] p-6 sm:p-8"
+        >
+        <motion.div
           aria-hidden="true"
-          className="pointer-events-none absolute -top-20 -left-20 w-56 h-56 rounded-full blur-3xl opacity-25"
-          style={{ background: 'var(--accent)' }}
+          animate={{ x: [0, 18, 0], y: [0, -12, 0] }}
+          transition={{ duration: 9, repeat: Infinity, ease: 'easeInOut' }}
+          className="pointer-events-none absolute -top-24 -left-16 w-72 h-72 rounded-full blur-3xl opacity-35"
+          style={{ background: '#B9D175' }}
+        />
+        <motion.div
+          aria-hidden="true"
+          animate={{ x: [0, -14, 0], y: [0, 16, 0] }}
+          transition={{ duration: 11, repeat: Infinity, ease: 'easeInOut' }}
+          className="pointer-events-none absolute -bottom-24 -right-12 w-64 h-64 rounded-full blur-3xl opacity-25"
+          style={{ background: '#D9EFBD' }}
         />
         <div className="relative flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <h1 className="font-display text-2xl sm:text-3xl font-bold text-[var(--text-primary)] leading-tight">
-              أهلًا بعودتك <span className="text-[var(--accent)]">{user.displayName}</span>
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#B9D175]/20 border border-[#B9D175]/40 text-[#D9EFBD] text-[11px] font-extrabold mb-3">
+              منصة الدفعة الدراسية
+            </span>
+            <h1 className="font-display text-3xl sm:text-4xl font-bold text-[#F5FBDA] leading-tight">
+              أهلًا بعودتك <span className="text-[#B9D175]">{user.displayName}</span>
             </h1>
-            <p className="text-sm text-[var(--text-secondary)] mt-1">
-              كل ما تحتاجه لدراستك في مكان واحد
+            <p className="text-sm sm:text-base text-[#D9EFBD]/90 mt-1.5">
+              كل محاضراتك، تفريغاتك، ملخصاتك، واختباراتك في مكان واحد
             </p>
           </div>
-
         </div>
 
-        {/* Four Quick Actions */}
-        <div className="relative grid grid-cols-2 sm:grid-cols-4 gap-3 mt-5">
+        {/* Four Tactile Bento Quick Actions */}
+        <div className="relative grid grid-cols-2 sm:grid-cols-4 gap-3 mt-6">
           <motion.button
             type="button"
-            whileHover={{ y: -2 }}
-            whileTap={{ scale: 0.98 }}
-            transition={{ duration: 0.15 }}
+            whileHover={{ y: -4, scale: 1.02 }}
+            whileTap={{ scale: 0.96 }}
+            transition={{ type: 'spring', stiffness: 400, damping: 24 }}
             onClick={() => onOpenReminders(null)}
-            className="min-h-[56px] px-3.5 py-3 rounded-2xl bg-[var(--bg-surface)]/80 backdrop-blur-sm border border-[var(--divider)] hover:border-[var(--accent)] flex items-center justify-between gap-2 text-right transition-colors"
+            className="min-h-[60px] px-4 py-3.5 rounded-2xl bg-[#F5FBDA]/10 hover:bg-[#B9D175]/22 backdrop-blur-md border border-[#D9EFBD]/22 hover:border-[#B9D175] flex items-center justify-between gap-2 text-right transition-colors"
           >
             <span className="flex items-center gap-2.5 min-w-0">
-              <Icons.AlarmClock className="w-5 h-5 text-[var(--accent)] shrink-0" />
-              <span className="text-xs sm:text-sm font-bold text-[var(--text-primary)] truncate">
+              <Icons.AlarmClock className="w-5 h-5 text-[#B9D175] shrink-0" />
+              <span className="text-xs sm:text-sm font-extrabold text-[#F5FBDA] truncate">
                 منبه المذاكرة
               </span>
             </span>
             {activeReminderCount > 0 && (
               <NumberTicker
                 value={activeReminderCount}
-                className="text-xs font-extrabold text-[var(--accent)] shrink-0"
+                className="text-xs font-extrabold text-[#B9D175] shrink-0"
               />
             )}
           </motion.button>
 
           <motion.button
             type="button"
-            whileHover={{ y: -2 }}
-            whileTap={{ scale: 0.98 }}
-            transition={{ duration: 0.15 }}
+            whileHover={{ y: -4, scale: 1.02 }}
+            whileTap={{ scale: 0.96 }}
+            transition={{ type: 'spring', stiffness: 400, damping: 24 }}
             onClick={() => onNavigateTab('chat')}
-            className="min-h-[56px] px-3.5 py-3 rounded-2xl bg-[var(--bg-surface)]/80 backdrop-blur-sm border border-[var(--divider)] hover:border-[var(--accent)] flex items-center justify-between gap-2 text-right transition-colors"
+            className="min-h-[60px] px-4 py-3.5 rounded-2xl bg-[#F5FBDA]/10 hover:bg-[#B9D175]/22 backdrop-blur-md border border-[#D9EFBD]/22 hover:border-[#B9D175] flex items-center justify-between gap-2 text-right transition-colors"
           >
             <span className="flex items-center gap-2.5">
-              <Icons.MessageSquare className="w-5 h-5 text-[var(--accent)] shrink-0" />
-              <span className="text-xs sm:text-sm font-bold text-[var(--text-primary)]">
+              <Icons.MessageSquare className="w-5 h-5 text-[#B9D175] shrink-0" />
+              <span className="text-xs sm:text-sm font-extrabold text-[#F5FBDA]">
                 المحادثة
               </span>
             </span>
             {unreadChatCount > 0 && (
               <NumberTicker
                 value={unreadChatCount}
-                className="text-xs font-extrabold text-[var(--accent)]"
+                className="text-xs font-extrabold text-[#B9D175]"
               />
             )}
           </motion.button>
 
           <motion.button
             type="button"
-            whileHover={{ y: -2 }}
-            whileTap={{ scale: 0.98 }}
-            transition={{ duration: 0.15 }}
+            whileHover={{ y: -4, scale: 1.02 }}
+            whileTap={{ scale: 0.96 }}
+            transition={{ type: 'spring', stiffness: 400, damping: 24 }}
             onClick={() => onNavigateTab('majalis')}
-            className="min-h-[56px] px-3.5 py-3 rounded-2xl bg-[var(--bg-surface)]/80 backdrop-blur-sm border border-[var(--divider)] hover:border-[var(--accent)] flex items-center gap-2.5 text-right transition-colors"
+            className="min-h-[60px] px-4 py-3.5 rounded-2xl bg-[#F5FBDA]/10 hover:bg-[#B9D175]/22 backdrop-blur-md border border-[#D9EFBD]/22 hover:border-[#B9D175] flex items-center gap-2.5 text-right transition-colors"
           >
-            <Icons.Video className="w-5 h-5 text-[var(--accent)] shrink-0" />
-            <span className="text-xs sm:text-sm font-bold text-[var(--text-primary)]">
+            <Icons.Video className="w-5 h-5 text-[#B9D175] shrink-0" />
+            <span className="text-xs sm:text-sm font-extrabold text-[#F5FBDA]">
               مجالس المذاكرة
             </span>
           </motion.button>
 
           <motion.button
             type="button"
-            whileHover={{ y: -2 }}
-            whileTap={{ scale: 0.98 }}
-            transition={{ duration: 0.15 }}
+            whileHover={{ y: -4, scale: 1.02 }}
+            whileTap={{ scale: 0.96 }}
+            transition={{ type: 'spring', stiffness: 400, damping: 24 }}
             onClick={() => onNavigateTab('account')}
-            className="min-h-[56px] px-3.5 py-3 rounded-2xl bg-[var(--bg-surface)]/80 backdrop-blur-sm border border-[var(--divider)] hover:border-[var(--accent)] flex items-center gap-2.5 text-right transition-colors"
+            className="min-h-[60px] px-4 py-3.5 rounded-2xl bg-[#F5FBDA]/10 hover:bg-[#B9D175]/22 backdrop-blur-md border border-[#D9EFBD]/22 hover:border-[#B9D175] flex items-center gap-2.5 text-right transition-colors"
           >
-            <Icons.User className="w-5 h-5 text-[var(--accent)] shrink-0" />
-            <span className="text-xs sm:text-sm font-bold text-[var(--text-primary)]">
+            <Icons.User className="w-5 h-5 text-[#B9D175] shrink-0" />
+            <span className="text-xs sm:text-sm font-extrabold text-[#F5FBDA]">
               حسابي
             </span>
           </motion.button>
         </div>
 
         {/* Upcoming Study Reminder Strip */}
-        <div className="relative mt-4 pt-3.5 border-t border-[var(--divider)] flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div className="relative mt-5 pt-3.5 border-t border-[#D9EFBD]/18 flex flex-wrap items-center justify-between gap-2 text-xs">
           {nextReminder ? (
             <>
               <div className="flex items-center gap-2 min-w-0">
@@ -937,37 +951,37 @@ export function HomeAndSubjects({
                   style={{
                     backgroundColor: getSubjectColor
                       ? getSubjectColor(nextReminder.subjectId)
-                      : 'var(--accent)',
+                      : '#B9D175',
                   }}
                   aria-hidden="true"
                 />
-                <span className="text-[var(--text-secondary)]">المنبه القادم:</span>
-                <span className="font-bold text-[var(--text-primary)] truncate">
+                <span className="text-[#D9EFBD]/80">المنبه القادم:</span>
+                <span className="font-bold text-[#F5FBDA] truncate">
                   {nextReminder.subjectName}
                 </span>
-                <span aria-hidden="true" className="text-[var(--text-secondary)]">·</span>
-                <span className="font-extrabold text-[var(--accent)] tabular-nums">
+                <span aria-hidden="true" className="text-[#D9EFBD]/60">·</span>
+                <span className="font-extrabold text-[#B9D175] tabular-nums">
                   {formatRemainingCountdown(nextReminder.remindAt, nowTick)}
                 </span>
               </div>
               <button
                 type="button"
                 onClick={() => onOpenReminders(nextReminder.subjectId)}
-                className="font-bold text-[var(--accent)] hover:underline whitespace-nowrap"
+                className="font-bold text-[#B9D175] hover:underline whitespace-nowrap"
               >
                 إدارة التذكيرات
               </button>
             </>
           ) : (
             <>
-              <div className="flex items-center gap-2 text-[var(--text-secondary)]">
-                <Icons.Clock className="w-4 h-4 text-[var(--accent)] shrink-0" />
+              <div className="flex items-center gap-2 text-[#D9EFBD]/85">
+                <Icons.Clock className="w-4 h-4 text-[#B9D175] shrink-0" />
                 <span>اضبط منبهاً لمادة معينة ليتم تنبيهك داخل الموقع في موعد المذاكرة.</span>
               </div>
               <button
                 type="button"
                 onClick={() => onOpenReminders(null)}
-                className="font-bold text-[var(--accent)] hover:underline whitespace-nowrap"
+                className="font-bold text-[#B9D175] hover:underline whitespace-nowrap"
               >
                 + ضبط منبه جديد
               </button>
@@ -976,11 +990,11 @@ export function HomeAndSubjects({
         </div>
         {/* Resume Last Study Quick Strip */}
         {lastStudy && subjects.some((s) => s.id === lastStudy.subjectId) && (
-          <div className="relative mt-3 pt-3 border-t border-[var(--divider)] flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div className="relative mt-3 pt-3 border-t border-[#D9EFBD]/18 flex flex-wrap items-center justify-between gap-2 text-xs">
             <div className="flex items-center gap-2 min-w-0">
-              <Icons.BookOpen className="w-4 h-4 text-[var(--accent)] shrink-0" />
-              <span className="text-[var(--text-secondary)]">أكمل من حيث توقفت:</span>
-              <span className="font-bold text-[var(--text-primary)] truncate">
+              <Icons.BookOpen className="w-4 h-4 text-[#B9D175] shrink-0" />
+              <span className="text-[#D9EFBD]/80">أكمل من حيث توقفت:</span>
+              <span className="font-bold text-[#F5FBDA] truncate">
                 {lastStudy.subjectName}
                 {lastStudy.materialTitle ? ` · ${lastStudy.materialTitle}` : ''}
               </span>
@@ -988,7 +1002,7 @@ export function HomeAndSubjects({
             <button
               type="button"
               onClick={() => onSelectSubject(lastStudy.subjectId)}
-              className="font-bold text-[var(--accent)] hover:underline whitespace-nowrap"
+              className="font-bold text-[#B9D175] hover:underline whitespace-nowrap"
             >
               فتح المادة
             </button>
@@ -1096,17 +1110,18 @@ export function HomeAndSubjects({
               <motion.button
                 key={s.id}
                 type="button"
-                initial={false}
-                animate={{ opacity: 1, y: 0 }}
-                whileHover={{ y: -3 }}
-                whileTap={{ scale: 0.985 }}
+                initial={{ opacity: 0, y: 20, scale: 0.94 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                whileHover={{ y: -6, scale: 1.02 }}
+                whileTap={{ scale: 0.96 }}
                 transition={{
-                  duration: 0.2,
-                  delay: 0,
-                  ease: [0.16, 1, 0.3, 1],
+                  type: 'spring',
+                  stiffness: 320,
+                  damping: 24,
+                  delay: Math.min(idx * 0.045, 0.32),
                 }}
                 onClick={() => onSelectSubject(s.id)}
-                className="rahhala-card relative overflow-hidden p-4 sm:p-5 text-right flex flex-col justify-between min-h-[140px] hover:border-[var(--accent)] group"
+                className="rahhala-card rahhala-card-interactive relative overflow-hidden p-4 sm:p-5 text-right flex flex-col justify-between min-h-[152px] hover:border-[var(--accent)] group"
               >
                 <div
                   aria-hidden="true"

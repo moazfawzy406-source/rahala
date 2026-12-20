@@ -388,48 +388,43 @@ export function ThemeModal({
   currentTheme: ThemeId;
   onSelectTheme: (t: ThemeId) => void;
 }) {
-  const previews: Record<ThemeId, { bg: string; card: string; accent: string }> = {
-    dark: { bg: '#0C1622', card: '#14263C', accent: '#E3B23C' },
-    light: { bg: '#F4F6F9', card: '#FFFFFF', accent: '#9A6B0A' },
-    sepia: { bg: '#F2E9D5', card: '#FAF3E1', accent: '#8A5E1B' },
-    'warm-night': { bg: '#1F1A15', card: '#2C251D', accent: '#E3B23C' },
+  const previews: Record<ThemeId, { bg: string; card: string; accent: string; sub: string }> = {
+    dark: { bg: '#180416', card: '#450C3F', accent: '#B9D175', sub: '#D9EFBD' },
+    light: { bg: '#F8FBEF', card: '#FFFFFF', accent: '#450C3F', sub: '#B9D175' },
   };
 
   return (
     <ModalShell open={open} onClose={onClose} title="مظهر التطبيق" maxWidth="max-w-md">
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
         {THEMES.map((t) => {
           const active = currentTheme === t.id;
           const swatch = previews[t.id];
           return (
-            <button
+            <motion.button
+              whileHover={{ y: -2, scale: 1.01 }}
+              whileTap={{ scale: 0.97 }}
               key={t.id}
               type="button"
               onClick={() => {
                 onSelectTheme(t.id);
                 onClose();
               }}
-              className={`min-h-[76px] p-4 rounded-2xl border text-right flex items-center justify-between gap-3 transition-colors ${
+              className={`min-h-[96px] p-4 rounded-2xl border-2 text-right flex flex-col justify-between gap-3 transition-colors ${
                 active
                   ? 'border-[var(--accent)] bg-[var(--accent-soft)]'
                   : 'border-[var(--divider)] bg-[var(--bg-surface)] hover:border-[var(--accent)]'
               }`}
             >
-              <div>
-                <div className="font-bold text-sm text-[var(--text-primary)]">{t.label}</div>
-                <div className="text-xs text-[var(--text-secondary)] mt-0.5">{t.description}</div>
+              <div className="flex items-center justify-between w-full">
+                <div className="font-extrabold text-sm text-[var(--text-primary)]">{t.label}</div>
+                <div className="flex items-center -space-x-1 space-x-reverse">
+                  <span className="w-5 h-5 rounded-full border border-black/15" style={{ backgroundColor: swatch.card }} />
+                  <span className="w-5 h-5 rounded-full border border-black/15" style={{ backgroundColor: swatch.accent }} />
+                  <span className="w-5 h-5 rounded-full border border-black/15" style={{ backgroundColor: swatch.sub }} />
+                </div>
               </div>
-              <div
-                className="w-10 h-10 rounded-xl shrink-0 border border-black/15 flex items-center justify-center"
-                style={{ backgroundColor: swatch.bg }}
-                aria-hidden="true"
-              >
-                <span
-                  className="w-4 h-4 rounded-full"
-                  style={{ backgroundColor: swatch.accent }}
-                />
-              </div>
-            </button>
+              <div className="text-xs text-[var(--text-secondary)]">{t.description}</div>
+            </motion.button>
           );
         })}
       </div>

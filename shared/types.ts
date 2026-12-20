@@ -4,7 +4,7 @@ export type HistoryRequestStatus = 'pending' | 'approved' | 'rejected';
 export type ChannelId = 'announcements' | 'questions' | 'general';
 export type MaterialKind = 'pdf' | 'video' | 'doc' | 'drive' | 'telegram' | 'link';
 export type AssetKind = 'image' | 'pdf' | 'audio' | 'office' | 'avatar';
-export type ThemeId = 'dark' | 'light' | 'sepia' | 'warm-night';
+export type ThemeId = 'dark' | 'light';
 
 export const CHANNELS: ReadonlyArray<{ id: ChannelId; label: string; description: string }> = [
   { id: 'announcements', label: 'إعلانات', description: 'إعلانات الدفعة الرسمية من المشرفين والمالك' },
@@ -13,10 +13,8 @@ export const CHANNELS: ReadonlyArray<{ id: ChannelId; label: string; description
 ] as const;
 
 export const THEMES: ReadonlyArray<{ id: ThemeId; label: string; description: string }> = [
-  { id: 'dark', label: 'داكن', description: 'كحلي هادئ وذهبي دافئ' },
-  { id: 'light', label: 'فاتح', description: 'نهاري مشرق وواضح' },
-  { id: 'sepia', label: 'سيبيا', description: 'ورقي مريح للقراءة الطويلة' },
-  { id: 'warm-night', label: 'ليلي دافئ', description: 'ليلي دافئ مريح للعين' },
+  { id: 'dark', label: 'داكن (Dark)', description: 'برقوقي ملكي وأخضر ماتشا عصري' },
+  { id: 'light', label: 'فاتح (White)', description: 'أبيض كريمي نقي ولمسات برقوقية' },
 ] as const;
 
 export const ROLE_LABELS: Record<UserRole, string> = {

@@ -1,6 +1,7 @@
 import {useSilentPWAUpdate,useUpdateBlocker} from './hooks/useSilentPWAUpdate';
 import React, { Suspense, lazy, useCallback, useEffect, useState } from 'react';
 import { AnimatePresence, MotionConfig, motion } from 'motion/react';
+import { Moon, Sun } from 'lucide-react';
 import { Toaster, toast as sonnerToast } from 'sonner';
 import {
   ROLE_LABELS,
@@ -62,7 +63,7 @@ const DEFAULT_CONFIG: AppPublicConfig = {
 
 export default function App() {
   useSilentPWAUpdate();
-  const { theme, setTheme } = useTheme();
+  const { theme, setTheme, toggleTheme } = useTheme();
   const isOnline = useOnlineStatus();
 
   const [config, setConfig] = useState<AppPublicConfig>(DEFAULT_CONFIG);
@@ -541,14 +542,43 @@ export default function App() {
             </>
             )}
 
-            <button
+            <motion.button
+              whileHover={{ scale: 1.05 }}
+              whileTap={{ scale: 0.92 }}
               type="button"
-              onClick={() => setThemeModalOpen(true)}
-              aria-label="تغيير المظهر"
-              className="min-h-[40px] min-w-[40px] rounded-xl rahhala-glass-pill text-[var(--text-primary)] flex items-center justify-center hover:border-[var(--accent)] transition-colors"
+              onClick={toggleTheme}
+              title={theme === 'dark' ? 'التبديل إلى الوضع الفاتح (White)' : 'التبديل إلى الوضع الداكن (Dark)'}
+              aria-label={theme === 'dark' ? 'تفعيل الوضع الفاتح' : 'تفعيل الوضع الداكن'}
+              className="min-h-[40px] px-3 rounded-xl rahhala-glass-pill text-[var(--accent)] flex items-center gap-1.5 text-xs font-extrabold hover:border-[var(--accent)] transition-colors"
             >
-              <Icons.Palette className="w-4 h-4" />
-            </button>
+              <AnimatePresence mode="wait" initial={false}>
+                {theme === 'dark' ? (
+                  <motion.span
+                    key="sun"
+                    initial={{ rotate: -60, opacity: 0, scale: 0.6 }}
+                    animate={{ rotate: 0, opacity: 1, scale: 1 }}
+                    exit={{ rotate: 60, opacity: 0, scale: 0.6 }}
+                    transition={{ duration: 0.18 }}
+                    className="flex items-center gap-1.5"
+                  >
+                    <Sun className="w-4 h-4" />
+                    <span className="hidden sm:inline">White</span>
+                  </motion.span>
+                ) : (
+                  <motion.span
+                    key="moon"
+                    initial={{ rotate: 60, opacity: 0, scale: 0.6 }}
+                    animate={{ rotate: 0, opacity: 1, scale: 1 }}
+                    exit={{ rotate: -60, opacity: 0, scale: 0.6 }}
+                    transition={{ duration: 0.18 }}
+                    className="flex items-center gap-1.5"
+                  >
+                    <Moon className="w-4 h-4" />
+                    <span className="hidden sm:inline">Dark</span>
+                  </motion.span>
+                )}
+              </AnimatePresence>
+            </motion.button>
 
             {user.isGuest ? (
               <>
@@ -609,17 +639,17 @@ export default function App() {
                   key={item.id}
                   type="button"
                   onClick={() => handleNavClick(item.id)}
-                  className={`relative min-h-[46px] px-3.5 rounded-xl flex items-center justify-between gap-2 text-sm font-bold transition-colors ${
+                  className={`relative min-h-[48px] px-4 rounded-2xl flex items-center justify-between gap-2 text-sm font-extrabold transition-colors ${
                     active
-                      ? 'text-[var(--accent)]'
-                      : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface)]/50'
+                      ? 'text-[var(--accent-fg)]'
+                      : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface)]/65'
                   }`}
                 >
                   {active && (
                     <motion.span
                       layoutId="desktop-nav-active"
-                      transition={{ type: 'spring', stiffness: 420, damping: 34 }}
-                      className="absolute inset-0 rounded-xl bg-[var(--accent-soft)] border border-[var(--accent)]/30"
+                      transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                      className="absolute inset-0 rounded-2xl bg-[var(--accent)] shadow-md"
                       aria-hidden="true"
                     />
                   )}
@@ -628,7 +658,11 @@ export default function App() {
                     <span>{item.label}</span>
                   </span>
                   {typeof item.badge === 'number' && item.badge > 0 && (
-                    <span className="relative z-10 text-xs font-extrabold text-[var(--accent)] tabular-nums">
+                    <span
+                      className={`relative z-10 text-xs font-extrabold tabular-nums px-2 py-0.5 rounded-full ${
+                        active ? 'bg-black/15 text-[var(--accent-fg)]' : 'bg-[var(--accent-soft)] text-[var(--accent)]'
+                      }`}
+                    >
                       {item.badge}
                     </span>
                   )}
@@ -647,14 +681,14 @@ export default function App() {
                 : 'max-w-6xl py-4 sm:py-6 pb-24 md:pb-6'
             }`}
           >
-            <AnimatePresence initial={false}>
+            <AnimatePresence mode="wait">
               <motion.div
                 key={activeTab === 'subjects' ? `subjects-${selectedSubjectId ?? 'home'}` : activeTab}
                 className={activeTab === 'chat' ? 'h-full min-h-0' : undefined}
-                initial={false}
-                animate={{ opacity: 1, y: 0 }}
-                exit={undefined}
-                transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
+                initial={{ opacity: 0, y: 16, scale: 0.985 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={{ opacity: 0, y: -10, scale: 0.99 }}
+                transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
               >
                 {activeTab === 'subjects' && (
                   <HomeAndSubjects
