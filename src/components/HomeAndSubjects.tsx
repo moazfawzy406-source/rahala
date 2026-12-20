@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
+import { CaretRight } from '@phosphor-icons/react';
 import type {
   AuthUser,
   MaterialKind,
@@ -112,10 +113,18 @@ export function HomeAndSubjects({
   const [detailLoading, setDetailLoading] = useState(false);
   const [detailError, setDetailError] = useState<string | null>(null);
   const [collapsedSections, setCollapsedSections] = useState<Record<string, boolean>>({});
-  const [subjectSubTab, setSubjectSubTab] = useState<'resources' | 'study' | 'quizzes'>('study');
+  const [subjectSubTab, setSubjectSubTab] = useState<'lectures' | 'book' | 'summaries' | 'exams'>('lectures');
+  const [adminAddMenuOpen, setAdminAddMenuOpen] = useState(false);
+  const [adminActionSignal, setAdminActionSignal] = useState<{
+    kind: 'unit' | 'doc' | 'import' | 'quiz';
+    seq: number;
+  } | null>(null);
+  const [showLegacyResources, setShowLegacyResources] = useState(false);
 
   useEffect(() => {
-    setSubjectSubTab('study');
+    setSubjectSubTab('lectures');
+    setAdminAddMenuOpen(false);
+    setShowLegacyResources(false);
   }, [selectedSubjectId]);
 
   // Resource edit/delete/menu modals (admin/owner)
@@ -319,165 +328,310 @@ export function HomeAndSubjects({
     }
   };
 
-  // SUBJECT DETAIL VIEW
+  // SUBJECT DETAIL VIEW — Exact Adobe Illustrator Blueprint (تصميم الموقع.ai)
   if (selectedSubjectId) {
+    const triggerAdminAction = (kind: 'unit' | 'doc' | 'import' | 'quiz') => {
+      setAdminAddMenuOpen(false);
+      if (kind === 'quiz' || kind === 'import') {
+        setSubjectSubTab('exams');
+      }
+      setAdminActionSignal({ kind, seq: Date.now() });
+    };
+
     return (
       <motion.div
-        initial={{ opacity: 0, y: 8 }}
+        initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
-        className="space-y-5"
+        transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
+        className="rahhala-illus-shell rounded-[28px] sm:rounded-[34px] overflow-hidden min-h-[72vh] flex flex-col"
       >
-        <div data-pinned="subject-header" className="rahhala-sticky-toolbar flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-3 min-w-0">
-            <button
-              type="button"
-              onClick={() => onSelectSubject(null)}
-              aria-label="العودة إلى المواد"
-              className="min-h-[44px] min-w-[44px] rounded-xl bg-[var(--bg-card)] border border-[var(--divider)] flex items-center justify-center text-[var(--text-primary)] hover:border-[var(--accent)]"
-            >
-              <Icons.ArrowRight className="w-5 h-5" />
-            </button>
-            <div className="min-w-0">
-              <h1 className="text-xl font-extrabold text-[var(--text-primary)] truncate">
+        {/* Wavy Sky-Blue Header matching تصميم الموقع.ai */}
+        <header className="relative pt-6 sm:pt-8 pb-14 sm:pb-16 px-4 sm:px-8 select-none">
+          {/* Sky-blue fill behind wave */}
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 pointer-events-none"
+            style={{ backgroundColor: 'var(--illus-wave)' }}
+          />
+          {/* Organic double-crest bottom wave curving into the airy gradient */}
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 1440 160"
+            preserveAspectRatio="none"
+            className="absolute bottom-[-1px] left-0 right-0 w-full h-[64px] sm:h-[82px] pointer-events-none"
+          >
+            <path
+              d="M0,48 C90,96 200,118 320,86 C430,56 490,26 600,48 C705,70 790,114 910,94 C1030,74 1110,20 1235,38 C1325,52 1385,78 1440,86 L1440,160 L0,160 Z"
+              fill="var(--illus-page-top)"
+            />
+          </svg>
+
+          <div className="relative z-10 flex flex-wrap items-center justify-between gap-3">
+            {/* Right side (RTL): Back Chevron + Bold Subject Title */}
+            <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+              <motion.button
+                whileTap={{ scale: 0.92 }}
+                type="button"
+                onClick={() => onSelectSubject(null)}
+                aria-label="العودة إلى المواد"
+                className="min-h-[42px] min-w-[42px] rounded-full flex items-center justify-center hover:bg-black/10 transition-colors shrink-0"
+                style={{ color: 'var(--illus-header-text)' }}
+              >
+                <CaretRight weight="bold" className="w-6 h-6 sm:w-7 sm:h-7" />
+              </motion.button>
+              <h1
+                className="text-lg sm:text-2xl font-extrabold truncate tracking-tight"
+                style={{ color: 'var(--illus-header-text)' }}
+              >
                 {subjectDetail?.subject.name || 'المادة الدراسية'}
               </h1>
+            </div>
+
+            {/* Left side (RTL): Cobalt Rounded Pills */}
+            <div className="flex items-center gap-2 shrink-0 relative">
               {subjectDetail && (
-                <p className="text-xs text-[var(--text-secondary)] tabular-nums">
-                  {subjectDetail.sections.length} أقسام · {subjectDetail.subject.materialCount} محتوى
-                </p>
+                <motion.button
+                  whileHover={{ y: -1 }}
+                  whileTap={{ scale: 0.96 }}
+                  type="button"
+                  onClick={() => onOpenReminders(subjectDetail.subject.id)}
+                  className="min-h-[38px] sm:min-h-[42px] px-4 sm:px-5 rounded-full text-xs sm:text-sm font-extrabold shadow-sm transition-all flex items-center gap-1.5 border"
+                  style={{
+                    backgroundColor: 'var(--illus-header-pill-bg)',
+                    color: 'var(--illus-header-pill-fg)',
+                    borderColor: 'var(--illus-header-pill-border)',
+                  }}
+                >
+                  <span>ضبط منبه</span>
+                </motion.button>
+              )}
+
+              {isAdminOrOwner && subjectDetail && (
+                <>
+                  <div className="relative">
+                    <motion.button
+                      whileHover={{ y: -1 }}
+                      whileTap={{ scale: 0.96 }}
+                      type="button"
+                      onClick={() => setAdminAddMenuOpen((v) => !v)}
+                      aria-expanded={adminAddMenuOpen}
+                      className="min-h-[38px] sm:min-h-[42px] px-4 sm:px-5 rounded-full text-xs sm:text-sm font-extrabold shadow-sm transition-all flex items-center gap-1.5 border"
+                      style={{
+                        backgroundColor: 'var(--illus-header-pill-bg)',
+                        color: 'var(--illus-header-pill-fg)',
+                        borderColor: 'var(--illus-header-pill-border)',
+                      }}
+                    >
+                      <Icons.Plus className="w-3.5 h-3.5" />
+                      <span>إضافة محتوى</span>
+                    </motion.button>
+
+                    <AnimatePresence>
+                      {adminAddMenuOpen && (
+                        <motion.div
+                          initial={{ opacity: 0, y: 6, scale: 0.97 }}
+                          animate={{ opacity: 1, y: 0, scale: 1 }}
+                          exit={{ opacity: 0, y: 4, scale: 0.97 }}
+                          transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
+                          className="absolute left-0 mt-2 w-56 rounded-2xl bg-[var(--bg-card)] border border-[var(--divider)] shadow-2xl p-1.5 z-40"
+                        >
+                          <button
+                            type="button"
+                            onClick={() => triggerAdminAction('unit')}
+                            className="w-full min-h-[40px] px-3 rounded-xl text-right text-xs font-bold text-[var(--text-primary)] hover:bg-[var(--accent-soft)] flex items-center gap-2"
+                          >
+                            <Icons.Plus className="w-3.5 h-3.5 text-[var(--accent)]" />
+                            <span>إضافة محاضرة / وحدة</span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => triggerAdminAction('doc')}
+                            className="w-full min-h-[40px] px-3 rounded-xl text-right text-xs font-bold text-[var(--text-primary)] hover:bg-[var(--accent-soft)] flex items-center gap-2"
+                          >
+                            <Icons.FileText className="w-3.5 h-3.5 text-[var(--accent)]" />
+                            <span>إضافة تفريغ / ملخص / PDF</span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => triggerAdminAction('import')}
+                            className="w-full min-h-[40px] px-3 rounded-xl text-right text-xs font-bold text-[var(--text-primary)] hover:bg-[var(--accent-soft)] flex items-center gap-2"
+                          >
+                            <Icons.Upload className="w-3.5 h-3.5 text-[var(--accent)]" />
+                            <span>استيراد أسئلة JSON</span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => triggerAdminAction('quiz')}
+                            className="w-full min-h-[40px] px-3 rounded-xl text-right text-xs font-bold text-[var(--text-primary)] hover:bg-[var(--accent-soft)] flex items-center gap-2"
+                          >
+                            <Icons.CheckCircle className="w-3.5 h-3.5 text-[var(--accent)]" />
+                            <span>إنشاء اختبار بزمن</span>
+                          </button>
+                          <div className="my-1 border-t border-[var(--divider)]" />
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setAdminAddMenuOpen(false);
+                              onNavigateTab('admin');
+                            }}
+                            className="w-full min-h-[38px] px-3 rounded-xl text-right text-xs font-bold text-[var(--text-secondary)] hover:bg-[var(--bg-surface)] flex items-center gap-2"
+                          >
+                            <Icons.Settings className="w-3.5 h-3.5" />
+                            <span>لوحة الإدارة الكاملة</span>
+                          </button>
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => setDeletingSubjectConfirm(true)}
+                    aria-label="حذف المادة الدراسية"
+                    title="حذف المادة الدراسية"
+                    className="min-h-[38px] min-w-[38px] rounded-full bg-red-600/15 text-red-700 dark:text-red-300 flex items-center justify-center hover:bg-red-600/25 transition-colors"
+                  >
+                    <Icons.Trash className="w-4 h-4" />
+                  </button>
+                </>
               )}
             </div>
           </div>
+        </header>
 
-          <div className="flex items-center gap-2">
-            {subjectDetail && (
-              <button
-                type="button"
-                onClick={() => onOpenReminders(subjectDetail.subject.id)}
-                className="min-h-[44px] px-3.5 py-2 rounded-xl rahhala-glass-pill text-xs font-bold text-[var(--text-primary)] hover:border-[var(--accent)] flex items-center gap-1.5 transition-colors"
-              >
-                <Icons.AlarmClock className="w-4 h-4 text-[var(--accent)]" />
-                <span>ضبط منبه</span>
-              </button>
-            )}
-
-            {isAdminOrOwner && subjectDetail && (
-              <>
-                <button
-                  type="button"
-                  onClick={() => onNavigateTab('admin')}
-                  className="min-h-[44px] px-4 py-2 rounded-xl bg-[var(--accent)] text-[var(--accent-fg)] text-xs font-bold flex items-center gap-1.5 hover:bg-[var(--accent-hi)]"
-                >
-                  <Icons.Plus className="w-4 h-4" />
-                  <span>إضافة محتوى</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setDeletingSubjectConfirm(true)}
-                  aria-label="حذف المادة الدراسية"
-                  className="min-h-[44px] min-w-[44px] rounded-xl bg-[var(--error-soft)] text-[var(--error)] flex items-center justify-center hover:opacity-85"
-                >
-                  <Icons.Trash className="w-4 h-4" />
-                </button>
-              </>
-            )}
-          </div>
-        </div>
-
-        {subjectDetail && (
-          <div
-            role="tablist"
-            aria-label="أقسام المادة"
-            className="rahhala-glass-pill inline-flex items-center gap-1 p-1.5 rounded-2xl w-fit max-w-full overflow-x-auto"
-          >
-            {(
-              [
-                { id: 'study', label: 'المذاكرة', Icon: Icons.BookOpen },
-                { id: 'quizzes', label: 'الاختبارات', Icon: Icons.CheckCircle },
-                { id: 'resources', label: 'المصادر', Icon: Icons.Link },
-              ] as const
-            ).map(({ id, label, Icon }) => {
-              const active = subjectSubTab === id;
-              return (
-                <button
-                  key={id}
-                  role="tab"
-                  aria-selected={active}
-                  type="button"
-                  onClick={() => setSubjectSubTab(id)}
-                  className={`relative min-h-[40px] px-4 sm:px-5 rounded-xl text-xs sm:text-sm font-extrabold transition-colors flex items-center gap-2 whitespace-nowrap ${
-                    active
-                      ? 'text-[var(--accent-fg)]'
-                      : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
-                  }`}
-                >
-                  {active && (
-                    <motion.span
-                      layoutId="subject-subtab-pill"
-                      transition={{ type: 'spring', stiffness: 420, damping: 32 }}
-                      className="absolute inset-0 rounded-xl bg-[var(--accent)] shadow-sm"
-                    />
-                  )}
-                  <Icon className="w-4 h-4 relative z-10 shrink-0" />
-                  <span className="relative z-10">{label}</span>
-                </button>
-              );
-            })}
-          </div>
-        )}
-
-        {detailLoading ? (
-          <div className="space-y-3">
-            {[1, 2, 3].map((k) => (
-              <div key={k} className="rahhala-card p-5 h-28 animate-pulse" />
-            ))}
-          </div>
-        ) : detailError ? (
-          <ErrorRetryPanel message={detailError} onRetry={() => loadSubjectDetail(selectedSubjectId)} />
-        ) : subjectDetail ? (
-          <AnimatePresence mode="wait" initial={false}>
-            <motion.div
-              key={subjectSubTab}
-              initial={{ opacity: 0, y: 6 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -4 }}
-              transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
+        {/* Body Content inside airy white → sky-blue gradient */}
+        <div
+          className="flex-1 px-4 sm:px-8 pb-8 sm:pb-10 space-y-6 sm:space-y-7"
+          onClick={() => {
+            if (adminAddMenuOpen) setAdminAddMenuOpen(false);
+          }}
+        >
+          {/* 4 Exact Rounded Pill Tabs matching تصميم الموقع.ai */}
+          {subjectDetail && (
+            <nav
+              role="tablist"
+              aria-label="أقسام المادة"
+              className="grid grid-cols-4 gap-2 sm:gap-5 max-w-4xl mx-auto"
             >
-              {subjectSubTab !== 'resources' ? (
-                <SubjectStudyView
-                  user={user}
-                  subjectId={subjectDetail.subject.id}
-                  subjectName={subjectDetail.subject.name}
-                  mode={subjectSubTab}
-                  onToast={onToast}
-                />
-              ) : subjectDetail.sections.length === 0 ? (
-            <EmptyState
-              icon={<Icons.BookOpen className="w-6 h-6" />}
-              title="لا توجد أقسام في هذه المادة بعد"
-              subtitle="يمكن للمشرف إضافة أقسام ومحتوى من لوحة الإدارة."
-            />
-          ) : (
-            <div className="space-y-4">
-              {subjectDetail.sections.map((section) => {
-                const isCollapsed = Boolean(collapsedSections[section.id]);
-                const otherSections = subjectDetail.sections.filter((s) => s.id !== section.id);
+              {(
+                [
+                  { id: 'lectures', label: 'المحاضرات' },
+                  { id: 'book', label: 'الكتاب' },
+                  { id: 'summaries', label: 'ملخصات' },
+                  { id: 'exams', label: 'امتحانات' },
+                ] as const
+              ).map(({ id, label }) => {
+                const active = subjectSubTab === id;
                 return (
-                  <section key={section.id} className="rahhala-card overflow-visible">
-                    <div className="flex items-center justify-between gap-2 px-5 py-3.5 border-b border-[var(--divider)]">
-                      <button
-                        type="button"
-                        aria-expanded={!isCollapsed}
-                        onClick={() =>
-                          setCollapsedSections((prev) => ({
-                            ...prev,
-                            [section.id]: !prev[section.id],
-                          }))
-                        }
-                        className="flex-1 min-h-[44px] flex items-center justify-between gap-3 text-right"
+                  <button
+                    key={id}
+                    role="tab"
+                    aria-selected={active}
+                    type="button"
+                    onClick={() => setSubjectSubTab(id)}
+                    className="relative min-h-[42px] sm:min-h-[46px] px-2 sm:px-6 rounded-full text-[12px] sm:text-[17px] font-extrabold transition-colors flex items-center justify-center whitespace-nowrap"
+                    style={{
+                      backgroundColor: active ? 'transparent' : 'var(--illus-pill-idle-bg)',
+                      color: active ? 'var(--illus-pill-active-fg)' : 'var(--illus-pill-idle-fg)',
+                    }}
+                  >
+                    {active && (
+                      <motion.span
+                        layoutId="illus-subject-tab-pill"
+                        transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                        className="absolute inset-0 rounded-full shadow-md"
+                        style={{ backgroundColor: 'var(--illus-pill-active-bg)' }}
+                      />
+                    )}
+                    <span className="relative z-10">{label}</span>
+                  </button>
+                );
+              })}
+            </nav>
+          )}
+
+          {detailLoading ? (
+            <div className="space-y-3.5 max-w-4xl mx-auto">
+              {[1, 2, 3].map((k) => (
+                <div
+                  key={k}
+                  className="h-[54px] rounded-full animate-pulse opacity-60"
+                  style={{ backgroundColor: 'var(--illus-pill-idle-bg)' }}
+                />
+              ))}
+            </div>
+          ) : detailError ? (
+            <div className="max-w-4xl mx-auto">
+              <ErrorRetryPanel message={detailError} onRetry={() => loadSubjectDetail(selectedSubjectId)} />
+            </div>
+          ) : subjectDetail ? (
+            <div className="max-w-4xl mx-auto space-y-6">
+              <AnimatePresence mode="wait" initial={false}>
+                <motion.div
+                  key={subjectSubTab}
+                  initial={{ opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -6 }}
+                  transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
+                >
+                  <SubjectStudyView
+                    user={user}
+                    subjectId={subjectDetail.subject.id}
+                    subjectName={subjectDetail.subject.name}
+                    mode={subjectSubTab}
+                    adminActionSignal={adminActionSignal}
+                    onToast={onToast}
+                  />
+                </motion.div>
+              </AnimatePresence>
+
+              {/* Subtle toggle to keep legacy resources accessible without cluttering the Illustrator design */}
+              {subjectDetail.sections.length > 0 && (
+                <div className="pt-2">
+                  <button
+                    type="button"
+                    onClick={() => setShowLegacyResources((v) => !v)}
+                    className="mx-auto flex items-center gap-1.5 text-xs font-bold opacity-75 hover:opacity-100 transition-opacity px-4 py-2 rounded-full"
+                    style={{
+                      color: 'var(--illus-pill-idle-fg)',
+                      backgroundColor: 'var(--illus-pill-idle-bg)',
+                    }}
+                  >
+                    <Icons.Link className="w-3.5 h-3.5" />
+                    <span>
+                      {showLegacyResources
+                        ? 'إخفاء المصادر الإضافية'
+                        : `مصادر وأقسام إضافية (${subjectDetail.sections.length})`}
+                    </span>
+                  </button>
+
+                  <AnimatePresence initial={false}>
+                    {showLegacyResources && (
+                      <motion.div
+                        initial={{ height: 0, opacity: 0 }}
+                        animate={{ height: 'auto', opacity: 1 }}
+                        exit={{ height: 0, opacity: 0 }}
+                        transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+                        className="overflow-hidden mt-3 space-y-4"
                       >
-                        <div className="flex items-center gap-2.5">
+                        {subjectDetail.sections.map((section) => {
+                          const isCollapsed = Boolean(collapsedSections[section.id]);
+                          const otherSections = subjectDetail.sections.filter((s) => s.id !== section.id);
+                          return (
+                            <section key={section.id} className="rahhala-card overflow-visible">
+                              <div className="flex items-center justify-between gap-2 px-5 py-3.5 border-b border-[var(--divider)]">
+                                <button
+                                  type="button"
+                                  aria-expanded={!isCollapsed}
+                                  onClick={() =>
+                                    setCollapsedSections((prev) => ({
+                                      ...prev,
+                                      [section.id]: !prev[section.id],
+                                    }))
+                                  }
+                                  className="flex-1 min-h-[44px] flex items-center justify-between gap-3 text-right"
+                                >
+                                  <div className="flex items-center gap-2.5">
                           <span className="font-bold text-base text-[var(--accent)]">
                             {section.label}
                           </span>
@@ -619,15 +773,18 @@ export function HomeAndSubjects({
                           </div>
                         )}
                       </div>
+                      )}
+                    </section>
+                  );
+                })}
+                      </motion.div>
                     )}
-                  </section>
-                );
-              })}
+                  </AnimatePresence>
+                </div>
+              )}
             </div>
-          )}
-            </motion.div>
-          </AnimatePresence>
-        ) : null}
+          ) : null}
+        </div>
 
         {/* Edit Material Modal */}
         <ModalShell

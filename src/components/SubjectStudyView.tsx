@@ -92,12 +92,14 @@ export function SubjectStudyView({
   subjectId,
   subjectName,
   mode,
+  adminActionSignal,
   onToast,
 }: {
   user: AuthUser;
   subjectId: string;
   subjectName: string;
-  mode: 'study' | 'quizzes';
+  mode: 'lectures' | 'book' | 'summaries' | 'exams';
+  adminActionSignal?: { kind: 'unit' | 'doc' | 'import' | 'quiz'; seq: number } | null;
   onToast: (msg: string, isError?: boolean) => void;
 }) {
   const isAdminOrOwner = user.role === 'admin' || user.role === 'owner';
@@ -110,6 +112,20 @@ export function SubjectStudyView({
   const [documents, setDocuments] = useState<StudyDocumentRecord[]>([]);
   const [progress, setProgress] = useState<SubjectAcademicProgress | null>(null);
   const [expandedUnitIds, setExpandedUnitIds] = useState<Record<string, boolean>>({});
+  const [openBars, setOpenBars] = useState<Record<string, boolean>>({
+    audio: true,
+    notes: false,
+    transcripts: false,
+    book: true,
+    summaries: true,
+    timed: true,
+    pastExams: true,
+    attempts: false,
+    weak: false,
+  });
+  const toggleBar = useCallback((key: string) => {
+    setOpenBars((prev) => ({ ...prev, [key]: !prev[key] }));
+  }, []);
   const [docTypeFilter, setDocTypeFilter] = useState<StudyDocType | 'all'>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [bookmarkedOnly, setBookmarkedOnly] = useState(false);
@@ -685,7 +701,7 @@ export function SubjectStudyView({
     }
   };
 
-  const openCreateQuizModal = async () => {
+  const openCreateQuizModal = useCallback(async () => {
     setQuizModalOpen(true);
     try {
       const qs = await fetchQuestionBank(subjectId);
@@ -696,7 +712,23 @@ export function SubjectStudyView({
     } catch (err) {
       onToast(err instanceof ApiError ? err.message : 'تعذر تحميل بنك الأسئلة', true);
     }
-  };
+  }, [subjectId, onToast]);
+
+  // Handle "+ إضافة محتوى" dropdown actions from the wavy header
+  useEffect(() => {
+    if (!adminActionSignal || !isAdminOrOwner) return;
+    if (adminActionSignal.kind === 'unit') {
+      setUnitModalOpen(true);
+    } else if (adminActionSignal.kind === 'doc') {
+      setDocUnitId(units[0]?.id ?? '');
+      setDocModalOpen(true);
+    } else if (adminActionSignal.kind === 'import') {
+      setImportUnitId(units[0]?.id ?? '');
+      setImportModalOpen(true);
+    } else if (adminActionSignal.kind === 'quiz') {
+      void openCreateQuizModal();
+    }
+  }, [adminActionSignal, isAdminOrOwner, units, openCreateQuizModal]);
 
   const handleCreateQuiz = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -744,11 +776,87 @@ export function SubjectStudyView({
     }
   };
 
+  /* ---- Categorized data mapped to the 4 Illustrator tabs (تصميم الموقع.ai) ---- */
+  const categorized = useMemo(() => {
+    const unitById = new Map(units.map((u) => [u.id, u]));
+    const isReviewUnit = (unitId: string | null) => {
+      if (!unitId) return false;
+      const u = unitById.get(unitId);
+      return Boolean(u && typeof u.unitNumber === 'number' && u.unitNumber >= 99);
+    };
+    const sortByUnit = (list: StudyDocumentRecord[]) =>
+      [...list].sort((a, b) => {
+        const ua = a.unitId ? unitById.get(a.unitId)?.unitNumber ?? 999 : 999;
+        const ub = b.unitId ? unitById.get(b.unitId)?.unitNumber ?? 999 : 999;
+        if (ua !== ub) return ua - ub;
+        return a.sortOrder - b.sortOrder;
+      });
+
+    const lectureUnits = [...units]
+      .filter((u) => !(typeof u.unitNumber === 'number' && u.unitNumber >= 99))
+      .sort((a, b) => (a.unitNumber ?? 999) - (b.unitNumber ?? 999));
+
+    const isPastExamPdf = (d: StudyDocumentRecord) =>
+      d.format === 'pdf' && /امتحان|اختبار/.test(d.title);
+
+    const organizedNoteDocs = sortByUnit(
+      documents.filter(
+        (d) =>
+          (d.docType === 'note' || d.docType === 'lecture') &&
+          d.unitId !== null &&
+          !isReviewUnit(d.unitId)
+      )
+    );
+
+    const verbatimTranscriptDocs = sortByUnit(
+      documents.filter((d) => d.docType === 'transcript')
+    );
+
+    const bookDocs = sortByUnit(documents.filter((d) => d.docType === 'book'));
+
+    const pastExamDocs = sortByUnit(
+      documents.filter(
+        (d) =>
+          isPastExamPdf(d) ||
+          /نص امتحان|امتحانات السنوات|ورقة امتحان/.test(d.title)
+      )
+    );
+    const pastExamIds = new Set(pastExamDocs.map((d) => d.id));
+
+    const summaryDocs = sortByUnit(
+      documents.filter((d) => {
+        if (pastExamIds.has(d.id)) return false;
+        if (d.docType === 'summary' || d.docType === 'reference') return true;
+        if (
+          (d.docType === 'note' || d.docType === 'lecture') &&
+          (d.unitId === null || isReviewUnit(d.unitId))
+        ) {
+          return true;
+        }
+        return false;
+      })
+    );
+
+    return {
+      unitById,
+      lectureUnits,
+      organizedNoteDocs,
+      verbatimTranscriptDocs,
+      bookDocs,
+      summaryDocs,
+      pastExamDocs,
+    };
+  }, [units, documents]);
+
   if (loading) {
     return (
-      <div className="space-y-3">
+      <div className="space-y-3.5">
         {[1, 2, 3].map((k) => (
-          <div key={k} className="rahhala-card p-5 h-24 animate-pulse" />
+          <div
+            key={k}
+            className="h-[54px] rounded-full animate-pulse opacity-60"
+            style={{ backgroundColor: 'var(--illus-pill-idle-bg)' }}
+          />
         ))}
       </div>
     );
@@ -759,9 +867,9 @@ export function SubjectStudyView({
   }
 
   /* =======================================================================
-   * Active Quiz Attempt Runner (shared inside Quizzes mode)
+   * Active Quiz Attempt Runner (shared inside Exams mode)
    * ======================================================================= */
-  if (mode === 'quizzes' && activeAttempt) {
+  if (mode === 'exams' && activeAttempt) {
     const answeredCount = activeAttempt.questions.filter((q) => q.selectedIndex !== null).length;
     const isSubmitted = activeAttempt.status === 'submitted';
     const remainingSec =
@@ -948,707 +1056,614 @@ export function SubjectStudyView({
   }
 
   /* =======================================================================
-   * Modern Progress Hero Card (private to current student)
+   * Reusable Diamond-Bullet Sky-Blue Pill Accordion Bar (تصميم الموقع.ai)
    * ======================================================================= */
-  const renderProgressStrip = () => {
+  const renderPillBar = ({
+    id,
+    title,
+    count,
+    children,
+  }: {
+    id: string;
+    title: string;
+    count?: number;
+    children: React.ReactNode;
+  }) => {
+    const isOpen = Boolean(openBars[id]);
+    return (
+      <div className="w-full">
+        <button
+          type="button"
+          aria-expanded={isOpen}
+          onClick={() => toggleBar(id)}
+          className="rahhala-illus-bar relative z-10 w-full min-h-[54px] sm:min-h-[60px] px-5 sm:px-7 rounded-full flex items-center justify-between gap-3 cursor-pointer"
+        >
+          {/* Right side (RTL): Diamond bullet + Title */}
+          <div className="flex items-center gap-3.5 min-w-0">
+            <span
+              aria-hidden="true"
+              className="w-3 h-3 sm:w-3.5 sm:h-3.5 rotate-45 rounded-[2px] shrink-0"
+              style={{ backgroundColor: 'var(--illus-bar-icon)' }}
+            />
+            <span className="text-[15px] sm:text-[19px] font-extrabold truncate tracking-tight">
+              {title}
+            </span>
+          </div>
+
+          {/* Left side (RTL): optional subtle count + rotating chevron */}
+          <div className="flex items-center gap-2.5 shrink-0">
+            {typeof count === 'number' && count > 0 && (
+              <span
+                className="text-[11px] sm:text-xs font-extrabold tabular-nums px-2 py-0.5 rounded-full"
+                style={{
+                  backgroundColor: 'rgba(255,255,255,0.22)',
+                  color: 'var(--illus-bar-fg)',
+                }}
+              >
+                {count}
+              </span>
+            )}
+            <motion.span
+              animate={{ rotate: isOpen ? -90 : 0 }}
+              transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+              className="flex items-center justify-center"
+              style={{ color: 'var(--illus-bar-icon)' }}
+            >
+              <ChevronLeft weight="bold" className="w-5 h-5 sm:w-6 sm:h-6" />
+            </motion.span>
+          </div>
+        </button>
+
+        <AnimatePresence initial={false}>
+          {isOpen && (
+            <motion.div
+              key={`${id}-drawer`}
+              initial={{ height: 0, opacity: 0 }}
+              animate={{ height: 'auto', opacity: 1 }}
+              exit={{ height: 0, opacity: 0 }}
+              transition={{ duration: 0.26, ease: [0.16, 1, 0.3, 1] }}
+              className="overflow-hidden mx-2.5 sm:mx-5 -mt-2"
+            >
+              <div className="rahhala-illus-drawer rounded-b-[26px] pt-3 pb-2 shadow-inner">
+                {children}
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
+    );
+  };
+
+  const renderDocItemRow = (
+    doc: StudyDocumentRecord,
+    idx: number,
+    opts?: { bullet?: 'chevron' | 'diamond'; showUnitNumber?: boolean; isLast?: boolean }
+  ) => {
+    const bullet = opts?.bullet ?? 'chevron';
+    const unit = doc.unitId ? categorized.unitById.get(doc.unitId) : null;
+    const prefix =
+      opts?.showUnitNumber && unit?.unitNumber && unit.unitNumber < 99
+        ? `${unit.unitNumber}. `
+        : '';
+    const isDirectExternal = doc.format === 'link' && Boolean(doc.externalUrl);
+
+    const handleRowClick = () => {
+      if (isDirectExternal && doc.externalUrl) {
+        window.open(doc.externalUrl, '_blank', 'noopener,noreferrer');
+      } else {
+        void openDocument(doc);
+      }
+    };
+
+    return (
+      <div
+        key={doc.id}
+        className={`rahhala-illus-row flex items-center justify-between gap-2 px-4 sm:px-6 min-h-[50px] sm:min-h-[54px] ${
+          opts?.isLast ? '' : 'border-b'
+        }`}
+      >
+        <button
+          type="button"
+          onClick={handleRowClick}
+          className="flex-1 min-w-0 flex items-center gap-3 text-right py-2.5 group cursor-pointer"
+        >
+          {bullet === 'diamond' && (
+            <span
+              aria-hidden="true"
+              className="w-2.5 h-2.5 rotate-45 rounded-[1.5px] shrink-0"
+              style={{ backgroundColor: 'var(--illus-drawer-fg)' }}
+            />
+          )}
+          <span
+            className="text-[14px] sm:text-[17px] font-bold truncate group-hover:underline decoration-2 underline-offset-4"
+            style={{ color: 'var(--illus-drawer-fg)' }}
+          >
+            {prefix}
+            {doc.title}
+          </span>
+          {doc.format === 'pdf' && (
+            <span
+              className="text-[10px] font-extrabold px-2 py-0.5 rounded-full shrink-0"
+              style={{
+                backgroundColor: 'rgba(220, 38, 38, 0.14)',
+                color: '#B91C1C',
+              }}
+            >
+              PDF
+            </span>
+          )}
+          {doc.readCompletedByMe && (
+            <span
+              title="تمت القراءة"
+              className="w-5 h-5 rounded-full flex items-center justify-center shrink-0"
+              style={{
+                backgroundColor: 'var(--success-soft)',
+                color: 'var(--success)',
+              }}
+            >
+              <Icons.Check className="w-3 h-3" />
+            </span>
+          )}
+          {!doc.isPublished && isAdminOrOwner && (
+            <span className="text-[10px] px-1.5 py-0.5 rounded bg-[var(--error-soft)] text-[var(--error)] font-bold shrink-0">
+              مسودة
+            </span>
+          )}
+        </button>
+
+        <div className="flex items-center gap-1 shrink-0">
+          {isAdminOrOwner && (
+            <button
+              type="button"
+              onClick={() => setConfirmDelete({ kind: 'doc', id: doc.id, label: doc.title })}
+              aria-label="حذف المستند"
+              className="min-h-[32px] min-w-[32px] rounded-full text-[var(--error)] hover:bg-[var(--error-soft)] flex items-center justify-center"
+            >
+              <Icons.Trash className="w-3.5 h-3.5" />
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={handleRowClick}
+            aria-label={`فتح ${doc.title}`}
+            className="min-h-[32px] min-w-[28px] flex items-center justify-center"
+            style={{ color: 'var(--illus-drawer-fg)' }}
+          >
+            <ChevronLeft weight="bold" className="w-4 h-4 sm:w-5 sm:h-5" />
+          </button>
+        </div>
+      </div>
+    );
+  };
+
+  const renderEmptyDrawerRow = (text: string) => (
+    <div
+      className="px-6 py-5 text-center text-xs sm:text-sm font-bold opacity-80"
+      style={{ color: 'var(--illus-drawer-muted)' }}
+    >
+      {text}
+    </div>
+  );
+
+  const renderCompactProgressFooter = () => {
     if (!progress) return null;
     const totalItems = progress.totalDocuments + progress.totalUnits;
     const completedItems = progress.completedDocuments + progress.completedUnits;
     const pct = totalItems > 0 ? Math.min(100, Math.round((completedItems / totalItems) * 100)) : 0;
-    const ringRadius = 30;
-    const circumference = 2 * Math.PI * ringRadius;
-    const dashOffset = circumference * (1 - pct / 100);
-
-    const stats = [
-      {
-        label: 'الوحدات',
-        val: `${progress.completedUnits}/${progress.totalUnits}`,
-        color: 'text-[var(--accent)]',
-      },
-      {
-        label: 'المستندات',
-        val: `${progress.completedDocuments}/${progress.totalDocuments}`,
-        color: 'text-[var(--success)]',
-      },
-      {
-        label: 'متوسط الدرجات',
-        val: progress.submittedAttemptsCount > 0 ? `${progress.averageScorePercent}%` : '—',
-        color: 'text-[var(--text-primary)]',
-      },
-      {
-        label: 'أخطائي النشطة',
-        val: `${progress.mistakesCount}`,
-        color: progress.mistakesCount > 0 ? 'text-[var(--error)]' : 'text-[var(--success)]',
-      },
-    ];
-
+    if (totalItems === 0 && progress.submittedAttemptsCount === 0) return null;
     return (
-      <motion.div
-        initial={{ opacity: 0, y: 10 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
-        className="rahhala-card p-4 sm:p-5 relative overflow-hidden"
+      <div
+        className="mt-5 px-4 py-2.5 rounded-full mx-auto w-fit max-w-full flex flex-wrap items-center justify-center gap-3 text-[11px] sm:text-xs font-bold tabular-nums"
+        style={{
+          backgroundColor: 'var(--illus-pill-idle-bg)',
+          color: 'var(--illus-pill-idle-fg)',
+        }}
       >
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -top-20 -left-16 w-52 h-52 rounded-full blur-3xl opacity-20"
-          style={{ background: 'var(--accent)' }}
-        />
-
-        <div className="relative flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-          <div className="flex items-center gap-4 min-w-0">
-            {/* Animated SVG Progress Ring */}
-            <div className="relative w-[72px] h-[72px] shrink-0">
-              <svg className="w-full h-full -rotate-90" viewBox="0 0 72 72">
-                <circle
-                  cx="36"
-                  cy="36"
-                  r={ringRadius}
-                  fill="none"
-                  stroke="var(--bg-surface)"
-                  strokeWidth="6"
-                />
-                <motion.circle
-                  cx="36"
-                  cy="36"
-                  r={ringRadius}
-                  fill="none"
-                  stroke="var(--accent)"
-                  strokeWidth="6"
-                  strokeLinecap="round"
-                  strokeDasharray={circumference}
-                  initial={{ strokeDashoffset: circumference }}
-                  animate={{ strokeDashoffset: dashOffset }}
-                  transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
-                />
-              </svg>
-              <div className="absolute inset-0 flex flex-col items-center justify-center">
-                <span className="text-sm font-extrabold text-[var(--text-primary)] tabular-nums leading-none">
-                  {pct}%
-                </span>
-              </div>
-            </div>
-
-            <div className="min-w-0 space-y-1.5">
-              <div className="flex items-center gap-2 flex-wrap">
-                <h2 className="text-sm sm:text-base font-extrabold text-[var(--text-primary)] truncate">
-                  تقدّمك في {subjectName}
-                </h2>
-                <span className="text-[10px] px-2 py-0.5 rounded-full bg-[var(--accent-soft)] text-[var(--accent)] font-bold">
-                  خاص بك
-                </span>
-              </div>
-              {resumeDoc && mode === 'study' && (
-                <motion.button
-                  whileHover={{ y: -1 }}
-                  whileTap={{ scale: 0.97 }}
-                  type="button"
-                  onClick={() => openDocument(resumeDoc)}
-                  className="min-h-[36px] px-3.5 rounded-xl bg-[var(--accent)] text-[var(--accent-fg)] text-xs font-extrabold flex items-center gap-1.5 hover:bg-[var(--accent-hi)] max-w-full"
-                >
-                  <Sparkles className="w-3.5 h-3.5 shrink-0" />
-                  <span className="truncate">متابعة: {resumeDoc.title}</span>
-                </motion.button>
-              )}
-            </div>
-          </div>
-
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 shrink-0">
-            {stats.map((s) => (
-              <div
-                key={s.label}
-                className="px-3.5 py-2.5 rounded-2xl bg-[var(--bg-surface)]/80 border border-[var(--divider)] text-center min-w-[92px]"
-              >
-                <div className={`text-base font-extrabold tabular-nums ${s.color}`}>{s.val}</div>
-                <div className="text-[11px] text-[var(--text-secondary)] mt-0.5">{s.label}</div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </motion.div>
+        <span>تقدّمك الشخصي: {pct}%</span>
+        <span className="opacity-50">·</span>
+        <span>
+          {progress.completedDocuments}/{progress.totalDocuments} مستند
+        </span>
+        {progress.submittedAttemptsCount > 0 && (
+          <>
+            <span className="opacity-50">·</span>
+            <span>متوسط الدرجات: {progress.averageScorePercent}%</span>
+          </>
+        )}
+      </div>
     );
   };
 
-  /* =======================================================================
-   * Study Mode (Units + Search + Spacious Editorial Reader)
-   * ======================================================================= */
-  const renderDocRow = (doc: StudyDocumentRecord) => (
-    <motion.div
-      key={doc.id}
-      whileHover={{ x: -3 }}
-      transition={{ duration: 0.14, ease: [0.16, 1, 0.3, 1] }}
-      className={`group flex items-center justify-between gap-2 px-3.5 py-3 rounded-2xl border transition-colors ${
-        doc.readCompletedByMe
-          ? 'bg-[var(--success-soft)]/35 border-[var(--divider)] hover:border-[var(--success)]'
-          : 'bg-[var(--bg-surface)]/85 border-[var(--divider)] hover:border-[var(--accent)]'
-      }`}
-    >
-      <button
-        type="button"
-        onClick={() => openDocument(doc)}
-        className="flex-1 min-w-0 flex items-center gap-3 text-right"
-      >
-        <div
-          className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 border border-[var(--divider)] ${
-            doc.format === 'pdf'
-              ? 'bg-[var(--error-soft)] text-[var(--error)]'
-              : doc.format === 'link'
-              ? 'bg-[var(--accent-soft)] text-[var(--accent)]'
-              : 'bg-[var(--bg-card)] text-[var(--accent)]'
-          }`}
-        >
-          {doc.format === 'pdf' ? (
-            <Icons.FileText className="w-4 h-4" />
-          ) : doc.format === 'link' ? (
-            <Icons.Link className="w-4 h-4" />
-          ) : (
-            <Icons.BookOpen className="w-4 h-4" />
-          )}
-        </div>
-        <div className="min-w-0">
-          <div className="flex items-center gap-1.5 flex-wrap">
-            <span className="text-sm font-bold text-[var(--text-primary)] truncate group-hover:text-[var(--accent)] transition-colors">
-              {doc.title}
-            </span>
-            <span className="text-[10px] px-2 py-0.5 rounded-full bg-[var(--accent-soft)] text-[var(--accent)] font-bold">
-              {DOC_TYPE_LABELS[doc.docType] || doc.docType}
-            </span>
-            {doc.bookmarkedByMe && (
-              <Bookmark className="w-3.5 h-3.5 text-[var(--accent)] fill-current shrink-0" />
-            )}
-            {!doc.isPublished && isAdminOrOwner && (
-              <span className="text-[10px] px-1.5 py-0.5 rounded bg-[var(--error-soft)] text-[var(--error)] font-bold">
-                مسودة
-              </span>
-            )}
-          </div>
-          {doc.description && (
-            <p className="text-xs text-[var(--text-secondary)] truncate mt-0.5">{doc.description}</p>
-          )}
-        </div>
-      </button>
-
-      <div className="flex items-center gap-1 shrink-0">
-        <motion.button
-          whileTap={{ scale: 0.9 }}
-          type="button"
-          onClick={() => handleToggleDocComplete(doc)}
-          title={doc.readCompletedByMe ? 'تمت القراءة' : 'تحديد كمقروء'}
-          className={`min-h-[34px] min-w-[34px] rounded-xl flex items-center justify-center transition-colors ${
-            doc.readCompletedByMe
-              ? 'bg-[var(--success-soft)] text-[var(--success)]'
-              : 'hover:bg-[var(--bg-elevated)] text-[var(--text-secondary)]'
-          }`}
-        >
-          <Icons.Check className="w-4 h-4" />
-        </motion.button>
-        {isAdminOrOwner && (
-          <motion.button
-            whileTap={{ scale: 0.9 }}
-            type="button"
-            onClick={() => setConfirmDelete({ kind: 'doc', id: doc.id, label: doc.title })}
-            aria-label="حذف المستند"
-            className="min-h-[34px] min-w-[34px] rounded-xl text-[var(--error)] hover:bg-[var(--error-soft)] flex items-center justify-center"
-          >
-            <Icons.Trash className="w-3.5 h-3.5" />
-          </motion.button>
-        )}
-      </div>
-    </motion.div>
-  );
-
   return (
     <div className="space-y-4">
-      {renderProgressStrip()}
-
-      {mode === 'study' ? (
-        <>
-          {/* Modern Search + Actions Bar */}
-          <div className="rahhala-card p-3 sm:p-3.5 space-y-3">
-            <div className="flex flex-col sm:flex-row sm:items-center gap-2.5">
-              <div className="relative flex-1 min-w-0">
-                <Search className="w-4 h-4 text-[var(--text-secondary)] absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-                <input
-                  type="search"
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="ابحث داخل المحاضرات أو الملخصات أو التفريغات..."
-                  className="rahhala-input w-full pr-10 pl-9 py-2 text-sm"
-                />
-                {searchQuery && (
-                  <button
-                    type="button"
-                    aria-label="مسح البحث"
-                    onClick={() => setSearchQuery('')}
-                    className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[var(--text-secondary)] hover:text-[var(--text-primary)] p-1"
-                  >
-                    <Icons.X className="w-4 h-4" />
-                  </button>
-                )}
-              </div>
-
-              <div className="flex flex-wrap items-center gap-1.5 shrink-0">
-                {visibleUnits.length > 0 && (
-                  <button
-                    type="button"
-                    onClick={toggleExpandAll}
-                    className="min-h-[40px] px-3 rounded-xl bg-[var(--bg-surface)] border border-[var(--divider)] text-xs font-bold text-[var(--text-primary)] hover:border-[var(--accent)] transition-colors"
-                  >
-                    {allUnitsExpanded ? 'طي الكل' : 'فتح الكل'}
-                  </button>
-                )}
-                {isAdminOrOwner && (
-                  <>
-                    <button
-                      type="button"
-                      onClick={() => setUnitModalOpen(true)}
-                      className="min-h-[40px] px-3 rounded-xl bg-[var(--bg-surface)] border border-[var(--divider)] text-xs font-bold text-[var(--text-primary)] hover:border-[var(--accent)] flex items-center gap-1.5"
-                    >
-                      <Icons.Plus className="w-3.5 h-3.5 text-[var(--accent)]" />
-                      <span>وحدة</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setDocUnitId(units[0]?.id ?? '');
-                        setDocModalOpen(true);
-                      }}
-                      className="min-h-[40px] px-3.5 rounded-xl bg-[var(--accent)] text-[var(--accent-fg)] text-xs font-bold hover:bg-[var(--accent-hi)] flex items-center gap-1.5"
-                    >
-                      <Icons.Plus className="w-3.5 h-3.5" />
-                      <span>مستند</span>
-                    </button>
-                  </>
-                )}
-              </div>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-1.5">
-              {(['all', 'lecture', 'transcript', 'summary', 'note', 'book', 'reference'] as const)
-                .filter((t) => t === 'all' || documents.some((d) => d.docType === t))
-                .map((t) => {
-                  const cnt =
-                    t === 'all' ? documents.length : documents.filter((d) => d.docType === t).length;
-                  const active = !bookmarkedOnly && docTypeFilter === t;
-                  return (
-                    <motion.button
-                      whileTap={{ scale: 0.95 }}
-                      key={t}
-                      type="button"
-                      onClick={() => {
-                        setBookmarkedOnly(false);
-                        setDocTypeFilter(t);
-                      }}
-                      className={`min-h-[34px] px-3.5 rounded-xl text-xs font-bold transition-colors flex items-center gap-1.5 border ${
-                        active
-                          ? 'bg-[var(--accent)] border-[var(--accent)] text-[var(--accent-fg)]'
-                          : 'bg-[var(--bg-surface)]/70 border-[var(--divider)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
-                      }`}
-                    >
-                      <span>{t === 'all' ? 'الكل' : DOC_TYPE_LABELS[t]}</span>
-                      <span className="opacity-75 tabular-nums text-[11px]">({cnt})</span>
-                    </motion.button>
-                  );
-                })}
-
-              <motion.button
-                whileTap={{ scale: 0.95 }}
-                type="button"
-                onClick={() => setBookmarkedOnly((v) => !v)}
-                className={`min-h-[34px] px-3.5 rounded-xl text-xs font-bold transition-colors flex items-center gap-1.5 border ${
-                  bookmarkedOnly
-                    ? 'bg-[var(--accent-soft)] border-[var(--accent)] text-[var(--accent)]'
-                    : 'bg-[var(--bg-surface)]/70 border-[var(--divider)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
-                }`}
-              >
-                <Bookmark className={`w-3.5 h-3.5 ${bookmarkedOnly ? 'fill-current' : ''}`} />
-                <span>المحفوظة</span>
-                <span className="opacity-75 tabular-nums text-[11px]">({bookmarkedCount})</span>
-              </motion.button>
-            </div>
-          </div>
-
-          {units.length === 0 && documents.length === 0 ? (
-            <EmptyState
-              icon={<Icons.BookOpen className="w-6 h-6" />}
-              title={`لا يوجد محتوى مذاكرة في «${subjectName}» بعد`}
-              subtitle={
-                isAdminOrOwner
-                  ? 'ابدأ بإضافة وحدة أو مستند Markdown أو PDF محمي.'
-                  : 'سيظهر هنا محتوى المحاضرات والتفريغات والملخصات فور نشره.'
-              }
-            />
-          ) : visibleUnits.length === 0 && docsByUnit.loose.length === 0 ? (
-            <EmptyState
-              icon={<Search className="w-6 h-6" />}
-              title="لا توجد نتائج مطابقة لبحثك"
-              subtitle="جرّب كلمة بحث أخرى أو امسح الفلاتر."
-            />
-          ) : (
-            <div className="space-y-3">
-              {visibleUnits.map((u, idx) => {
-                const open = Boolean(expandedUnitIds[u.id]) || Boolean(searchQuery.trim());
-                const uDocs = docsByUnit.map.get(u.id) ?? [];
-                const unitAllDocs = documents.filter((d) => d.unitId === u.id);
-                const unitDoneDocs = unitAllDocs.filter((d) => d.readCompletedByMe).length;
-                const unitPct =
-                  unitAllDocs.length > 0
-                    ? Math.round((unitDoneDocs / unitAllDocs.length) * 100)
-                    : u.completedByMe
-                    ? 100
-                    : 0;
-
-                return (
-                  <motion.section
-                    key={u.id}
-                    initial={{ opacity: 0, y: 10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{
-                      duration: 0.2,
-                      delay: Math.min(idx * 0.025, 0.2),
-                      ease: [0.16, 1, 0.3, 1],
-                    }}
-                    className="rahhala-card rahhala-card-interactive overflow-hidden"
-                  >
-                    <div className="px-4 py-3.5 flex items-center justify-between gap-2">
-                      <button
-                        type="button"
-                        aria-expanded={open}
-                        onClick={() =>
-                          setExpandedUnitIds((prev) => ({ ...prev, [u.id]: !prev[u.id] }))
-                        }
-                        className="flex-1 min-w-0 flex items-center gap-3 text-right"
+      {mode === 'lectures' && (
+        <div className="space-y-4 sm:space-y-5">
+          {/* Bar 1: رابط المحاضرات الصوتية */}
+          {renderPillBar({
+            id: 'audio',
+            title: 'رابط المحاضرات الصوتية',
+            count: categorized.lectureUnits.length,
+            children:
+              categorized.lectureUnits.length === 0
+                ? renderEmptyDrawerRow('لا توجد محاضرات مضافة في هذه المادة بعد.')
+                : categorized.lectureUnits.map((u, idx) => {
+                    const hasAudio = Boolean(u.videoUrl);
+                    const isLast = idx === categorized.lectureUnits.length - 1;
+                    const displayTitle = `${u.unitNumber ? `${u.unitNumber}. ` : ''}${u.title}`;
+                    return (
+                      <div
+                        key={u.id}
+                        className={`rahhala-illus-row flex items-center justify-between gap-2 px-4 sm:px-6 min-h-[50px] sm:min-h-[54px] ${
+                          isLast ? '' : 'border-b'
+                        }`}
                       >
-                        <motion.span
-                          animate={{ rotate: open ? 180 : 0 }}
-                          transition={{ duration: 0.2 }}
-                          className="w-7 h-7 rounded-lg bg-[var(--bg-surface)] flex items-center justify-center text-[var(--text-secondary)] shrink-0"
+                        <button
+                          type="button"
+                          onClick={() => {
+                            if (u.videoUrl) {
+                              window.open(u.videoUrl, '_blank', 'noopener,noreferrer');
+                            } else {
+                              onToast('لم يُضَف رابط صوتي لهذه المحاضرة بعد', true);
+                            }
+                          }}
+                          className="flex-1 min-w-0 flex items-center gap-2.5 text-right py-2.5 group cursor-pointer"
                         >
-                          <Icons.ChevronDown className="w-4 h-4" />
-                        </motion.span>
-                        <div className="min-w-0 flex-1">
-                          <div className="flex items-center gap-2 flex-wrap">
-                            <span className="text-sm sm:text-[15px] font-extrabold text-[var(--text-primary)]">
-                              {u.unitNumber ? `${u.unitNumber}. ` : ''}
-                              {u.title}
-                            </span>
-                            {!u.isPublished && isAdminOrOwner && (
-                              <span className="text-[10px] px-1.5 py-0.5 rounded bg-[var(--error-soft)] text-[var(--error)] font-bold">
-                                مسودة
-                              </span>
-                            )}
-                          </div>
-                          <div className="flex items-center gap-2.5 mt-1">
-                            <p className="text-[11px] text-[var(--text-secondary)] tabular-nums whitespace-nowrap">
-                              {docTypeFilter === 'all' && !bookmarkedOnly && !searchQuery.trim()
-                                ? `${u.documentCount ?? uDocs.length} مستند`
-                                : `${uDocs.length} من ${u.documentCount ?? uDocs.length} مستند`}
-                              {typeof u.questionCount === 'number' && u.questionCount > 0
-                                ? ` · ${u.questionCount} سؤال`
-                                : ''}
-                            </p>
-                            {unitAllDocs.length > 0 && (
-                              <div className="hidden sm:flex items-center gap-1.5 flex-1 max-w-[140px]">
-                                <div className="h-1.5 flex-1 rounded-full bg-[var(--bg-surface)] overflow-hidden">
-                                  <motion.div
-                                    className="h-full rounded-full bg-[var(--success)]"
-                                    initial={{ width: 0 }}
-                                    animate={{ width: `${unitPct}%` }}
-                                    transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
-                                  />
-                                </div>
-                                <span className="text-[10px] font-bold text-[var(--text-secondary)] tabular-nums">
-                                  {unitPct}%
-                                </span>
-                              </div>
-                            )}
-                          </div>
-                        </div>
-                      </button>
-
-                      <div className="flex items-center gap-1.5 shrink-0">
-                        {u.videoUrl && (
-                          <a
-                            href={u.videoUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="min-h-[34px] px-2.5 rounded-xl bg-[var(--accent-soft)] border border-[var(--accent)]/30 text-xs font-bold text-[var(--accent)] hover:bg-[var(--accent)] hover:text-[var(--accent-fg)] transition-colors flex items-center gap-1"
+                          <span
+                            className={`text-[14px] sm:text-[17px] font-bold truncate group-hover:underline decoration-2 underline-offset-4 ${
+                              hasAudio ? '' : 'opacity-65'
+                            }`}
+                            style={{ color: 'var(--illus-drawer-fg)' }}
                           >
-                            <Headphones className="w-3.5 h-3.5" />
-                            <span className="hidden sm:inline">تسجيل</span>
-                          </a>
-                        )}
-                        {isAdminOrOwner && (
+                            {displayTitle}
+                          </span>
+                          {hasAudio && (
+                            <Headphones
+                              weight="fill"
+                              className="w-4 h-4 shrink-0 opacity-75"
+                              style={{ color: 'var(--illus-drawer-fg)' }}
+                            />
+                          )}
+                          {u.completedByMe && (
+                            <span
+                              title="تم إتمام المحاضرة"
+                              className="w-5 h-5 rounded-full flex items-center justify-center shrink-0"
+                              style={{
+                                backgroundColor: 'var(--success-soft)',
+                                color: 'var(--success)',
+                              }}
+                            >
+                              <Icons.Check className="w-3 h-3" />
+                            </span>
+                          )}
+                        </button>
+
+                        <div className="flex items-center gap-1 shrink-0">
+                          {isAdminOrOwner && (
+                            <>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setEditingLinkUnit(u);
+                                  setEditingLinkUrl(u.videoUrl || '');
+                                }}
+                                title="تعديل الرابط الصوتي"
+                                aria-label="تعديل الرابط الصوتي"
+                                className="min-h-[32px] min-w-[32px] rounded-full hover:bg-white/30 flex items-center justify-center"
+                                style={{ color: 'var(--illus-drawer-fg)' }}
+                              >
+                                <Icons.Link className="w-3.5 h-3.5" />
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setConfirmDelete({ kind: 'unit', id: u.id, label: u.title })
+                                }
+                                aria-label="حذف المحاضرة"
+                                className="min-h-[32px] min-w-[32px] rounded-full text-[var(--error)] hover:bg-[var(--error-soft)] flex items-center justify-center"
+                              >
+                                <Icons.Trash className="w-3.5 h-3.5" />
+                              </button>
+                            </>
+                          )}
                           <button
                             type="button"
                             onClick={() => {
-                              setEditingLinkUnit(u);
-                              setEditingLinkUrl(u.videoUrl || '');
+                              if (u.videoUrl) {
+                                window.open(u.videoUrl, '_blank', 'noopener,noreferrer');
+                              } else {
+                                onToast('لم يُضَف رابط صوتي لهذه المحاضرة بعد', true);
+                              }
                             }}
-                            title="إضافة / تعديل رابط التسجيل الصوتي أو الفيديو"
-                            aria-label="رابط تسجيل الوحدة"
-                            className="min-h-[34px] min-w-[34px] rounded-xl bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:text-[var(--accent)] flex items-center justify-center transition-colors"
+                            aria-label={`فتح ${displayTitle}`}
+                            className="min-h-[32px] min-w-[28px] flex items-center justify-center"
+                            style={{ color: 'var(--illus-drawer-fg)' }}
                           >
-                            <Icons.Link className="w-3.5 h-3.5" />
+                            <ChevronLeft weight="bold" className="w-4 h-4 sm:w-5 sm:h-5" />
                           </button>
-                        )}
-                        <motion.button
-                          whileTap={{ scale: 0.9 }}
-                          type="button"
-                          onClick={() => handleToggleUnitComplete(u)}
-                          title={u.completedByMe ? 'تم إتمام الوحدة' : 'تحديد الوحدة كمكتملة'}
-                          className={`min-h-[34px] min-w-[34px] rounded-xl flex items-center justify-center transition-colors ${
-                            u.completedByMe
-                              ? 'bg-[var(--success-soft)] text-[var(--success)]'
-                              : 'bg-[var(--bg-surface)] text-[var(--text-secondary)]'
-                          }`}
-                        >
-                          <Icons.Check className="w-4 h-4" />
-                        </motion.button>
-                        {isAdminOrOwner && (
-                          <button
-                            type="button"
-                            onClick={() =>
-                              setConfirmDelete({ kind: 'unit', id: u.id, label: u.title })
-                            }
-                            aria-label="حذف الوحدة"
-                            className="min-h-[34px] min-w-[34px] rounded-xl text-[var(--error)] hover:bg-[var(--error-soft)] flex items-center justify-center"
-                          >
-                            <Icons.Trash className="w-3.5 h-3.5" />
-                          </button>
-                        )}
+                        </div>
                       </div>
-                    </div>
+                    );
+                  }),
+          })}
 
-                    <AnimatePresence initial={false}>
-                      {open && (
-                        <motion.div
-                          key="body"
-                          initial={{ height: 0, opacity: 0 }}
-                          animate={{ height: 'auto', opacity: 1 }}
-                          exit={{ height: 0, opacity: 0 }}
-                          transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-                          className="overflow-hidden border-t border-[var(--divider)]"
-                        >
-                          <div className="p-3.5 space-y-2">
-                            {u.description && (
-                              <p className="text-xs text-[var(--text-secondary)] px-1 pb-1">
-                                {u.description}
-                              </p>
-                            )}
-                            {uDocs.length === 0 ? (
-                              <p className="text-xs text-[var(--text-secondary)] text-center py-3">
-                                لا توجد مستندات مطابقة في هذه الوحدة.
-                              </p>
-                            ) : (
-                              uDocs.map(renderDocRow)
-                            )}
-                          </div>
-                        </motion.div>
-                      )}
-                    </AnimatePresence>
-                  </motion.section>
-                );
-              })}
+          {/* Bar 2: تفريغ نصي منظم للمحاضرات */}
+          {renderPillBar({
+            id: 'notes',
+            title: 'تفريغ نصي منظم للمحاضرات',
+            count: categorized.organizedNoteDocs.length,
+            children:
+              categorized.organizedNoteDocs.length === 0
+                ? renderEmptyDrawerRow('لا توجد مذكرات منظمة مضافة بعد.')
+                : categorized.organizedNoteDocs.map((d, idx) =>
+                    renderDocItemRow(d, idx, {
+                      showUnitNumber: true,
+                      isLast: idx === categorized.organizedNoteDocs.length - 1,
+                    })
+                  ),
+          })}
 
-              {docsByUnit.loose.length > 0 && (
-                <section className="rahhala-card p-4 space-y-2">
-                  <h3 className="text-sm font-bold text-[var(--accent)] mb-2">
-                    كتب ومراجع عامة للمادة
-                  </h3>
-                  {docsByUnit.loose.map(renderDocRow)}
-                </section>
-              )}
-            </div>
-          )}
-        </>
-      ) : (
-        /* =================================================================
-         * Quizzes Mode
-         * ================================================================= */
-        <div className="space-y-4">
-          <div className="grid sm:grid-cols-2 gap-3">
-            <motion.button
-              whileHover={{ y: -2 }}
-              whileTap={{ scale: 0.98 }}
-              transition={{ duration: 0.16 }}
-              type="button"
-              disabled={attemptBusy || !progress || progress.totalQuestions === 0}
-              onClick={() => handleStartAttempt({ mode: 'practice' })}
-              className="rahhala-card rahhala-card-interactive p-5 text-right relative overflow-hidden disabled:opacity-55 flex items-center justify-between gap-3"
-            >
-              <div>
-                <h3 className="text-sm sm:text-base font-extrabold text-[var(--text-primary)]">
-                  تدريب من بنك الأسئلة
-                </h3>
-                <p className="text-xs text-[var(--text-secondary)] mt-1 tabular-nums">
-                  {progress?.totalQuestions ?? 0} سؤال متاح مع تصحيح فوري وشرح
-                </p>
-              </div>
-              <span className="w-11 h-11 rounded-2xl bg-[var(--accent-soft)] text-[var(--accent)] flex items-center justify-center shrink-0">
-                <Icons.Play className="w-5 h-5" />
-              </span>
-            </motion.button>
-
-            <motion.button
-              whileHover={{ y: -2 }}
-              whileTap={{ scale: 0.98 }}
-              transition={{ duration: 0.16 }}
-              type="button"
-              disabled={attemptBusy || mistakes.length === 0}
-              onClick={() => handleStartAttempt({ mode: 'mistakes_review' })}
-              className="rahhala-card rahhala-card-interactive p-5 text-right relative overflow-hidden disabled:opacity-55 flex items-center justify-between gap-3"
-            >
-              <div>
-                <h3 className="text-sm sm:text-base font-extrabold text-[var(--text-primary)]">
-                  مراجعة أخطائي النشطة
-                </h3>
-                <p className="text-xs text-[var(--text-secondary)] mt-1 tabular-nums">
-                  {mistakes.length > 0
-                    ? `${mistakes.length} سؤال تحتاج لإعادة إتقان (سجل خاص بك)`
-                    : 'لا توجد أخطاء نشطة حاليًا 🎉'}
-                </p>
-              </div>
-              <span
-                className={`w-11 h-11 rounded-2xl flex items-center justify-center shrink-0 ${
-                  mistakes.length > 0
-                    ? 'bg-[var(--error-soft)] text-[var(--error)]'
-                    : 'bg-[var(--success-soft)] text-[var(--success)]'
-                }`}
-              >
-                <AlertTriangle className="w-5 h-5" />
-              </span>
-            </motion.button>
-          </div>
-
-          {isAdminOrOwner && (
-            <div className="flex flex-wrap items-center justify-end gap-2">
-              <button
-                type="button"
-                onClick={() => {
-                  setImportUnitId(units[0]?.id ?? '');
-                  setImportModalOpen(true);
-                }}
-                className="min-h-[38px] px-3 rounded-xl bg-[var(--bg-card)] border border-[var(--divider)] text-xs font-bold text-[var(--text-primary)] hover:border-[var(--accent)] flex items-center gap-1.5"
-              >
-                <Icons.Upload className="w-3.5 h-3.5 text-[var(--accent)]" />
-                <span>استيراد أسئلة JSON</span>
-              </button>
-              <button
-                type="button"
-                onClick={openCreateQuizModal}
-                className="min-h-[38px] px-3 rounded-xl bg-[var(--accent)] text-[var(--accent-fg)] text-xs font-bold hover:bg-[var(--accent-hi)] flex items-center gap-1.5"
-              >
-                <Icons.Plus className="w-3.5 h-3.5" />
-                <span>إنشاء اختبار بزمن</span>
-              </button>
-            </div>
-          )}
-
-          <section className="rahhala-card p-4 space-y-3">
-            <h3 className="text-sm font-extrabold text-[var(--accent)]">الاختبارات المنشورة</h3>
-            {quizzes.length === 0 ? (
-              <p className="text-xs text-[var(--text-secondary)]">
-                لا توجد اختبارات مجمّعة في هذه المادة بعد.
-              </p>
-            ) : (
-              <div className="space-y-2">
-                {quizzes.map((qz) => (
-                  <div
-                    key={qz.id}
-                    className="flex items-center justify-between gap-2 px-3.5 py-3 rounded-xl bg-[var(--bg-surface)] border border-[var(--divider)]"
-                  >
-                    <div>
-                      <div className="text-sm font-bold text-[var(--text-primary)]">{qz.title}</div>
-                      <div className="text-[11px] text-[var(--text-secondary)] tabular-nums mt-0.5">
-                        {qz.questionCount} سؤال
-                        {qz.timeLimitMinutes ? ` · ${qz.timeLimitMinutes} دقيقة` : ' · بدون وقت محدد'}
-                      </div>
-                    </div>
-                    <div className="flex items-center gap-1.5">
-                      <button
-                        type="button"
-                        disabled={attemptBusy}
-                        onClick={() => handleStartAttempt({ mode: 'exam', quizId: qz.id })}
-                        className="min-h-[36px] px-3.5 rounded-xl bg-[var(--accent)] text-[var(--accent-fg)] text-xs font-bold hover:bg-[var(--accent-hi)]"
-                      >
-                        ابدأ
-                      </button>
-                      {isAdminOrOwner && (
-                        <button
-                          type="button"
-                          onClick={() =>
-                            setConfirmDelete({ kind: 'quiz', id: qz.id, label: qz.title })
-                          }
-                          aria-label="حذف الاختبار"
-                          className="min-h-[36px] min-w-[36px] rounded-xl text-[var(--error)] hover:bg-[var(--error-soft)] flex items-center justify-center"
-                        >
-                          <Icons.Trash className="w-4 h-4" />
-                        </button>
-                      )}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
-          </section>
-
-          {progress && progress.weakTopics.length > 0 && (
-            <section className="rahhala-card p-4 space-y-2.5">
-              <h3 className="text-sm font-extrabold text-[var(--error)]">
-                موضوعات تحتاج مراجعة (خاصة بك)
-              </h3>
-              <div className="flex flex-wrap gap-2">
-                {progress.weakTopics.map((wt) => (
-                  <span
-                    key={wt.topic}
-                    className="px-3 py-1.5 rounded-xl bg-[var(--error-soft)] text-[var(--error)] text-xs font-bold tabular-nums"
-                  >
-                    {wt.topic} · {wt.wrongCount} خطأ
-                  </span>
-                ))}
-              </div>
-            </section>
-          )}
-
-          {attempts.length > 0 && (
-            <section className="rahhala-card p-4 space-y-2.5">
-              <h3 className="text-sm font-extrabold text-[var(--text-primary)]">محاولاتي السابقة</h3>
-              <div className="space-y-2">
-                {attempts.slice(0, 8).map((a) => (
-                  <button
-                    key={a.id}
-                    type="button"
-                    onClick={async () => {
-                      try {
-                        const det = await fetchAttemptDetail(a.id);
-                        setActiveAttempt(det);
-                      } catch (err) {
-                        onToast(err instanceof ApiError ? err.message : 'تعذر فتح المحاولة', true);
-                      }
-                    }}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-[var(--bg-surface)] border border-[var(--divider)] hover:border-[var(--accent)] flex items-center justify-between text-right"
-                  >
-                    <div>
-                      <div className="text-xs font-bold text-[var(--text-primary)]">{a.title}</div>
-                      <div className="text-[11px] text-[var(--text-secondary)]">
-                        {MODE_LABELS[a.mode]} · {a.status === 'submitted' ? 'مُسلَّم' : 'قيد الحل'}
-                      </div>
-                    </div>
-                    <span
-                      className={`text-xs font-extrabold tabular-nums ${
-                        a.status === 'submitted' ? 'text-[var(--accent)]' : 'text-[var(--text-secondary)]'
-                      }`}
-                    >
-                      {a.status === 'submitted' ? `${a.scorePercent}%` : 'متابعة'}
-                    </span>
-                  </button>
-                ))}
-              </div>
-            </section>
-          )}
+          {/* Bar 3: تفريغ المحاضرة كما أُلقيت */}
+          {renderPillBar({
+            id: 'transcripts',
+            title: 'تفريغ المحاضرة كما أُلقيت',
+            count: categorized.verbatimTranscriptDocs.length,
+            children:
+              categorized.verbatimTranscriptDocs.length === 0
+                ? renderEmptyDrawerRow('لا توجد تفريغات حرفية مضافة بعد.')
+                : categorized.verbatimTranscriptDocs.map((d, idx) =>
+                    renderDocItemRow(d, idx, {
+                      showUnitNumber: true,
+                      isLast: idx === categorized.verbatimTranscriptDocs.length - 1,
+                    })
+                  ),
+          })}
         </div>
       )}
+
+      {mode === 'book' && (
+        <div className="space-y-4 sm:space-y-5">
+          {renderPillBar({
+            id: 'book',
+            title: 'رابط الكتاب كاملًا',
+            count: categorized.bookDocs.length,
+            children:
+              categorized.bookDocs.length === 0
+                ? renderEmptyDrawerRow('لا يوجد كتاب مرفوع لهذه المادة بعد.')
+                : categorized.bookDocs.map((d, idx) =>
+                    renderDocItemRow(d, idx, {
+                      bullet: 'diamond',
+                      isLast: idx === categorized.bookDocs.length - 1,
+                    })
+                  ),
+          })}
+        </div>
+      )}
+
+      {mode === 'summaries' && (
+        <div className="space-y-4 sm:space-y-5">
+          {renderPillBar({
+            id: 'summaries',
+            title: 'ملخصات وخرائط الامتحان',
+            count: categorized.summaryDocs.length,
+            children:
+              categorized.summaryDocs.length === 0
+                ? renderEmptyDrawerRow('لا توجد ملخصات أو خرائط امتحان مضافة بعد.')
+                : categorized.summaryDocs.map((d, idx) =>
+                    renderDocItemRow(d, idx, {
+                      isLast: idx === categorized.summaryDocs.length - 1,
+                    })
+                  ),
+          })}
+        </div>
+      )}
+
+      {mode === 'exams' && (
+        <div className="space-y-4 sm:space-y-5">
+          {/* Bar 1: اختبارات تفاعلية بزمن */}
+          {renderPillBar({
+            id: 'timed',
+            title: 'اختبارات تفاعلية بزمن',
+            count: quizzes.length + ((progress?.totalQuestions ?? 0) > 0 ? 1 : 0),
+            children: (
+              <div>
+                {/* Practice from Question Bank */}
+                {(progress?.totalQuestions ?? 0) > 0 && (
+                  <div
+                    className={`rahhala-illus-row flex items-center justify-between gap-2 px-4 sm:px-6 min-h-[52px] ${
+                      quizzes.length > 0 || mistakes.length > 0 ? 'border-b' : ''
+                    }`}
+                  >
+                    <button
+                      type="button"
+                      disabled={attemptBusy}
+                      onClick={() => handleStartAttempt({ mode: 'practice' })}
+                      className="flex-1 min-w-0 flex items-center gap-2.5 text-right py-2.5 disabled:opacity-55 cursor-pointer"
+                    >
+                      <span
+                        aria-hidden="true"
+                        className="w-2.5 h-2.5 rotate-45 rounded-[1.5px] shrink-0"
+                        style={{ backgroundColor: 'var(--illus-drawer-fg)' }}
+                      />
+                      <span
+                        className="text-[14px] sm:text-[17px] font-bold truncate"
+                        style={{ color: 'var(--illus-drawer-fg)' }}
+                      >
+                        تدريب فوري من بنك الأسئلة ({progress?.totalQuestions ?? 0} سؤال)
+                      </span>
+                    </button>
+                    <ChevronLeft
+                      weight="bold"
+                      className="w-4 h-4 sm:w-5 sm:h-5 shrink-0"
+                      style={{ color: 'var(--illus-drawer-fg)' }}
+                    />
+                  </div>
+                )}
+
+                {/* Active Mistakes Review */}
+                {mistakes.length > 0 && (
+                  <div
+                    className={`rahhala-illus-row flex items-center justify-between gap-2 px-4 sm:px-6 min-h-[52px] ${
+                      quizzes.length > 0 ? 'border-b' : ''
+                    }`}
+                  >
+                    <button
+                      type="button"
+                      disabled={attemptBusy}
+                      onClick={() => handleStartAttempt({ mode: 'mistakes_review' })}
+                      className="flex-1 min-w-0 flex items-center gap-2.5 text-right py-2.5 disabled:opacity-55 cursor-pointer"
+                    >
+                      <AlertTriangle className="w-4 h-4 text-[var(--error)] shrink-0" />
+                      <span className="text-[14px] sm:text-[17px] font-bold truncate text-[var(--error)]">
+                        مراجعة أخطائي النشطة ({mistakes.length} سؤال)
+                      </span>
+                    </button>
+                    <ChevronLeft weight="bold" className="w-4 h-4 sm:w-5 sm:h-5 shrink-0 text-[var(--error)]" />
+                  </div>
+                )}
+
+                {/* Curated Timed Quizzes */}
+                {quizzes.length === 0 && (progress?.totalQuestions ?? 0) === 0
+                  ? renderEmptyDrawerRow('لا توجد اختبارات تفاعلية في هذه المادة بعد.')
+                  : quizzes.map((qz, idx) => (
+                      <div
+                        key={qz.id}
+                        className={`rahhala-illus-row flex items-center justify-between gap-2 px-4 sm:px-6 min-h-[52px] ${
+                          idx === quizzes.length - 1 ? '' : 'border-b'
+                        }`}
+                      >
+                        <button
+                          type="button"
+                          disabled={attemptBusy}
+                          onClick={() => handleStartAttempt({ mode: 'exam', quizId: qz.id })}
+                          className="flex-1 min-w-0 flex items-center justify-between gap-3 text-right py-2.5 disabled:opacity-55 cursor-pointer"
+                        >
+                          <span
+                            className="text-[14px] sm:text-[17px] font-bold truncate"
+                            style={{ color: 'var(--illus-drawer-fg)' }}
+                          >
+                            {qz.title}
+                          </span>
+                          <span
+                            className="text-[11px] font-extrabold tabular-nums px-2.5 py-0.5 rounded-full shrink-0"
+                            style={{
+                              backgroundColor: 'rgba(44, 94, 173, 0.14)',
+                              color: 'var(--illus-drawer-fg)',
+                            }}
+                          >
+                            {qz.questionCount} سؤال
+                            {qz.timeLimitMinutes ? ` · ${qz.timeLimitMinutes} د` : ''}
+                          </span>
+                        </button>
+                        <div className="flex items-center gap-1 shrink-0">
+                          {isAdminOrOwner && (
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setConfirmDelete({ kind: 'quiz', id: qz.id, label: qz.title })
+                              }
+                              aria-label="حذف الاختبار"
+                              className="min-h-[32px] min-w-[32px] rounded-full text-[var(--error)] hover:bg-[var(--error-soft)] flex items-center justify-center"
+                            >
+                              <Icons.Trash className="w-3.5 h-3.5" />
+                            </button>
+                          )}
+                          <ChevronLeft
+                            weight="bold"
+                            className="w-4 h-4 sm:w-5 sm:h-5 shrink-0"
+                            style={{ color: 'var(--illus-drawer-fg)' }}
+                          />
+                        </div>
+                      </div>
+                    ))}
+              </div>
+            ),
+          })}
+
+          {/* Bar 2: امتحانات السنوات السابقة */}
+          {renderPillBar({
+            id: 'pastExams',
+            title: 'امتحانات السنوات السابقة',
+            count: categorized.pastExamDocs.length,
+            children:
+              categorized.pastExamDocs.length === 0
+                ? renderEmptyDrawerRow('لا توجد ملفات امتحانات سابقة مرفوعة بعد.')
+                : categorized.pastExamDocs.map((d, idx) =>
+                    renderDocItemRow(d, idx, {
+                      isLast: idx === categorized.pastExamDocs.length - 1,
+                    })
+                  ),
+          })}
+
+          {/* Bar 3: محاولاتي السابقة (visible only if student has attempts) */}
+          {attempts.length > 0 &&
+            renderPillBar({
+              id: 'attempts',
+              title: 'محاولاتي السابقة',
+              count: attempts.length,
+              children: attempts.slice(0, 10).map((a, idx) => (
+                <button
+                  key={a.id}
+                  type="button"
+                  onClick={async () => {
+                    try {
+                      const det = await fetchAttemptDetail(a.id);
+                      setActiveAttempt(det);
+                    } catch (err) {
+                      onToast(err instanceof ApiError ? err.message : 'تعذر فتح المحاولة', true);
+                    }
+                  }}
+                  className={`rahhala-illus-row w-full flex items-center justify-between gap-3 px-4 sm:px-6 min-h-[50px] text-right ${
+                    idx === Math.min(attempts.length, 10) - 1 ? '' : 'border-b'
+                  }`}
+                >
+                  <div className="min-w-0">
+                    <div
+                      className="text-[14px] sm:text-[16px] font-bold truncate"
+                      style={{ color: 'var(--illus-drawer-fg)' }}
+                    >
+                      {a.title}
+                    </div>
+                    <div
+                      className="text-[11px] opacity-80"
+                      style={{ color: 'var(--illus-drawer-muted)' }}
+                    >
+                      {MODE_LABELS[a.mode]} · {a.status === 'submitted' ? 'مُسلَّم' : 'قيد الحل'}
+                    </div>
+                  </div>
+                  <span
+                    className="text-xs sm:text-sm font-extrabold tabular-nums shrink-0"
+                    style={{ color: 'var(--illus-drawer-fg)' }}
+                  >
+                    {a.status === 'submitted' ? `${a.scorePercent}%` : 'متابعة'}
+                  </span>
+                </button>
+              )),
+            })}
+
+          {/* Bar 4: موضوعات تحتاج مراجعة (private to current student) */}
+          {progress &&
+            progress.weakTopics.length > 0 &&
+            renderPillBar({
+              id: 'weak',
+              title: 'موضوعات تحتاج مراجعة',
+              count: progress.weakTopics.length,
+              children: (
+                <div className="px-5 py-4 flex flex-wrap gap-2">
+                  {progress.weakTopics.map((wt) => (
+                    <span
+                      key={wt.topic}
+                      className="px-3 py-1.5 rounded-full bg-[var(--error-soft)] text-[var(--error)] text-xs font-bold tabular-nums"
+                    >
+                      {wt.topic} · {wt.wrongCount} خطأ
+                    </span>
+                  ))}
+                </div>
+              ),
+            })}
+        </div>
+      )}
+
+      {renderCompactProgressFooter()}
 
       {/* =================================================================
        * Spacious Editorial Reader Overlay (Markdown / Protected PDF / Link)
