@@ -93,6 +93,7 @@ export function SubjectStudyView({
   subjectName,
   mode,
   adminActionSignal,
+  onRegisterBackHandler,
   onToast,
 }: {
   user: AuthUser;
@@ -100,6 +101,7 @@ export function SubjectStudyView({
   subjectName: string;
   mode: 'lectures' | 'book' | 'summaries' | 'exams';
   adminActionSignal?: { kind: 'unit' | 'doc' | 'import' | 'quiz'; seq: number } | null;
+  onRegisterBackHandler?: (fn: (() => boolean) | null) => void;
   onToast: (msg: string, isError?: boolean) => void;
 }) {
   const isAdminOrOwner = user.role === 'admin' || user.role === 'owner';
@@ -345,6 +347,25 @@ export function SubjectStudyView({
     setReadScrollPct(0);
     setCopiedReaderText(false);
   }, []);
+
+  // Hook Android/browser Back button so Reader or active Quiz closes before leaving the Subject
+  useEffect(() => {
+    if (!onRegisterBackHandler) return;
+    onRegisterBackHandler(() => {
+      if (readerDoc) {
+        closeReader();
+        return true;
+      }
+      if (activeAttempt) {
+        setActiveAttempt(null);
+        return true;
+      }
+      return false;
+    });
+    return () => {
+      onRegisterBackHandler(null);
+    };
+  }, [onRegisterBackHandler, readerDoc, activeAttempt, closeReader]);
 
   const openDocument = useCallback(
     async (doc: StudyDocumentRecord) => {

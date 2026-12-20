@@ -1,126 +1,131 @@
 import React from 'react';
 
 /**
- * Seamless 100%-width organic ocean wave paths (symmetric amplitude across 0..1440).
- * Every wave stays 100% full-bleed inside a dir="ltr" overflow-hidden frame:
- *   - NO detached side boxes
- *   - NO RTL start/end flip bugs
- *   - Gentle vertical breathing ("rising & falling water") + tiny horizontal sway
- *     using a wider bleed (-8%..108%) so edges NEVER pull away or leave a seam!
+ * Single-Layer Seamless Ocean Wave Primitives
+ * ============================================
+ * Design goals (matching Illustrator + user direction):
+ *  - ONE clean, smooth wave layer only (no stacked translucent second layer).
+ *  - Explicit inline geometry styles (zero fragile arbitrary Tailwind classes).
+ *  - +8px solid bleed beyond the connecting edge so subpixel 1px seams NEVER appear.
+ *  - Natural continuous gliding motion:
+ *      * Top header & Mobile bottom bar: smooth horizontal wave glide (translate3d X).
+ *      * Desktop right sidebar: identical wave geometry gliding vertically (translate3d Y).
+ *      * Two-tone panels (Dashboard & Account): single smooth horizontal divider wave.
+ *      * Subject cards: PURE solid sky-blue wavy silhouette (zero internal lines/layers!).
  */
-const WIDE_WAVE_TOP =
-  'M0,44 C180,10 360,78 540,44 C720,10 900,78 1080,44 C1260,10 1350,58 1440,44 L1440,120 L0,120 Z';
 
-const WIDE_WAVE_ALT =
-  'M0,58 C200,88 380,18 580,52 C780,86 960,18 1160,52 C1290,74 1380,46 1440,56 L1440,120 L0,120 Z';
+// Exact 2-period seamless horizontal wave (period = 600 units, total = 1200).
+// Solid body extends down to y=132 (past viewBox height 100) to guarantee zero bottom seam.
+const SINGLE_WAVE_H =
+  'M0,50 C150,14 450,86 600,50 C750,14 1050,86 1200,50 L1200,132 L0,132 Z';
 
-const SIDE_WAVE_MAIN =
-  'M46,0 C12,150 76,300 44,450 C14,600 78,750 44,900 C16,1050 74,1140 46,1200 L120,1200 L120,0 Z';
+// Exact 2-period seamless vertical wave (period = 600 units, total = 1200).
+// Solid body extends right to x=132 (past viewBox width 100) to attach seamlessly to the right sidebar.
+const SINGLE_WAVE_V =
+  'M50,0 C14,150 86,450 50,600 C14,750 86,1050 50,1200 L132,1200 L132,0 Z';
 
-const SIDE_WAVE_BACK =
-  'M58,0 C82,160 22,320 56,480 C84,640 24,800 58,960 C82,1080 34,1150 58,1200 L120,1200 L120,0 Z';
+// Single clean curved outer silhouette matching the Illustrator wavy subject cards (Artboards 1 & 5)
+const SUBJECT_CARD_SHAPE =
+  'M0,18 Q75,0 150,12 Q225,24 300,10 L300,162 Q225,148 150,160 Q75,172 0,154 Z';
 
 /**
- * Horizontal breathing wave divider.
- * Uses dir="ltr" + bleed width (w-[116%] -left-[8%]) so the wave ALWAYS covers 100% of the
- * container while gently undulating up/down and swaying slightly like real calm water.
- *
- * position="bottom": wave crest faces UP, solid fill covers the bottom portion.
- * position="top":    flipped vertically (wave crest faces DOWN, solid fill covers the top portion).
+ * Single smooth horizontal gliding wave.
+ * direction="up":   wave crest faces UP, solid fill covers bottom (for mobile bottom bar & two-tone divider).
+ * direction="down": flipped vertically; solid fill attaches to TOP edge, wave crest flows DOWN (for top header).
  */
 export function AnimatedWaveBand({
   fill,
-  backFill,
-  position = 'bottom',
-  heightClass = 'h-7 sm:h-9',
+  direction = 'up',
+  heightPx = 28,
   slow = false,
-  className = '',
+  style,
 }: {
   fill: string;
-  backFill?: string;
-  position?: 'top' | 'bottom';
-  heightClass?: string;
+  direction?: 'up' | 'down';
+  heightPx?: number;
   slow?: boolean;
-  className?: string;
+  style?: React.CSSProperties;
 }) {
   return (
     <div
       dir="ltr"
       aria-hidden="true"
-      className={`pointer-events-none select-none overflow-hidden w-full leading-none ${heightClass} ${
-        position === 'top' ? 'rotate-180' : ''
-      } ${className}`}
+      style={{
+        position: 'relative',
+        width: '100%',
+        height: `${heightPx}px`,
+        overflow: 'hidden',
+        pointerEvents: 'none',
+        userSelect: 'none',
+        lineHeight: 0,
+        transform: direction === 'down' ? 'scaleY(-1)' : undefined,
+        ...style,
+      }}
     >
-      <div className="relative w-full h-full overflow-hidden">
-        {backFill && (
-          <svg
-            viewBox="0 0 1440 120"
-            preserveAspectRatio="none"
-            className={`absolute -bottom-1 -left-[8%] w-[116%] h-[112%] opacity-45 ${
-              slow ? 'wave-breathe-slow-b' : 'wave-breathe-b'
-            }`}
-          >
-            <path d={WIDE_WAVE_ALT} fill={backFill} />
-          </svg>
-        )}
-        <svg
-          viewBox="0 0 1440 120"
-          preserveAspectRatio="none"
-          className={`absolute -bottom-1 -left-[8%] w-[116%] h-[108%] ${
-            slow ? 'wave-breathe-slow-a' : 'wave-breathe-a'
-          }`}
-        >
-          <path d={WIDE_WAVE_TOP} fill={fill} />
-        </svg>
-      </div>
+      <svg
+        viewBox="0 0 1200 100"
+        preserveAspectRatio="none"
+        className={slow ? 'wave-glide-h-slow' : 'wave-glide-h'}
+        style={{
+          position: 'absolute',
+          left: 0,
+          bottom: '-2px',
+          width: '200%',
+          height: 'calc(100% + 4px)',
+          display: 'block',
+        }}
+      >
+        <path d={SINGLE_WAVE_H} fill={fill} />
+      </svg>
     </div>
   );
 }
 
 /**
- * Vertical breathing wave along the inner (left) edge of the desktop RTL right sidebar.
- * Drawn as sky-blue water undulating smoothly over a transparent background (zero white seam, zero scrollbar!).
+ * Single smooth vertical gliding wave projecting leftward from the desktop RTL right sidebar.
+ * Uses the exact same curve and speed style as the horizontal header wave.
  */
 export function AnimatedVerticalWave({
   fill,
-  backFill,
-  className = '',
+  widthPx = 28,
 }: {
   fill: string;
-  backFill?: string;
-  className?: string;
+  widthPx?: number;
 }) {
   return (
     <div
       dir="ltr"
       aria-hidden="true"
-      className={`pointer-events-none select-none overflow-hidden w-8 h-full ${className}`}
+      style={{
+        position: 'relative',
+        width: `${widthPx}px`,
+        height: '100%',
+        overflow: 'hidden',
+        pointerEvents: 'none',
+        userSelect: 'none',
+      }}
     >
-      <div className="relative w-full h-full overflow-hidden">
-        {backFill && (
-          <svg
-            viewBox="0 0 120 1200"
-            preserveAspectRatio="none"
-            className="absolute -right-1 -top-[6%] w-[115%] h-[112%] opacity-45 wave-side-breathe-b"
-          >
-            <path d={SIDE_WAVE_BACK} fill={backFill} />
-          </svg>
-        )}
-        <svg
-          viewBox="0 0 120 1200"
-          preserveAspectRatio="none"
-          className="absolute -right-1 -top-[6%] w-[115%] h-[112%] wave-side-breathe-a"
-        >
-          <path d={SIDE_WAVE_MAIN} fill={fill} />
-        </svg>
-      </div>
+      <svg
+        viewBox="0 0 100 1200"
+        preserveAspectRatio="none"
+        className="wave-glide-v"
+        style={{
+          position: 'absolute',
+          top: 0,
+          right: '-2px',
+          height: '200%',
+          width: 'calc(100% + 4px)',
+          display: 'block',
+        }}
+      >
+        <path d={SINGLE_WAVE_V} fill={fill} />
+      </svg>
     </div>
   );
 }
 
 /**
- * Deep cobalt hero container with seamless rising/falling wave crests inside top & bottom.
- * Never clips corners or slides in from the side.
+ * Pure solid deep cobalt hero container (no internal horizontal seam lines!).
  */
 export function WavyHeroCard({
   children,
@@ -132,43 +137,20 @@ export function WavyHeroCard({
   return (
     <div
       className={`relative rounded-[28px] overflow-hidden shadow-xl ${className}`}
-      style={{ backgroundColor: 'var(--ocean-cobalt)' }}
+      style={{
+        backgroundColor: 'var(--ocean-cobalt)',
+        color: 'var(--ocean-ink-on-dark)',
+      }}
     >
-      {/* Seamless top breathing wave crest */}
-      <div dir="ltr" aria-hidden="true" className="pointer-events-none absolute top-0 left-0 right-0 h-14 overflow-hidden">
-        <svg
-          viewBox="0 0 1440 120"
-          preserveAspectRatio="none"
-          className="absolute -top-2 -left-[8%] w-[116%] h-[120%] rotate-180 opacity-20 wave-breathe-slow-a"
-        >
-          <path d={WIDE_WAVE_TOP} fill="#80CEFD" />
-        </svg>
-      </div>
-
-      {/* Seamless bottom breathing wave swell */}
-      <div dir="ltr" aria-hidden="true" className="pointer-events-none absolute bottom-0 left-0 right-0 h-10 overflow-hidden">
-        <svg
-          viewBox="0 0 1440 120"
-          preserveAspectRatio="none"
-          className="absolute -bottom-2 -left-[8%] w-[116%] h-[120%] opacity-15 wave-breathe-slow-b"
-        >
-          <path d={WIDE_WAVE_ALT} fill="#80CEFD" />
-        </svg>
-      </div>
-
-      <div
-        className="relative z-10 px-5 sm:px-8 py-6 sm:py-8"
-        style={{ color: 'var(--ocean-ink-on-dark)' }}
-      >
-        {children}
-      </div>
+      <div className="relative z-10 px-5 sm:px-8 py-6 sm:py-8">{children}</div>
     </div>
   );
 }
 
 /**
  * Two-tone seamless ocean wave panel matching Dashboard (artboard 2) & Account (artboard 4).
- * Top band = --ocean-azure; gentle rising/falling wave divides cleanly into --ocean-azure-low.
+ * Top = solid --ocean-azure; ONE smooth animated wave divides seamlessly into --ocean-azure-low.
+ * Uses explicit negative margin overlap so zero 1px line can EVER appear.
  */
 export function WavyTwoTonePanel({
   topContent,
@@ -185,24 +167,26 @@ export function WavyTwoTonePanel({
       style={{ backgroundColor: 'var(--ocean-azure)' }}
     >
       <div
-        className="relative z-10 px-5 sm:px-7 pt-5 sm:pt-6 pb-3"
+        className="relative z-10 px-5 sm:px-7 pt-5 sm:pt-6 pb-2"
         style={{ color: 'var(--ocean-ink-on-dark)' }}
       >
         {topContent}
       </div>
       {bottomContent !== undefined && (
-        <div className="relative" style={{ backgroundColor: 'var(--ocean-azure-low)' }}>
-          <div className="relative -mt-1 pointer-events-none" style={{ backgroundColor: 'var(--ocean-azure)' }}>
-            <AnimatedWaveBand
-              fill="var(--ocean-azure-low)"
-              backFill="rgba(196, 226, 245, 0.35)"
-              heightClass="h-8 sm:h-9"
-              slow
-            />
-          </div>
+        <div style={{ marginTop: '2px' }}>
+          <AnimatedWaveBand
+            fill="var(--ocean-azure-low)"
+            direction="up"
+            heightPx={26}
+            slow
+          />
           <div
-            className="relative z-10 px-5 sm:px-7 pt-2 sm:pt-3 pb-5 sm:pb-6"
-            style={{ color: 'var(--ocean-ink-on-dark)' }}
+            style={{
+              backgroundColor: 'var(--ocean-azure-low)',
+              marginTop: '-2px',
+              color: 'var(--ocean-ink-on-dark)',
+            }}
+            className="relative z-10 px-5 sm:px-7 pt-2 pb-5 sm:pb-6"
           >
             {bottomContent}
           </div>
@@ -213,9 +197,8 @@ export function WavyTwoTonePanel({
 }
 
 /**
- * Wavy sky-blue subject card matching Home Artboards 1 & 5.
- * Both top & bottom waves are full-bleed (dir="ltr" -left-[8%] w-[116%]) and gently
- * undulate UP/DOWN — zero corner gaps, zero side boxes!
+ * Pure solid sky-blue wavy subject card matching Artboards 1 & 5 in Illustrator.
+ * Zero inner lines, zero stacked layers, zero side notches — the outer shape itself is softly wavy!
  */
 export function WavySubjectCard({
   title,
@@ -232,48 +215,35 @@ export function WavySubjectCard({
     <button
       type="button"
       onClick={onClick}
-      className={`wave-subject-card relative text-right w-full overflow-hidden rounded-[22px] min-h-[126px] sm:min-h-[144px] flex flex-col justify-between p-4 sm:p-5 shadow-md cursor-pointer ${className}`}
-      style={{ backgroundColor: 'var(--ocean-sky)' }}
+      className={`wave-subject-card relative text-right w-full min-h-[132px] sm:min-h-[150px] flex flex-col justify-between p-5 sm:p-6 cursor-pointer ${className}`}
+      style={{ backgroundColor: 'transparent', border: 'none' }}
     >
-      {/* Seamless top crest gently breathing up & down */}
-      <div
-        dir="ltr"
+      {/* Pure single wavy sky-blue shape (exact Illustrator silhouette) */}
+      <svg
+        viewBox="0 0 300 172"
+        preserveAspectRatio="none"
         aria-hidden="true"
-        className="pointer-events-none absolute top-0 left-0 right-0 h-10 overflow-hidden"
+        style={{
+          position: 'absolute',
+          inset: 0,
+          width: '100%',
+          height: '100%',
+          display: 'block',
+          filter: 'drop-shadow(0 6px 14px rgba(44, 94, 173, 0.14))',
+        }}
       >
-        <svg
-          viewBox="0 0 1440 120"
-          preserveAspectRatio="none"
-          className="absolute -top-2 -left-[8%] w-[116%] h-[120%] rotate-180 opacity-24 wave-breathe-slow-a"
-        >
-          <path d={WIDE_WAVE_TOP} fill="#FFFFFF" />
-        </svg>
-      </div>
-
-      {/* Seamless bottom swell gently breathing up & down */}
-      <div
-        dir="ltr"
-        aria-hidden="true"
-        className="pointer-events-none absolute bottom-0 left-0 right-0 h-10 overflow-hidden"
-      >
-        <svg
-          viewBox="0 0 1440 120"
-          preserveAspectRatio="none"
-          className="absolute -bottom-2 -left-[8%] w-[116%] h-[120%] opacity-22 wave-breathe-slow-b"
-        >
-          <path d={WIDE_WAVE_ALT} fill="var(--ocean-cobalt)" />
-        </svg>
-      </div>
+        <path d={SUBJECT_CARD_SHAPE} fill="var(--ocean-sky)" />
+      </svg>
 
       <span
-        className="relative z-10 text-[16px] sm:text-[19px] font-extrabold leading-snug"
+        className="relative z-10 text-[16px] sm:text-[19px] font-extrabold leading-snug pt-2"
         style={{ color: 'var(--ocean-card-ink)' }}
       >
         {title}
       </span>
 
       <span
-        className="relative z-10 text-[12px] sm:text-[13px] font-bold tabular-nums opacity-90 pt-3"
+        className="relative z-10 text-[12px] sm:text-[13px] font-bold tabular-nums opacity-90 pb-2"
         style={{ color: 'var(--ocean-card-muted)' }}
       >
         {subtitle}

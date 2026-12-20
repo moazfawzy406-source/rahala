@@ -1,7 +1,7 @@
 import {useSilentPWAUpdate,useUpdateBlocker} from './hooks/useSilentPWAUpdate';
-import React, { Suspense, lazy, useCallback, useEffect, useState } from 'react';
+import React, { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, MotionConfig, motion } from 'motion/react';
-import { MoonStars, Sun } from '@phosphor-icons/react';
+import { CaretRight, MoonStars, Sun } from '@phosphor-icons/react';
 import { Toaster, toast as sonnerToast } from 'sonner';
 import {
   ROLE_LABELS,
@@ -83,6 +83,84 @@ export default function App() {
   const [activeTab, setActiveTab] = useState<NavTab>('subjects');
   const [selectedSubjectId, setSelectedSubjectId] = useState<string | null>(null);
   const [resourcesRefreshKey, setResourcesRefreshKey] = useState(0);
+  const backOverlayHandlerRef = useRef<(() => boolean) | null>(null);
+  const isPopNavRef = useRef(false);
+  const historyReadyRef = useRef(false);
+
+  const registerBackHandler = useCallback((fn: (() => boolean) | null) => {
+    backOverlayHandlerRef.current = fn;
+  }, []);
+
+  // Keep browser/Android hardware Back button synced with in-app navigation so Back never closes the app prematurely
+  useEffect(() => {
+    if (!user || user.isGuest) return;
+    if (!historyReadyRef.current) {
+      historyReadyRef.current = true;
+      try {
+        window.history.replaceState({ rahhala: true, tab: 'subjects', subjectId: null }, '');
+      } catch {
+        // ignore history errors
+      }
+    }
+    const onPopState = (e: PopStateEvent) => {
+      // 1) If Reader or active Quiz is open, close it first and stay on the Subject page
+      if (backOverlayHandlerRef.current && backOverlayHandlerRef.current()) {
+        try {
+          window.history.pushState(
+            { rahhala: true, tab: activeTab, subjectId: selectedSubjectId },
+            ''
+          );
+        } catch {
+          // ignore
+        }
+        return;
+      }
+      const st = e.state as { rahhala?: boolean; tab?: NavTab; subjectId?: string | null } | null;
+      isPopNavRef.current = true;
+      if (st && st.rahhala && st.tab) {
+        setActiveTab(st.tab);
+        setSelectedSubjectId(st.subjectId ?? null);
+      } else if (selectedSubjectId) {
+        setSelectedSubjectId(null);
+      } else if (activeTab !== 'subjects') {
+        setActiveTab('subjects');
+      }
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, [user, activeTab, selectedSubjectId]);
+
+  useEffect(() => {
+    if (!user || user.isGuest || !historyReadyRef.current) return;
+    if (isPopNavRef.current) {
+      isPopNavRef.current = false;
+      return;
+    }
+    if (activeTab === 'subjects' && !selectedSubjectId) return;
+    try {
+      const cur = window.history.state as { tab?: NavTab; subjectId?: string | null } | null;
+      if (cur?.tab === activeTab && (cur?.subjectId ?? null) === selectedSubjectId) return;
+      window.history.pushState({ rahhala: true, tab: activeTab, subjectId: selectedSubjectId }, '');
+    } catch {
+      // ignore history errors
+    }
+  }, [user, activeTab, selectedSubjectId]);
+
+  const handleHeaderBack = useCallback(() => {
+    if (backOverlayHandlerRef.current && backOverlayHandlerRef.current()) {
+      return;
+    }
+    if (activeTab === 'subjects' && selectedSubjectId) {
+      setSelectedSubjectId(null);
+      return;
+    }
+    if (activeTab !== 'subjects') {
+      setActiveTab('subjects');
+      setSelectedSubjectId(null);
+    }
+  }, [activeTab, selectedSubjectId]);
+
+  const canGoBack = !user?.isGuest && (activeTab !== 'subjects' || Boolean(selectedSubjectId));
 
   const [unreadCounts, setUnreadCounts] = useState<Record<ChannelId, number>>({
     announcements: 0,
@@ -497,15 +575,30 @@ export default function App() {
         />
         )}
 
-        {/* Top Wavy Sky-Blue Header matching Artboards 1–5 */}
+        {/* Top Wavy Sky-Blue Header matching Artboards 1–5 (single smooth seamless wave) */}
         {!isTheaterActive && (
         <header
-          className="shrink-0 relative z-30 pt-2.5 sm:pt-3 pb-8 sm:pb-10 px-3 sm:px-6"
+          className="shrink-0 relative z-30 py-3 sm:py-3.5 px-3 sm:px-6"
           style={{ backgroundColor: 'var(--ocean-sky)' }}
         >
           <div className="relative z-10 flex items-center justify-between gap-2">
-            {/* Right side (RTL): Ra Monogram + Brand Name + Institution Subtitle */}
+            {/* Right side (RTL): Optional Back Chevron + Ra Monogram + Brand Name + Institution Subtitle */}
             <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+              {canGoBack && (
+                <button
+                  type="button"
+                  onClick={handleHeaderBack}
+                  aria-label="رجوع"
+                  title="رجوع"
+                  className="min-h-[38px] min-w-[38px] rounded-full flex items-center justify-center shrink-0 shadow-sm cursor-pointer active:scale-95 transition-transform"
+                  style={{
+                    backgroundColor: 'var(--ocean-pill-bg)',
+                    color: 'var(--ocean-pill-fg)',
+                  }}
+                >
+                  <CaretRight weight="bold" className="w-5 h-5" />
+                </button>
+              )}
               <div
                 className="w-9 h-9 sm:w-11 sm:h-11 rounded-2xl flex items-center justify-center shrink-0 shadow-sm border"
                 style={{
@@ -635,13 +728,12 @@ export default function App() {
             </div>
           </div>
 
-          {/* Animated double-layer ocean wave bottom edge — stops cleanly at desktop sidebar for a seamless L-shape */}
-          <div className="absolute -bottom-px left-0 right-0 md:right-48 lg:right-52 pointer-events-none z-0 overflow-hidden">
-            <AnimatedWaveBand
-              fill="var(--ocean-bg-top)"
-              backFill="var(--ocean-sky-soft)"
-              heightClass="h-6 sm:h-8"
-            />
+          {/* Single smooth downward ocean wave attached seamlessly below header (stops at sidebar on desktop) */}
+          <div
+            className="left-0 right-0 md:right-48 lg:right-52 pointer-events-none"
+            style={{ position: 'absolute', top: 'calc(100% - 2px)', zIndex: 5 }}
+          >
+            <AnimatedWaveBand fill="var(--ocean-sky)" direction="down" heightPx={24} />
           </div>
         </header>
         )}
@@ -652,7 +744,7 @@ export default function App() {
           <div className="hidden md:flex relative shrink-0 z-20">
             <aside
               aria-label="التنقل الرئيسي"
-              className="flex flex-col w-48 lg:w-52 h-full shrink-0 pt-6 pb-6 px-4 gap-3.5 overflow-y-auto overflow-x-hidden overscroll-contain"
+              className="flex flex-col w-48 lg:w-52 h-full shrink-0 pt-10 pb-6 px-4 gap-3.5 overflow-y-auto overflow-x-hidden overscroll-contain"
               style={{ backgroundColor: 'var(--ocean-sky)' }}
             >
               {visibleNavItems.map((item) => {
@@ -693,12 +785,13 @@ export default function App() {
                 );
               })}
             </aside>
-            {/* Sky-blue vertical water wave projecting seamlessly out into the airy canvas (zero white gap, zero scrollbar) */}
-            <AnimatedVerticalWave
-              fill="var(--ocean-sky)"
-              backFill="var(--ocean-sky-soft)"
-              className="absolute top-0 bottom-0 -left-8 pointer-events-none z-10"
-            />
+            {/* Exact same single smooth wave gliding vertically on the sidebar's left edge */}
+            <div
+              className="pointer-events-none"
+              style={{ position: 'absolute', top: 0, bottom: 0, left: '-22px', zIndex: 5 }}
+            >
+              <AnimatedVerticalWave fill="var(--ocean-sky)" widthPx={24} />
+            </div>
           </div>
           )}
 
@@ -708,7 +801,7 @@ export default function App() {
                 ? 'max-w-[1520px] py-3 sm:py-4'
                 : activeTab === 'chat'
                 ? 'max-w-[1440px] py-2 sm:py-3 pb-24 md:pb-3'
-                : 'max-w-6xl py-4 sm:py-6 pb-28 md:pb-8'
+                : 'max-w-6xl pt-10 sm:pt-11 pb-28 md:pb-10'
             }`}
           >
             <AnimatePresence mode="wait">
@@ -733,6 +826,7 @@ export default function App() {
                     nowTick={studyReminders.nowTick}
                     getSubjectColor={subjectPreferences.getSubjectColor}
                     onOpenReminders={openRemindersForSubject}
+                    onRegisterBackHandler={registerBackHandler}
                     onToast={showToast}
                   />
                 )}
@@ -819,19 +913,18 @@ export default function App() {
           </main>
         </div>
 
-        {/* Mobile Wavy Sky-Blue Bottom Navigation matching Page 5 */}
+        {/* Mobile Wavy Sky-Blue Bottom Navigation matching Page 5 (identical wave to top header) */}
         {!isTheaterActive && (
         <nav
           aria-label="التنقل السفلي"
           className="md:hidden fixed bottom-0 left-0 right-0 z-30 safe-bottom-nav"
           style={{ backgroundColor: 'var(--ocean-sky)' }}
         >
-          <div className="absolute -top-6 left-0 right-0 pointer-events-none overflow-hidden">
-            <AnimatedWaveBand
-              fill="var(--ocean-sky)"
-              backFill="var(--ocean-sky-soft)"
-              heightClass="h-6"
-            />
+          <div
+            className="left-0 right-0 pointer-events-none"
+            style={{ position: 'absolute', bottom: 'calc(100% - 2px)' }}
+          >
+            <AnimatedWaveBand fill="var(--ocean-sky)" direction="up" heightPx={24} />
           </div>
           <div
             className="relative z-10 grid items-center gap-1.5 px-2.5 pt-2 pb-2.5"

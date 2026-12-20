@@ -24,12 +24,17 @@ export function createResourcesRouter(db: RahhalaDb, config: RahhalaConfig): Rou
   const router = Router();
   const { requireAuth, requireAdminOrOwner } = createAuthMiddleware(db, config);
 
-  router.get('/resources/subjects', requireAuth, (_req, res) => {
+  router.get('/resources/subjects', requireAuth, (req: AuthenticatedRequest, res) => {
+    const isAdminOrOwner = req.authUser?.role === 'admin' || req.authUser?.role === 'owner';
+    const pubClause = isAdminOrOwner ? '' : 'AND is_published = 1';
     const rows = db
       .prepare(
         `SELECT s.id, s.name, s.accent_color, s.icon_name, s.sort_order, s.created_at,
                 (SELECT COUNT(*) FROM materials m WHERE m.subject_id = s.id) AS material_count,
-                (SELECT COUNT(*) FROM sections sec WHERE sec.subject_id = s.id) AS section_count
+                (SELECT COUNT(*) FROM sections sec WHERE sec.subject_id = s.id) AS section_count,
+                (SELECT COUNT(*) FROM study_units u WHERE u.subject_id = s.id AND (u.unit_number IS NULL OR u.unit_number < 99) ${pubClause}) AS study_unit_count,
+                (SELECT COUNT(*) FROM study_documents d WHERE d.subject_id = s.id ${pubClause}) AS study_doc_count,
+                (SELECT COUNT(*) FROM quizzes q WHERE q.subject_id = s.id ${pubClause}) AS quiz_count
          FROM subjects s
          ORDER BY s.sort_order ASC, s.created_at ASC`
       )
@@ -42,6 +47,9 @@ export function createResourcesRouter(db: RahhalaDb, config: RahhalaConfig): Rou
       created_at: number;
       material_count: number;
       section_count: number;
+      study_unit_count: number;
+      study_doc_count: number;
+      quiz_count: number;
     }>;
 
     res.json({
@@ -54,6 +62,9 @@ export function createResourcesRouter(db: RahhalaDb, config: RahhalaConfig): Rou
         createdAt: r.created_at,
         materialCount: r.material_count,
         sectionCount: r.section_count,
+        studyUnitCount: r.study_unit_count,
+        studyDocCount: r.study_doc_count,
+        quizCount: r.quiz_count,
       })),
     });
   });

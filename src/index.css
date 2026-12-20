@@ -462,65 +462,34 @@ html[data-theme="light"] {
   background: linear-gradient(180deg, var(--ocean-bg-top) 0%, var(--ocean-bg-bottom) 100%);
 }
 
-@keyframes ocean-breathe-a {
-  0%, 100% { transform: translate3d(-2%, 0px, 0) scaleY(1); }
-  50% { transform: translate3d(2%, 5px, 0) scaleY(1.16); }
+@keyframes ocean-glide-h {
+  0% { transform: translate3d(0, 0, 0); }
+  100% { transform: translate3d(-50%, 0, 0); }
 }
 
-@keyframes ocean-breathe-b {
-  0%, 100% { transform: translate3d(2%, 3px, 0) scaleY(1.14); }
-  50% { transform: translate3d(-2%, -2px, 0) scaleY(0.94); }
+@keyframes ocean-glide-v {
+  0% { transform: translate3d(0, 0, 0); }
+  100% { transform: translate3d(0, -50%, 0); }
 }
 
-@keyframes ocean-side-breathe-a {
-  0%, 100% { transform: translate3d(0px, -2%, 0) scaleX(1); }
-  50% { transform: translate3d(-5px, 2%, 0) scaleX(1.18); }
-}
-
-@keyframes ocean-side-breathe-b {
-  0%, 100% { transform: translate3d(-4px, 2%, 0) scaleX(1.14); }
-  50% { transform: translate3d(2px, -2%, 0) scaleX(0.94); }
-}
-
-.wave-breathe-a {
-  transform-origin: center bottom;
+.wave-glide-h {
   will-change: transform;
-  animation: ocean-breathe-a 6.5s ease-in-out infinite;
+  animation: ocean-glide-h 14s linear infinite;
 }
 
-.wave-breathe-b {
-  transform-origin: center bottom;
+.wave-glide-h-slow {
   will-change: transform;
-  animation: ocean-breathe-b 8.5s ease-in-out infinite;
+  animation: ocean-glide-h 18s linear infinite;
 }
 
-.wave-breathe-slow-a {
-  transform-origin: center bottom;
+.wave-glide-v {
   will-change: transform;
-  animation: ocean-breathe-a 8s ease-in-out infinite;
-}
-
-.wave-breathe-slow-b {
-  transform-origin: center bottom;
-  will-change: transform;
-  animation: ocean-breathe-b 10.5s ease-in-out infinite;
-}
-
-.wave-side-breathe-a {
-  transform-origin: right center;
-  will-change: transform;
-  animation: ocean-side-breathe-a 7.5s ease-in-out infinite;
-}
-
-.wave-side-breathe-b {
-  transform-origin: right center;
-  will-change: transform;
-  animation: ocean-side-breathe-b 9.5s ease-in-out infinite;
+  animation: ocean-glide-v 16s linear infinite;
 }
 
 .wave-subject-card {
-  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1),
-    filter 0.25s ease;
+  transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1),
+    filter 0.22s ease;
 }
 
 .wave-subject-card:hover {
@@ -552,12 +521,9 @@ html[data-theme="light"] {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .wave-breathe-a,
-  .wave-breathe-b,
-  .wave-breathe-slow-a,
-  .wave-breathe-slow-b,
-  .wave-side-breathe-a,
-  .wave-side-breathe-b {
+  .wave-glide-h,
+  .wave-glide-h-slow,
+  .wave-glide-v {
     animation: none !important;
   }
 }

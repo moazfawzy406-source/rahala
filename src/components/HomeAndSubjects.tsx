@@ -48,6 +48,7 @@ export function HomeAndSubjects({
   nowTick,
   getSubjectColor,
   onOpenReminders,
+  onRegisterBackHandler,
   onToast,
 }: {
   user: AuthUser;
@@ -61,6 +62,7 @@ export function HomeAndSubjects({
   nowTick: number;
   getSubjectColor?: (subjectId: string | null | undefined, fallbackColor?: string) => string;
   onOpenReminders: (subjectId?: string | null) => void;
+  onRegisterBackHandler?: (fn: (() => boolean) | null) => void;
   onToast: (msg: string, isError?: boolean) => void;
 }) {
   const [subjects, setSubjects] = useState<SubjectRecord[]>([]);
@@ -211,7 +213,13 @@ export function HomeAndSubjects({
         .catch(() => setMaterialSearchResults([]))
         .finally(() => setMaterialSearchLoading(false));
     }, 200);
-    return () => window.clearTimeout(id);
+    const formatSubjectCounts = (s: SubjectRecord) => {
+    const totalContent = (s.studyDocCount ?? 0) + (s.quizCount ?? 0) + s.materialCount;
+    const totalLectures = s.studyUnitCount ?? 0;
+    return `${totalContent} محتوى / ${totalLectures} محاضرة`;
+  };
+
+  return () => window.clearTimeout(id);
   }, [search]);
 
   const filteredSubjects = useMemo(() => {
@@ -339,28 +347,26 @@ export function HomeAndSubjects({
       setAdminActionSignal({ kind, seq: Date.now() });
     };
 
-    return (
+    const formatSubjectCounts = (s: SubjectRecord) => {
+    const totalContent = (s.studyDocCount ?? 0) + (s.quizCount ?? 0) + s.materialCount;
+    const totalLectures = s.studyUnitCount ?? 0;
+    return `${totalContent} محتوى / ${totalLectures} محاضرة`;
+  };
+
+  return (
       <motion.div
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
         className="rahhala-illus-shell rounded-[28px] sm:rounded-[34px] overflow-hidden min-h-[72vh] flex flex-col"
       >
-        {/* Wavy Sky-Blue Header matching تصميم الموقع.ai */}
-        <header className="relative pt-6 sm:pt-8 pb-14 sm:pb-16 px-4 sm:px-8 select-none">
-          {/* Sky-blue fill behind wave */}
+        {/* Single smooth downward sky-blue wave header matching تصميم الموقع.ai */}
+        <header className="relative py-5 sm:py-7 px-4 sm:px-8 select-none" style={{ backgroundColor: 'var(--illus-wave)' }}>
           <div
-            aria-hidden="true"
-            className="absolute inset-0 pointer-events-none"
-            style={{ backgroundColor: 'var(--illus-wave)' }}
-          />
-          {/* Animated double-layer ocean wave bottom edge */}
-          <div className="absolute -bottom-px left-0 right-0 pointer-events-none z-0">
-            <AnimatedWaveBand
-              fill="var(--illus-page-top)"
-              backFill="var(--ocean-sky-soft)"
-              heightClass="h-10 sm:h-12"
-            />
+            className="left-0 right-0 pointer-events-none"
+            style={{ position: 'absolute', top: 'calc(100% - 2px)', zIndex: 5 }}
+          >
+            <AnimatedWaveBand fill="var(--illus-wave)" direction="down" heightPx={26} />
           </div>
 
           <div className="relative z-10 flex flex-wrap items-center justify-between gap-3">
@@ -498,7 +504,7 @@ export function HomeAndSubjects({
 
         {/* Body Content inside airy white → sky-blue gradient */}
         <div
-          className="flex-1 px-4 sm:px-8 pb-8 sm:pb-10 space-y-6 sm:space-y-7"
+          className="flex-1 px-4 sm:px-8 pt-10 sm:pt-12 pb-8 sm:pb-10 space-y-6 sm:space-y-7"
           onClick={() => {
             if (adminAddMenuOpen) setAdminAddMenuOpen(false);
           }}
@@ -519,7 +525,13 @@ export function HomeAndSubjects({
                 ] as const
               ).map(({ id, label }) => {
                 const active = subjectSubTab === id;
-                return (
+                const formatSubjectCounts = (s: SubjectRecord) => {
+    const totalContent = (s.studyDocCount ?? 0) + (s.quizCount ?? 0) + s.materialCount;
+    const totalLectures = s.studyUnitCount ?? 0;
+    return `${totalContent} محتوى / ${totalLectures} محاضرة`;
+  };
+
+  return (
                   <button
                     key={id}
                     role="tab"
@@ -577,6 +589,7 @@ export function HomeAndSubjects({
                     subjectName={subjectDetail.subject.name}
                     mode={subjectSubTab}
                     adminActionSignal={adminActionSignal}
+                    onRegisterBackHandler={onRegisterBackHandler}
                     onToast={onToast}
                   />
                 </motion.div>
@@ -614,7 +627,13 @@ export function HomeAndSubjects({
                         {subjectDetail.sections.map((section) => {
                           const isCollapsed = Boolean(collapsedSections[section.id]);
                           const otherSections = subjectDetail.sections.filter((s) => s.id !== section.id);
-                          return (
+                          const formatSubjectCounts = (s: SubjectRecord) => {
+    const totalContent = (s.studyDocCount ?? 0) + (s.quizCount ?? 0) + s.materialCount;
+    const totalLectures = s.studyUnitCount ?? 0;
+    return `${totalContent} محتوى / ${totalLectures} محاضرة`;
+  };
+
+  return (
                             <section key={section.id} className="rahhala-card overflow-visible">
                               <div className="flex items-center justify-between gap-2 px-5 py-3.5 border-b border-[var(--divider)]">
                                 <button
@@ -1016,6 +1035,12 @@ export function HomeAndSubjects({
   const topRowCards = orderedCards.slice(0, 4);
   const bottomRowCards = orderedCards.slice(4);
 
+  const formatSubjectCounts = (s: SubjectRecord) => {
+    const totalContent = (s.studyDocCount ?? 0) + (s.quizCount ?? 0) + s.materialCount;
+    const totalLectures = s.studyUnitCount ?? 0;
+    return `${totalContent} محتوى / ${totalLectures} محاضرة`;
+  };
+
   return (
     <div className="space-y-6">
       {/* Wavy Deep Cobalt Hero Banner (matching Artboards 1 & 5) */}
@@ -1124,7 +1149,7 @@ export function HomeAndSubjects({
                   >
                     <WavySubjectCard
                       title={displayTitle}
-                      subtitle={`${s.materialCount} محتوى / ${s.sectionCount} أقسام`}
+                      subtitle={formatSubjectCounts(s)}
                       onClick={() => onSelectSubject(s.id)}
                     />
                   </motion.div>
@@ -1156,7 +1181,13 @@ export function HomeAndSubjects({
               {orderedCards.map(({ subject: s, displayTitle }, idx) => {
                 const isLastOdd =
                   orderedCards.length % 2 === 1 && idx === orderedCards.length - 1;
-                return (
+                const formatSubjectCounts = (s: SubjectRecord) => {
+    const totalContent = (s.studyDocCount ?? 0) + (s.quizCount ?? 0) + s.materialCount;
+    const totalLectures = s.studyUnitCount ?? 0;
+    return `${totalContent} محتوى / ${totalLectures} محاضرة`;
+  };
+
+  return (
                   <motion.div
                     key={s.id}
                     initial={{ opacity: 0, y: 14 }}
@@ -1166,7 +1197,7 @@ export function HomeAndSubjects({
                   >
                     <WavySubjectCard
                       title={displayTitle}
-                      subtitle={`${s.materialCount} محتوى / ${s.sectionCount} أقسام`}
+                      subtitle={formatSubjectCounts(s)}
                       onClick={() => onSelectSubject(s.id)}
                     />
                   </motion.div>

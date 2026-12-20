@@ -68,6 +68,9 @@ export interface SubjectRecord {
   createdAt: number;
   materialCount: number;
   sectionCount: number;
+  studyUnitCount?: number;
+  studyDocCount?: number;
+  quizCount?: number;
 }
 
 export interface SectionRecord {
