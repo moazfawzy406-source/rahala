@@ -1,7 +1,7 @@
 import {useSilentPWAUpdate,useUpdateBlocker} from './hooks/useSilentPWAUpdate';
 import React, { Suspense, lazy, useCallback, useEffect, useState } from 'react';
 import { AnimatePresence, MotionConfig, motion } from 'motion/react';
-import { Moon, Sun } from 'lucide-react';
+import { MoonStars, Sun } from '@phosphor-icons/react';
 import { Toaster, toast as sonnerToast } from 'sonner';
 import {
   ROLE_LABELS,
@@ -561,7 +561,7 @@ export default function App() {
                     transition={{ duration: 0.18 }}
                     className="flex items-center gap-1.5"
                   >
-                    <Sun className="w-4 h-4" />
+                    <Sun weight="duotone" className="w-4 h-4" />
                     <span className="hidden sm:inline">White</span>
                   </motion.span>
                 ) : (
@@ -573,7 +573,7 @@ export default function App() {
                     transition={{ duration: 0.18 }}
                     className="flex items-center gap-1.5"
                   >
-                    <Moon className="w-4 h-4" />
+                    <MoonStars weight="duotone" className="w-4 h-4" />
                     <span className="hidden sm:inline">Dark</span>
                   </motion.span>
                 )}

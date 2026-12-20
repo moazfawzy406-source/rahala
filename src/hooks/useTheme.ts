@@ -3,8 +3,8 @@ import type { ThemeId } from '../../shared/types';
 
 const STORAGE_KEY = 'rahhala_theme';
 const THEME_META_COLORS: Record<ThemeId, string> = {
-  dark: '#180416',
-  light: '#F8FBEF',
+  dark: '#061428',
+  light: '#F2F8FD',
 };
 
 function readStoredTheme(): ThemeId {

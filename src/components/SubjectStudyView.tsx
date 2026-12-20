@@ -1,19 +1,19 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import {
-  AlertTriangle,
-  Bookmark,
-  CheckCheck,
-  ChevronLeft,
-  ChevronRight,
+  Warning as AlertTriangle,
+  BookmarkSimple as Bookmark,
+  Checks as CheckCheck,
+  CaretLeft as ChevronLeft,
+  CaretRight as ChevronRight,
   Clock,
   Copy,
   Headphones,
-  Maximize2,
-  Minimize2,
-  Search,
-  Sparkles,
-} from 'lucide-react';
+  ArrowsOut as Maximize2,
+  ArrowsIn as Minimize2,
+  MagnifyingGlass as Search,
+  Sparkle as Sparkles,
+} from '@phosphor-icons/react';
 import type {
   AuthUser,
   QuestionBankRecord,

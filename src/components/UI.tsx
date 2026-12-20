@@ -389,8 +389,8 @@ export function ThemeModal({
   onSelectTheme: (t: ThemeId) => void;
 }) {
   const previews: Record<ThemeId, { bg: string; card: string; accent: string; sub: string }> = {
-    dark: { bg: '#180416', card: '#450C3F', accent: '#B9D175', sub: '#D9EFBD' },
-    light: { bg: '#F8FBEF', card: '#FFFFFF', accent: '#450C3F', sub: '#B9D175' },
+    dark: { bg: '#061428', card: '#2C5EAD', accent: '#4BB8FA', sub: '#C4E2F5' },
+    light: { bg: '#F2F8FD', card: '#FFFFFF', accent: '#1591DC', sub: '#4BB8FA' },
   };
 
   return (

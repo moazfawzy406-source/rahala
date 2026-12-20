@@ -1,82 +1,82 @@
 @import "tailwindcss";
 
 /* =========================================================================
- * Rahhala Custom 2-Mode Palette: Royal Plum × Matcha Sage × Ivory Cream
- *   #450C3F  Deep Royal Plum
- *   #B9D175  Matcha Sage Green
- *   #D9EFBD  Soft Pistachio
- *   #F5FBDA  Warm Ivory Cream
+ * Rahhala Custom 2-Mode Palette: Cobalt Blue × Azure × Sky × Ice Mist
+ *   #2C5EAD  Deep Cobalt Blue
+ *   #1591DC  Vibrant Azure
+ *   #4BB8FA  Bright Sky Cyan
+ *   #C4E2F5  Soft Ice Mist
  * ========================================================================= */
 
 :root,
 html[data-theme="dark"] {
-  --brand-plum: #450C3F;
-  --brand-matcha: #B9D175;
-  --brand-pistachio: #D9EFBD;
-  --brand-cream: #F5FBDA;
+  --brand-cobalt: #2C5EAD;
+  --brand-azure: #1591DC;
+  --brand-sky: #4BB8FA;
+  --brand-ice: #C4E2F5;
 
-  --bg-page: #180416;
-  --bg-card: #270823;
-  --bg-surface: #340B2F;
-  --bg-elevated: #450C3F;
-  --bg-nav: rgba(24, 4, 22, 0.80);
-  --glass-bg: rgba(39, 8, 35, 0.72);
-  --glass-elevated: rgba(69, 12, 63, 0.84);
-  --glass-border: rgba(217, 239, 189, 0.16);
-  --glass-shadow: 0 18px 46px rgba(10, 0, 10, 0.50);
-  --ambient-1: rgba(69, 12, 63, 0.75);
-  --ambient-2: rgba(185, 209, 117, 0.20);
-  --accent: #B9D175;
-  --accent-hi: #D9EFBD;
-  --accent-deep: #9CB658;
-  --accent-soft: rgba(185, 209, 117, 0.16);
-  --accent-fg: #2B0627;
-  --text-primary: #F5FBDA;
-  --text-secondary: #D9EFBD;
-  --divider: rgba(217, 239, 189, 0.13);
-  --rim-highlight: rgba(245, 251, 218, 0.12);
-  --error: #F2798F;
-  --error-soft: rgba(242, 121, 143, 0.16);
-  --success: #B9D175;
-  --success-soft: rgba(185, 209, 117, 0.18);
-  --warning: #F5D576;
-  --bubble-own: #3E0B38;
-  --bubble-other: #270823;
+  --bg-page: #061428;
+  --bg-card: #0B203D;
+  --bg-surface: #112C52;
+  --bg-elevated: #173966;
+  --bg-nav: rgba(6, 20, 40, 0.82);
+  --glass-bg: rgba(11, 32, 61, 0.74);
+  --glass-elevated: rgba(23, 57, 102, 0.86);
+  --glass-border: rgba(196, 226, 245, 0.16);
+  --glass-shadow: 0 18px 46px rgba(2, 10, 24, 0.52);
+  --ambient-1: rgba(44, 94, 173, 0.52);
+  --ambient-2: rgba(75, 184, 250, 0.22);
+  --accent: #4BB8FA;
+  --accent-hi: #80CEFD;
+  --accent-deep: #1591DC;
+  --accent-soft: rgba(75, 184, 250, 0.16);
+  --accent-fg: #05162C;
+  --text-primary: #F2F8FE;
+  --text-secondary: #C4E2F5;
+  --divider: rgba(196, 226, 245, 0.14);
+  --rim-highlight: rgba(196, 226, 245, 0.14);
+  --error: #F87171;
+  --error-soft: rgba(248, 113, 113, 0.16);
+  --success: #34D399;
+  --success-soft: rgba(52, 211, 153, 0.16);
+  --warning: #FBBF24;
+  --bubble-own: #153864;
+  --bubble-other: #0B203D;
   color-scheme: dark;
 }
 
 html[data-theme="light"] {
-  --brand-plum: #450C3F;
-  --brand-matcha: #B9D175;
-  --brand-pistachio: #D9EFBD;
-  --brand-cream: #F5FBDA;
+  --brand-cobalt: #2C5EAD;
+  --brand-azure: #1591DC;
+  --brand-sky: #4BB8FA;
+  --brand-ice: #C4E2F5;
 
-  --bg-page: #F8FBEF;
+  --bg-page: #F2F8FD;
   --bg-card: #FFFFFF;
-  --bg-surface: #EDF5DC;
-  --bg-elevated: #F5FBDA;
-  --bg-nav: rgba(255, 255, 255, 0.86);
-  --glass-bg: rgba(255, 255, 255, 0.82);
-  --glass-elevated: rgba(255, 255, 255, 0.94);
-  --glass-border: rgba(69, 12, 63, 0.11);
-  --glass-shadow: 0 16px 40px rgba(69, 12, 63, 0.10);
-  --ambient-1: rgba(217, 239, 189, 0.72);
-  --ambient-2: rgba(185, 209, 117, 0.30);
-  --accent: #450C3F;
-  --accent-hi: #611559;
-  --accent-deep: #2D0629;
-  --accent-soft: rgba(69, 12, 63, 0.09);
-  --accent-fg: #F5FBDA;
-  --text-primary: #270624;
-  --text-secondary: #5B3857;
-  --divider: rgba(69, 12, 63, 0.11);
-  --rim-highlight: rgba(255, 255, 255, 0.92);
-  --error: #B8294A;
-  --error-soft: rgba(184, 41, 74, 0.10);
-  --success: #3F6F1F;
-  --success-soft: rgba(185, 209, 117, 0.34);
-  --warning: #8A5B06;
-  --bubble-own: #EDF6D8;
+  --bg-surface: #E6F2FB;
+  --bg-elevated: #F6FBFF;
+  --bg-nav: rgba(255, 255, 255, 0.88);
+  --glass-bg: rgba(255, 255, 255, 0.84);
+  --glass-elevated: rgba(255, 255, 255, 0.96);
+  --glass-border: rgba(44, 94, 173, 0.14);
+  --glass-shadow: 0 16px 40px rgba(44, 94, 173, 0.11);
+  --ambient-1: rgba(196, 226, 245, 0.78);
+  --ambient-2: rgba(75, 184, 250, 0.24);
+  --accent: #2C5EAD;
+  --accent-hi: #1591DC;
+  --accent-deep: #1D427E;
+  --accent-soft: rgba(21, 145, 220, 0.11);
+  --accent-fg: #FFFFFF;
+  --text-primary: #0B2140;
+  --text-secondary: #39608E;
+  --divider: rgba(44, 94, 173, 0.13);
+  --rim-highlight: rgba(255, 255, 255, 0.95);
+  --error: #DC2626;
+  --error-soft: rgba(220, 38, 38, 0.10);
+  --success: #059669;
+  --success-soft: rgba(5, 150, 105, 0.11);
+  --warning: #B45309;
+  --bubble-own: #DEF0FC;
   --bubble-other: #FFFFFF;
   color-scheme: only light;
 }
@@ -126,7 +126,7 @@ body {
   background-color: var(--bg-card);
   border: 1px solid var(--glass-border);
   border-radius: 24px;
-  box-shadow: inset 0 1px 0 var(--rim-highlight), 0 10px 28px rgba(24, 4, 22, 0.14);
+  box-shadow: inset 0 1px 0 var(--rim-highlight), 0 10px 28px rgba(6, 20, 40, 0.14);
   transition: border-color 0.22s cubic-bezier(0.16, 1, 0.3, 1),
     box-shadow 0.24s cubic-bezier(0.16, 1, 0.3, 1),
     background-color 0.24s cubic-bezier(0.16, 1, 0.3, 1),
@@ -136,30 +136,30 @@ body {
 .rahhala-card-interactive:hover {
   border-color: var(--accent);
   border-color: color-mix(in srgb, var(--accent) 60%, transparent);
-  box-shadow: inset 0 1px 0 var(--rim-highlight), 0 18px 40px rgba(24, 4, 22, 0.24);
+  box-shadow: inset 0 1px 0 var(--rim-highlight), 0 18px 40px rgba(21, 145, 220, 0.22);
 }
 
 .rahhala-hero-banner {
   background: linear-gradient(
     135deg,
-    #450C3F 0%,
-    #2D0629 52%,
-    #1F051C 100%
+    #2C5EAD 0%,
+    #1562B5 48%,
+    #0C2B59 100%
   );
-  color: #F5FBDA;
-  border: 1px solid rgba(217, 239, 189, 0.22);
-  box-shadow: 0 22px 54px rgba(69, 12, 63, 0.32), inset 0 1px 0 rgba(245, 251, 218, 0.18);
+  color: #F2F8FE;
+  border: 1px solid rgba(196, 226, 245, 0.28);
+  box-shadow: 0 22px 54px rgba(44, 94, 173, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.22);
 }
 
 html[data-theme="light"] .rahhala-hero-banner {
   background: linear-gradient(
     135deg,
-    #450C3F 0%,
-    #5A1252 60%,
-    #350830 100%
+    #2C5EAD 0%,
+    #1591DC 62%,
+    #21539E 100%
   );
-  color: #F5FBDA;
-  box-shadow: 0 22px 52px rgba(69, 12, 63, 0.22), inset 0 1px 0 rgba(245, 251, 218, 0.22);
+  color: #FFFFFF;
+  box-shadow: 0 22px 52px rgba(21, 145, 220, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.26);
 }
 
 .rahhala-glass-panel {
@@ -232,7 +232,7 @@ textarea:focus-visible {
   background-color: var(--accent-soft);
 }
 
-/* Chat wallpapers harmonized to the new Plum × Matcha palette */
+/* Chat wallpapers harmonized to the Cobalt × Azure × Sky × Ice palette */
 .chat-wallpaper-default {
   background-color: transparent;
 }
@@ -248,20 +248,20 @@ textarea:focus-visible {
 
 .chat-wallpaper-midnight {
   background-image:
-    radial-gradient(ellipse 80% 60% at 20% 15%, rgba(69, 12, 63, 0.25), transparent 65%),
-    radial-gradient(ellipse 70% 55% at 85% 80%, rgba(185, 209, 117, 0.16), transparent 65%);
+    radial-gradient(ellipse 80% 60% at 20% 15%, rgba(44, 94, 173, 0.24), transparent 65%),
+    radial-gradient(ellipse 70% 55% at 85% 80%, rgba(75, 184, 250, 0.16), transparent 65%);
 }
 
 .chat-wallpaper-warm-parchment {
   background-image:
-    radial-gradient(ellipse 90% 70% at 50% 0%, rgba(217, 239, 189, 0.24), transparent 70%),
-    repeating-linear-gradient(0deg, transparent, transparent 27px, rgba(69, 12, 63, 0.04) 28px);
+    radial-gradient(ellipse 90% 70% at 50% 0%, rgba(196, 226, 245, 0.28), transparent 70%),
+    repeating-linear-gradient(0deg, transparent, transparent 27px, rgba(44, 94, 173, 0.04) 28px);
 }
 
 .chat-wallpaper-emerald {
   background-image:
-    radial-gradient(ellipse 75% 60% at 15% 20%, rgba(185, 209, 117, 0.22), transparent 68%),
-    radial-gradient(ellipse 65% 55% at 85% 85%, rgba(217, 239, 189, 0.16), transparent 68%);
+    radial-gradient(ellipse 75% 60% at 15% 20%, rgba(21, 145, 220, 0.20), transparent 68%),
+    radial-gradient(ellipse 65% 55% at 85% 85%, rgba(75, 184, 250, 0.16), transparent 68%);
 }
 
 @media (prefers-reduced-motion: reduce) {

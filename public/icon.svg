@@ -1,11 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
-  <rect width="512" height="512" rx="116" fill="#450C3F"/>
-  <rect x="26" y="26" width="460" height="460" rx="94" stroke="#D9EFBD" stroke-opacity="0.24" stroke-width="5"/>
-  <!-- Ra Monogram (Concept 03) — Geometric Arabic Ra swoosh -->
-  <path d="M334 134C362 164 368 222 334 268C294 324 214 360 120 384" stroke="#F5FBDA" stroke-width="52" stroke-linecap="round"/>
-  <path d="M312 318C260 362 192 398 112 424" stroke="#B9D175" stroke-width="32" stroke-linecap="round"/>
+  <rect width="512" height="512" rx="116" fill="#2C5EAD"/>
+  <rect x="26" y="26" width="460" height="460" rx="94" stroke="#C4E2F5" stroke-opacity="0.32" stroke-width="5"/>
+  <!-- Ra Monogram (Concept 03) — Cobalt × Azure × Sky × Ice -->
+  <path d="M334 134C362 164 368 222 334 268C294 324 214 360 120 384" stroke="#FFFFFF" stroke-width="52" stroke-linecap="round"/>
+  <path d="M312 318C260 362 192 398 112 424" stroke="#4BB8FA" stroke-width="32" stroke-linecap="round"/>
   <!-- Guiding 4-point star -->
-  <path d="M180 96L203 154L261 177L203 200L180 258L157 200L99 177L157 154L180 96Z" fill="#B9D175"/>
+  <path d="M180 96L203 154L261 177L203 200L180 258L157 200L99 177L157 154L180 96Z" fill="#4BB8FA"/>
   <!-- Accent dot -->
-  <circle cx="356" cy="118" r="24" fill="#D9EFBD"/>
+  <circle cx="356" cy="118" r="24" fill="#C4E2F5"/>
 </svg>

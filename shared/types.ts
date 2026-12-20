@@ -13,8 +13,8 @@ export const CHANNELS: ReadonlyArray<{ id: ChannelId; label: string; description
 ] as const;
 
 export const THEMES: ReadonlyArray<{ id: ThemeId; label: string; description: string }> = [
-  { id: 'dark', label: 'داكن (Dark)', description: 'برقوقي ملكي وأخضر ماتشا عصري' },
-  { id: 'light', label: 'فاتح (White)', description: 'أبيض كريمي نقي ولمسات برقوقية' },
+  { id: 'dark', label: 'داكن (Dark)', description: 'أزرق كوبالت عميق وإضاءة سماوية حديثة' },
+  { id: 'light', label: 'فاتح (White)', description: 'أبيض ثلجي صافي ولمسات زرقاء مشرقة' },
 ] as const;
 
 export const ROLE_LABELS: Record<UserRole, string> = {

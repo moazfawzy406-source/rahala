@@ -828,7 +828,7 @@ export function HomeAndSubjects({
   // HOME SCREEN
   return (
     <div className="space-y-6">
-      {/* Bold Royal Plum × Matcha Bento Hero Banner */}
+      {/* Bold Cobalt × Azure × Sky Bento Hero Banner */}
       <motion.section
         initial={{ opacity: 0, y: 18, scale: 0.98 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
@@ -843,24 +843,24 @@ export function HomeAndSubjects({
           animate={{ x: [0, 18, 0], y: [0, -12, 0] }}
           transition={{ duration: 9, repeat: Infinity, ease: 'easeInOut' }}
           className="pointer-events-none absolute -top-24 -left-16 w-72 h-72 rounded-full blur-3xl opacity-35"
-          style={{ background: '#B9D175' }}
+          style={{ background: '#4BB8FA' }}
         />
         <motion.div
           aria-hidden="true"
           animate={{ x: [0, -14, 0], y: [0, 16, 0] }}
           transition={{ duration: 11, repeat: Infinity, ease: 'easeInOut' }}
           className="pointer-events-none absolute -bottom-24 -right-12 w-64 h-64 rounded-full blur-3xl opacity-25"
-          style={{ background: '#D9EFBD' }}
+          style={{ background: '#C4E2F5' }}
         />
         <div className="relative flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#B9D175]/20 border border-[#B9D175]/40 text-[#D9EFBD] text-[11px] font-extrabold mb-3">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#4BB8FA]/22 border border-[#C4E2F5]/45 text-[#FFFFFF] text-[11px] font-extrabold mb-3">
               منصة الدفعة الدراسية
             </span>
-            <h1 className="font-display text-3xl sm:text-4xl font-bold text-[#F5FBDA] leading-tight">
-              أهلًا بعودتك <span className="text-[#B9D175]">{user.displayName}</span>
+            <h1 className="font-display text-3xl sm:text-4xl font-bold text-[#FFFFFF] leading-tight">
+              أهلًا بعودتك <span className="text-[#C4E2F5]">{user.displayName}</span>
             </h1>
-            <p className="text-sm sm:text-base text-[#D9EFBD]/90 mt-1.5">
+            <p className="text-sm sm:text-base text-[#C4E2F5] mt-1.5">
               كل محاضراتك، تفريغاتك، ملخصاتك، واختباراتك في مكان واحد
             </p>
           </div>
@@ -874,18 +874,18 @@ export function HomeAndSubjects({
             whileTap={{ scale: 0.96 }}
             transition={{ type: 'spring', stiffness: 400, damping: 24 }}
             onClick={() => onOpenReminders(null)}
-            className="min-h-[60px] px-4 py-3.5 rounded-2xl bg-[#F5FBDA]/10 hover:bg-[#B9D175]/22 backdrop-blur-md border border-[#D9EFBD]/22 hover:border-[#B9D175] flex items-center justify-between gap-2 text-right transition-colors"
+            className="min-h-[60px] px-4 py-3.5 rounded-2xl bg-white/12 hover:bg-[#4BB8FA]/28 backdrop-blur-md border border-[#C4E2F5]/30 hover:border-[#FFFFFF] flex items-center justify-between gap-2 text-right transition-colors"
           >
             <span className="flex items-center gap-2.5 min-w-0">
-              <Icons.AlarmClock className="w-5 h-5 text-[#B9D175] shrink-0" />
-              <span className="text-xs sm:text-sm font-extrabold text-[#F5FBDA] truncate">
+              <Icons.AlarmClock className="w-5 h-5 text-[#C4E2F5] shrink-0" />
+              <span className="text-xs sm:text-sm font-extrabold text-[#FFFFFF] truncate">
                 منبه المذاكرة
               </span>
             </span>
             {activeReminderCount > 0 && (
               <NumberTicker
                 value={activeReminderCount}
-                className="text-xs font-extrabold text-[#B9D175] shrink-0"
+                className="text-xs font-extrabold text-[#FFFFFF] shrink-0"
               />
             )}
           </motion.button>
@@ -896,18 +896,18 @@ export function HomeAndSubjects({
             whileTap={{ scale: 0.96 }}
             transition={{ type: 'spring', stiffness: 400, damping: 24 }}
             onClick={() => onNavigateTab('chat')}
-            className="min-h-[60px] px-4 py-3.5 rounded-2xl bg-[#F5FBDA]/10 hover:bg-[#B9D175]/22 backdrop-blur-md border border-[#D9EFBD]/22 hover:border-[#B9D175] flex items-center justify-between gap-2 text-right transition-colors"
+            className="min-h-[60px] px-4 py-3.5 rounded-2xl bg-white/12 hover:bg-[#4BB8FA]/28 backdrop-blur-md border border-[#C4E2F5]/30 hover:border-[#FFFFFF] flex items-center justify-between gap-2 text-right transition-colors"
           >
             <span className="flex items-center gap-2.5">
-              <Icons.MessageSquare className="w-5 h-5 text-[#B9D175] shrink-0" />
-              <span className="text-xs sm:text-sm font-extrabold text-[#F5FBDA]">
+              <Icons.MessageSquare className="w-5 h-5 text-[#C4E2F5] shrink-0" />
+              <span className="text-xs sm:text-sm font-extrabold text-[#FFFFFF]">
                 المحادثة
               </span>
             </span>
             {unreadChatCount > 0 && (
               <NumberTicker
                 value={unreadChatCount}
-                className="text-xs font-extrabold text-[#B9D175]"
+                className="text-xs font-extrabold text-[#FFFFFF]"
               />
             )}
           </motion.button>
@@ -918,10 +918,10 @@ export function HomeAndSubjects({
             whileTap={{ scale: 0.96 }}
             transition={{ type: 'spring', stiffness: 400, damping: 24 }}
             onClick={() => onNavigateTab('majalis')}
-            className="min-h-[60px] px-4 py-3.5 rounded-2xl bg-[#F5FBDA]/10 hover:bg-[#B9D175]/22 backdrop-blur-md border border-[#D9EFBD]/22 hover:border-[#B9D175] flex items-center gap-2.5 text-right transition-colors"
+            className="min-h-[60px] px-4 py-3.5 rounded-2xl bg-white/12 hover:bg-[#4BB8FA]/28 backdrop-blur-md border border-[#C4E2F5]/30 hover:border-[#FFFFFF] flex items-center gap-2.5 text-right transition-colors"
           >
-            <Icons.Video className="w-5 h-5 text-[#B9D175] shrink-0" />
-            <span className="text-xs sm:text-sm font-extrabold text-[#F5FBDA]">
+            <Icons.Video className="w-5 h-5 text-[#C4E2F5] shrink-0" />
+            <span className="text-xs sm:text-sm font-extrabold text-[#FFFFFF]">
               مجالس المذاكرة
             </span>
           </motion.button>
@@ -932,17 +932,17 @@ export function HomeAndSubjects({
             whileTap={{ scale: 0.96 }}
             transition={{ type: 'spring', stiffness: 400, damping: 24 }}
             onClick={() => onNavigateTab('account')}
-            className="min-h-[60px] px-4 py-3.5 rounded-2xl bg-[#F5FBDA]/10 hover:bg-[#B9D175]/22 backdrop-blur-md border border-[#D9EFBD]/22 hover:border-[#B9D175] flex items-center gap-2.5 text-right transition-colors"
+            className="min-h-[60px] px-4 py-3.5 rounded-2xl bg-white/12 hover:bg-[#4BB8FA]/28 backdrop-blur-md border border-[#C4E2F5]/30 hover:border-[#FFFFFF] flex items-center gap-2.5 text-right transition-colors"
           >
-            <Icons.User className="w-5 h-5 text-[#B9D175] shrink-0" />
-            <span className="text-xs sm:text-sm font-extrabold text-[#F5FBDA]">
+            <Icons.User className="w-5 h-5 text-[#C4E2F5] shrink-0" />
+            <span className="text-xs sm:text-sm font-extrabold text-[#FFFFFF]">
               حسابي
             </span>
           </motion.button>
         </div>
 
         {/* Upcoming Study Reminder Strip */}
-        <div className="relative mt-5 pt-3.5 border-t border-[#D9EFBD]/18 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div className="relative mt-5 pt-3.5 border-t border-[#C4E2F5]/22 flex flex-wrap items-center justify-between gap-2 text-xs">
           {nextReminder ? (
             <>
               <div className="flex items-center gap-2 min-w-0">
@@ -951,37 +951,37 @@ export function HomeAndSubjects({
                   style={{
                     backgroundColor: getSubjectColor
                       ? getSubjectColor(nextReminder.subjectId)
-                      : '#B9D175',
+                      : '#4BB8FA',
                   }}
                   aria-hidden="true"
                 />
-                <span className="text-[#D9EFBD]/80">المنبه القادم:</span>
-                <span className="font-bold text-[#F5FBDA] truncate">
+                <span className="text-[#C4E2F5]">المنبه القادم:</span>
+                <span className="font-bold text-[#FFFFFF] truncate">
                   {nextReminder.subjectName}
                 </span>
-                <span aria-hidden="true" className="text-[#D9EFBD]/60">·</span>
-                <span className="font-extrabold text-[#B9D175] tabular-nums">
+                <span aria-hidden="true" className="text-[#C4E2F5]/60">·</span>
+                <span className="font-extrabold text-[#FFFFFF] tabular-nums">
                   {formatRemainingCountdown(nextReminder.remindAt, nowTick)}
                 </span>
               </div>
               <button
                 type="button"
                 onClick={() => onOpenReminders(nextReminder.subjectId)}
-                className="font-bold text-[#B9D175] hover:underline whitespace-nowrap"
+                className="font-bold text-[#C4E2F5] hover:text-white hover:underline whitespace-nowrap"
               >
                 إدارة التذكيرات
               </button>
             </>
           ) : (
             <>
-              <div className="flex items-center gap-2 text-[#D9EFBD]/85">
-                <Icons.Clock className="w-4 h-4 text-[#B9D175] shrink-0" />
+              <div className="flex items-center gap-2 text-[#C4E2F5]">
+                <Icons.Clock className="w-4 h-4 text-[#4BB8FA] shrink-0" />
                 <span>اضبط منبهاً لمادة معينة ليتم تنبيهك داخل الموقع في موعد المذاكرة.</span>
               </div>
               <button
                 type="button"
                 onClick={() => onOpenReminders(null)}
-                className="font-bold text-[#B9D175] hover:underline whitespace-nowrap"
+                className="font-bold text-[#FFFFFF] hover:underline whitespace-nowrap"
               >
                 + ضبط منبه جديد
               </button>
@@ -990,11 +990,11 @@ export function HomeAndSubjects({
         </div>
         {/* Resume Last Study Quick Strip */}
         {lastStudy && subjects.some((s) => s.id === lastStudy.subjectId) && (
-          <div className="relative mt-3 pt-3 border-t border-[#D9EFBD]/18 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div className="relative mt-3 pt-3 border-t border-[#C4E2F5]/22 flex flex-wrap items-center justify-between gap-2 text-xs">
             <div className="flex items-center gap-2 min-w-0">
-              <Icons.BookOpen className="w-4 h-4 text-[#B9D175] shrink-0" />
-              <span className="text-[#D9EFBD]/80">أكمل من حيث توقفت:</span>
-              <span className="font-bold text-[#F5FBDA] truncate">
+              <Icons.BookOpen className="w-4 h-4 text-[#4BB8FA] shrink-0" />
+              <span className="text-[#C4E2F5]">أكمل من حيث توقفت:</span>
+              <span className="font-bold text-[#FFFFFF] truncate">
                 {lastStudy.subjectName}
                 {lastStudy.materialTitle ? ` · ${lastStudy.materialTitle}` : ''}
               </span>
@@ -1002,7 +1002,7 @@ export function HomeAndSubjects({
             <button
               type="button"
               onClick={() => onSelectSubject(lastStudy.subjectId)}
-              className="font-bold text-[#B9D175] hover:underline whitespace-nowrap"
+              className="font-bold text-[#FFFFFF] hover:underline whitespace-nowrap"
             >
               فتح المادة
             </button>
