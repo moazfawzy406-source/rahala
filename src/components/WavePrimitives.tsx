@@ -1,27 +1,32 @@
 import React from 'react';
-import { AnimatePresence, motion } from 'motion/react';
-import { CaretLeft } from '@phosphor-icons/react';
 
 /**
- * Seamless horizontal looping wave path (2 identical periods in 1200 units: 0..600 and 600..1200).
- * Translating -50% shifts by one exact period for a zero-jump infinite ocean drift.
+ * Seamless 100%-width organic ocean wave paths (symmetric amplitude across 0..1440).
+ * Every wave stays 100% full-bleed inside a dir="ltr" overflow-hidden frame:
+ *   - NO detached side boxes
+ *   - NO RTL start/end flip bugs
+ *   - Gentle vertical breathing ("rising & falling water") + tiny horizontal sway
+ *     using a wider bleed (-8%..108%) so edges NEVER pull away or leave a seam!
  */
-const WAVE_PATH_SMOOTH =
-  'M0,56 C100,14 200,98 300,56 C400,14 500,98 600,56 C700,14 800,98 900,56 C1000,14 1100,98 1200,56 L1200,120 L0,120 Z';
+const WIDE_WAVE_TOP =
+  'M0,44 C180,10 360,78 540,44 C720,10 900,78 1080,44 C1260,10 1350,58 1440,44 L1440,120 L0,120 Z';
 
-const WAVE_PATH_ALT =
-  'M0,62 C110,104 190,16 300,62 C410,104 490,16 600,62 C710,104 790,16 900,62 C1010,104 1090,16 1200,62 L1200,120 L0,120 Z';
+const WIDE_WAVE_ALT =
+  'M0,58 C200,88 380,18 580,52 C780,86 960,18 1160,52 C1290,74 1380,46 1440,56 L1440,120 L0,120 Z';
 
-const WAVE_VERTICAL_A =
-  'M56,0 C14,100 98,200 56,300 C14,400 98,500 56,600 C14,700 98,800 56,900 C14,1000 98,1100 56,1200 L120,1200 L120,0 Z';
+const SIDE_WAVE_MAIN =
+  'M46,0 C12,150 76,300 44,450 C14,600 78,750 44,900 C16,1050 74,1140 46,1200 L120,1200 L120,0 Z';
 
-const WAVE_VERTICAL_B =
-  'M62,0 C104,110 16,190 62,300 C104,410 16,490 62,600 C104,710 16,790 62,900 C104,1010 16,1090 62,1200 L120,1200 L120,0 Z';
+const SIDE_WAVE_BACK =
+  'M58,0 C82,160 22,320 56,480 C84,640 24,800 58,960 C82,1080 34,1150 58,1200 L120,1200 L120,0 Z';
 
 /**
- * Dual-layer parallax horizontal animated wave edge.
- * position="bottom" draws water filling the bottom area (masking a blue header down into bg).
- * position="top" flips vertically to draw water cresting upward from the bottom edge.
+ * Horizontal breathing wave divider.
+ * Uses dir="ltr" + bleed width (w-[116%] -left-[8%]) so the wave ALWAYS covers 100% of the
+ * container while gently undulating up/down and swaying slightly like real calm water.
+ *
+ * position="bottom": wave crest faces UP, solid fill covers the bottom portion.
+ * position="top":    flipped vertically (wave crest faces DOWN, solid fill covers the top portion).
  */
 export function AnimatedWaveBand({
   fill,
@@ -40,31 +45,32 @@ export function AnimatedWaveBand({
 }) {
   return (
     <div
+      dir="ltr"
       aria-hidden="true"
       className={`pointer-events-none select-none overflow-hidden w-full leading-none ${heightClass} ${
         position === 'top' ? 'rotate-180' : ''
       } ${className}`}
     >
-      <div className="relative w-full h-full">
+      <div className="relative w-full h-full overflow-hidden">
         {backFill && (
           <svg
-            viewBox="0 0 1200 120"
+            viewBox="0 0 1440 120"
             preserveAspectRatio="none"
-            className={`absolute inset-y-0 left-0 w-[200%] h-full opacity-55 ${
-              slow ? 'wave-layer-slow-b' : 'wave-layer-b'
+            className={`absolute -bottom-1 -left-[8%] w-[116%] h-[112%] opacity-45 ${
+              slow ? 'wave-breathe-slow-b' : 'wave-breathe-b'
             }`}
           >
-            <path d={WAVE_PATH_ALT} fill={backFill} />
+            <path d={WIDE_WAVE_ALT} fill={backFill} />
           </svg>
         )}
         <svg
-          viewBox="0 0 1200 120"
+          viewBox="0 0 1440 120"
           preserveAspectRatio="none"
-          className={`absolute inset-y-0 left-0 w-[200%] h-full ${
-            slow ? 'wave-layer-slow-a' : 'wave-layer-a'
+          className={`absolute -bottom-1 -left-[8%] w-[116%] h-[108%] ${
+            slow ? 'wave-breathe-slow-a' : 'wave-breathe-a'
           }`}
         >
-          <path d={WAVE_PATH_SMOOTH} fill={fill} />
+          <path d={WIDE_WAVE_TOP} fill={fill} />
         </svg>
       </div>
     </div>
@@ -72,7 +78,8 @@ export function AnimatedWaveBand({
 }
 
 /**
- * Dual-layer vertical animated wave along the inner edge of the desktop right sidebar (RTL).
+ * Vertical breathing wave along the inner (left) edge of the desktop RTL right sidebar.
+ * Drawn as sky-blue water undulating smoothly over a transparent background (zero white seam, zero scrollbar!).
  */
 export function AnimatedVerticalWave({
   fill,
@@ -85,25 +92,26 @@ export function AnimatedVerticalWave({
 }) {
   return (
     <div
+      dir="ltr"
       aria-hidden="true"
-      className={`pointer-events-none select-none overflow-hidden w-9 h-full ${className}`}
+      className={`pointer-events-none select-none overflow-hidden w-8 h-full ${className}`}
     >
-      <div className="relative w-full h-full">
+      <div className="relative w-full h-full overflow-hidden">
         {backFill && (
           <svg
             viewBox="0 0 120 1200"
             preserveAspectRatio="none"
-            className="absolute inset-x-0 top-0 w-full h-[200%] opacity-55 wave-layer-v-b"
+            className="absolute -right-1 -top-[6%] w-[115%] h-[112%] opacity-45 wave-side-breathe-b"
           >
-            <path d={WAVE_VERTICAL_B} fill={backFill} />
+            <path d={SIDE_WAVE_BACK} fill={backFill} />
           </svg>
         )}
         <svg
           viewBox="0 0 120 1200"
           preserveAspectRatio="none"
-          className="absolute inset-x-0 top-0 w-full h-[200%] wave-layer-v-a"
+          className="absolute -right-1 -top-[6%] w-[115%] h-[112%] wave-side-breathe-a"
         >
-          <path d={WAVE_VERTICAL_A} fill={fill} />
+          <path d={SIDE_WAVE_MAIN} fill={fill} />
         </svg>
       </div>
     </div>
@@ -111,7 +119,8 @@ export function AnimatedVerticalWave({
 }
 
 /**
- * Deep cobalt hero container with gentle animated top ocean crest matching artboards 1–5.
+ * Deep cobalt hero container with seamless rising/falling wave crests inside top & bottom.
+ * Never clips corners or slides in from the side.
  */
 export function WavyHeroCard({
   children,
@@ -121,45 +130,45 @@ export function WavyHeroCard({
   className?: string;
 }) {
   return (
-    <div className={`relative rounded-[28px] overflow-hidden shadow-xl ${className}`}>
-      {/* Flowing subtle top wave highlight inside the cobalt hero */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute top-0 left-0 right-0 h-14 overflow-hidden opacity-25"
-      >
+    <div
+      className={`relative rounded-[28px] overflow-hidden shadow-xl ${className}`}
+      style={{ backgroundColor: 'var(--ocean-cobalt)' }}
+    >
+      {/* Seamless top breathing wave crest */}
+      <div dir="ltr" aria-hidden="true" className="pointer-events-none absolute top-0 left-0 right-0 h-14 overflow-hidden">
         <svg
-          viewBox="0 0 1200 120"
+          viewBox="0 0 1440 120"
           preserveAspectRatio="none"
-          className="w-[200%] h-full wave-layer-slow-a rotate-180"
+          className="absolute -top-2 -left-[8%] w-[116%] h-[120%] rotate-180 opacity-20 wave-breathe-slow-a"
         >
-          <path d={WAVE_PATH_SMOOTH} fill="#80CEFD" />
+          <path d={WIDE_WAVE_TOP} fill="#80CEFD" />
         </svg>
       </div>
+
+      {/* Seamless bottom breathing wave swell */}
+      <div dir="ltr" aria-hidden="true" className="pointer-events-none absolute bottom-0 left-0 right-0 h-10 overflow-hidden">
+        <svg
+          viewBox="0 0 1440 120"
+          preserveAspectRatio="none"
+          className="absolute -bottom-2 -left-[8%] w-[116%] h-[120%] opacity-15 wave-breathe-slow-b"
+        >
+          <path d={WIDE_WAVE_ALT} fill="#80CEFD" />
+        </svg>
+      </div>
+
       <div
         className="relative z-10 px-5 sm:px-8 py-6 sm:py-8"
         style={{ color: 'var(--ocean-ink-on-dark)' }}
       >
         {children}
       </div>
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute bottom-0 left-0 right-0 h-6 overflow-hidden opacity-15"
-      >
-        <svg
-          viewBox="0 0 1200 120"
-          preserveAspectRatio="none"
-          className="w-[200%] h-full wave-layer-b"
-        >
-          <path d={WAVE_PATH_ALT} fill="#80CEFD" />
-        </svg>
-      </div>
     </div>
   );
 }
 
 /**
- * Two-tone animated ocean wave panel matching Dashboard (artboard 2) & Account (artboard 4).
- * Top band = --ocean-azure; Animated wave sweeps seamlessly into --ocean-azure-low bottom body.
+ * Two-tone seamless ocean wave panel matching Dashboard (artboard 2) & Account (artboard 4).
+ * Top band = --ocean-azure; gentle rising/falling wave divides cleanly into --ocean-azure-low.
  */
 export function WavyTwoTonePanel({
   topContent,
@@ -176,23 +185,23 @@ export function WavyTwoTonePanel({
       style={{ backgroundColor: 'var(--ocean-azure)' }}
     >
       <div
-        className="relative z-10 px-5 sm:px-7 pt-5 sm:pt-6 pb-4"
+        className="relative z-10 px-5 sm:px-7 pt-5 sm:pt-6 pb-3"
         style={{ color: 'var(--ocean-ink-on-dark)' }}
       >
         {topContent}
       </div>
       {bottomContent !== undefined && (
         <div className="relative" style={{ backgroundColor: 'var(--ocean-azure-low)' }}>
-          <div className="absolute -top-6 sm:-top-7 left-0 right-0 pointer-events-none">
+          <div className="relative -mt-1 pointer-events-none" style={{ backgroundColor: 'var(--ocean-azure)' }}>
             <AnimatedWaveBand
               fill="var(--ocean-azure-low)"
               backFill="rgba(196, 226, 245, 0.35)"
-              heightClass="h-6 sm:h-7"
+              heightClass="h-8 sm:h-9"
               slow
             />
           </div>
           <div
-            className="relative z-10 px-5 sm:px-7 pt-3 sm:pt-4 pb-5 sm:pb-6"
+            className="relative z-10 px-5 sm:px-7 pt-2 sm:pt-3 pb-5 sm:pb-6"
             style={{ color: 'var(--ocean-ink-on-dark)' }}
           >
             {bottomContent}
@@ -205,6 +214,8 @@ export function WavyTwoTonePanel({
 
 /**
  * Wavy sky-blue subject card matching Home Artboards 1 & 5.
+ * Both top & bottom waves are full-bleed (dir="ltr" -left-[8%] w-[116%]) and gently
+ * undulate UP/DOWN — zero corner gaps, zero side boxes!
  */
 export function WavySubjectCard({
   title,
@@ -224,30 +235,33 @@ export function WavySubjectCard({
       className={`wave-subject-card relative text-right w-full overflow-hidden rounded-[22px] min-h-[126px] sm:min-h-[144px] flex flex-col justify-between p-4 sm:p-5 shadow-md cursor-pointer ${className}`}
       style={{ backgroundColor: 'var(--ocean-sky)' }}
     >
-      {/* Subtle drifting crest inside top edge */}
+      {/* Seamless top crest gently breathing up & down */}
       <div
+        dir="ltr"
         aria-hidden="true"
-        className="pointer-events-none absolute top-0 left-0 right-0 h-8 overflow-hidden opacity-25"
+        className="pointer-events-none absolute top-0 left-0 right-0 h-10 overflow-hidden"
       >
         <svg
-          viewBox="0 0 1200 120"
+          viewBox="0 0 1440 120"
           preserveAspectRatio="none"
-          className="w-[200%] h-full rotate-180 wave-layer-slow-a"
+          className="absolute -top-2 -left-[8%] w-[116%] h-[120%] rotate-180 opacity-24 wave-breathe-slow-a"
         >
-          <path d={WAVE_PATH_SMOOTH} fill="#FFFFFF" />
+          <path d={WIDE_WAVE_TOP} fill="#FFFFFF" />
         </svg>
       </div>
-      {/* Subtle drifting swell along bottom edge */}
+
+      {/* Seamless bottom swell gently breathing up & down */}
       <div
+        dir="ltr"
         aria-hidden="true"
-        className="pointer-events-none absolute bottom-0 left-0 right-0 h-7 overflow-hidden opacity-25"
+        className="pointer-events-none absolute bottom-0 left-0 right-0 h-10 overflow-hidden"
       >
         <svg
-          viewBox="0 0 1200 120"
+          viewBox="0 0 1440 120"
           preserveAspectRatio="none"
-          className="w-[200%] h-full wave-layer-slow-b"
+          className="absolute -bottom-2 -left-[8%] w-[116%] h-[120%] opacity-22 wave-breathe-slow-b"
         >
-          <path d={WAVE_PATH_ALT} fill="var(--ocean-cobalt)" />
+          <path d={WIDE_WAVE_ALT} fill="var(--ocean-cobalt)" />
         </svg>
       </div>
 
@@ -313,32 +327,30 @@ export function WavyPillAccordion({
               {badge}
             </span>
           )}
-          <motion.span
-            animate={{ rotate: open ? -90 : 0 }}
-            transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-            className="flex items-center justify-center"
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            className={`w-5 h-5 transition-transform duration-200 ${open ? '-rotate-90' : ''}`}
             style={{ color: 'var(--illus-bar-icon)' }}
           >
-            <CaretLeft weight="bold" className="w-5 h-5" />
-          </motion.span>
+            <path
+              d="M15 5l-7 7 7 7"
+              stroke="currentColor"
+              strokeWidth="2.8"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
         </div>
       </button>
 
-      <AnimatePresence initial={false}>
-        {open && (
-          <motion.div
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: 'auto', opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
-            transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
-            className="overflow-hidden mx-2.5 sm:mx-5 -mt-2"
-          >
-            <div className="rahhala-illus-drawer rounded-b-[26px] pt-5 pb-4 px-4 sm:px-6 shadow-inner">
-              {children}
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      {open && (
+        <div className="overflow-hidden mx-2.5 sm:mx-5 -mt-2 transition-all">
+          <div className="rahhala-illus-drawer rounded-b-[26px] pt-5 pb-4 px-4 sm:px-6 shadow-inner">
+            {children}
+          </div>
+        </div>
+      )}
     </div>
   );
 }

@@ -75,18 +75,19 @@ export function ExamCountdownBanner({
       className="relative overflow-hidden rounded-[22px] shadow-md"
       style={{ backgroundColor: 'var(--ocean-azure)' }}
     >
-      {/* Subtle drifting wave along lower edge of the Exam Ribbon */}
+      {/* Seamless rising/falling wave along lower edge of the Exam Ribbon */}
       <div
+        dir="ltr"
         aria-hidden="true"
-        className="pointer-events-none absolute bottom-0 left-0 right-0 h-6 overflow-hidden opacity-22"
+        className="pointer-events-none absolute bottom-0 left-0 right-0 h-8 overflow-hidden"
       >
         <svg
-          viewBox="0 0 1200 120"
+          viewBox="0 0 1440 120"
           preserveAspectRatio="none"
-          className="w-[200%] h-full wave-layer-slow-a"
+          className="absolute -bottom-2 -left-[8%] w-[116%] h-[120%] opacity-22 wave-breathe-slow-a"
         >
           <path
-            d="M0,56 C100,14 200,98 300,56 C400,14 500,98 600,56 C700,14 800,98 900,56 C1000,14 1100,98 1200,56 L1200,120 L0,120 Z"
+            d="M0,44 C180,10 360,78 540,44 C720,10 900,78 1080,44 C1260,10 1350,58 1440,44 L1440,120 L0,120 Z"
             fill="#FFFFFF"
           />
         </svg>

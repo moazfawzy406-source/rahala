@@ -500,7 +500,7 @@ export default function App() {
         {/* Top Wavy Sky-Blue Header matching Artboards 1–5 */}
         {!isTheaterActive && (
         <header
-          className="shrink-0 relative z-30 pt-2.5 sm:pt-3 pb-7 sm:pb-9 px-3 sm:px-6"
+          className="shrink-0 relative z-30 pt-2.5 sm:pt-3 pb-8 sm:pb-10 px-3 sm:px-6"
           style={{ backgroundColor: 'var(--ocean-sky)' }}
         >
           <div className="relative z-10 flex items-center justify-between gap-2">
@@ -635,8 +635,8 @@ export default function App() {
             </div>
           </div>
 
-          {/* Animated double-layer ocean wave bottom edge */}
-          <div className="absolute -bottom-px left-0 right-0 pointer-events-none z-0">
+          {/* Animated double-layer ocean wave bottom edge — stops cleanly at desktop sidebar for a seamless L-shape */}
+          <div className="absolute -bottom-px left-0 right-0 md:right-48 lg:right-52 pointer-events-none z-0 overflow-hidden">
             <AnimatedWaveBand
               fill="var(--ocean-bg-top)"
               backFill="var(--ocean-sky-soft)"
@@ -646,63 +646,64 @@ export default function App() {
         </header>
         )}
 
-        {/* Main Shell: Desktop RTL Wavy Sky-Blue Sidebar + Content */}
-        <div className="flex-1 flex min-h-0 relative">
+        {/* Main Shell: Seamless Desktop RTL Wavy Sky-Blue Sidebar + Content */}
+        <div className="flex-1 flex min-h-0 relative overflow-hidden">
           {!isTheaterActive && (
-          <aside
-            aria-label="التنقل الرئيسي"
-            className="hidden md:flex relative flex-col w-52 lg:w-56 shrink-0 pt-6 pb-6 pr-4 pl-10 gap-3.5 overflow-y-auto overscroll-contain z-20"
-            style={{ backgroundColor: 'var(--ocean-sky)' }}
-          >
-            {/* Animated vertical ocean wave on inner (left) edge */}
+          <div className="hidden md:flex relative shrink-0 z-20">
+            <aside
+              aria-label="التنقل الرئيسي"
+              className="flex flex-col w-48 lg:w-52 h-full shrink-0 pt-6 pb-6 px-4 gap-3.5 overflow-y-auto overflow-x-hidden overscroll-contain"
+              style={{ backgroundColor: 'var(--ocean-sky)' }}
+            >
+              {visibleNavItems.map((item) => {
+                const active = activeTab === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => handleNavClick(item.id)}
+                    className="relative z-10 min-h-[44px] px-5 rounded-full flex items-center justify-center gap-2 text-[16px] font-extrabold transition-all shadow-sm cursor-pointer"
+                    style={{
+                      backgroundColor: active ? 'transparent' : 'var(--ocean-pill-idle-bg)',
+                      color: active ? 'var(--ocean-pill-active-fg)' : 'var(--ocean-pill-idle-fg)',
+                    }}
+                  >
+                    {active && (
+                      <motion.span
+                        layoutId="desktop-nav-active"
+                        transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                        className="absolute inset-0 rounded-full shadow-md"
+                        style={{ backgroundColor: 'var(--ocean-pill-active-bg)' }}
+                        aria-hidden="true"
+                      />
+                    )}
+                    <span className="relative z-10 truncate">{item.label}</span>
+                    {typeof item.badge === 'number' && item.badge > 0 && (
+                      <span
+                        className="relative z-10 text-[10px] font-extrabold tabular-nums px-1.5 py-0.5 rounded-full"
+                        style={{
+                          backgroundColor: 'rgba(255,255,255,0.28)',
+                          color: active ? 'var(--ocean-pill-active-fg)' : 'var(--ocean-pill-idle-fg)',
+                        }}
+                      >
+                        {item.badge}
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
+            </aside>
+            {/* Sky-blue vertical water wave projecting seamlessly out into the airy canvas (zero white gap, zero scrollbar) */}
             <AnimatedVerticalWave
-              fill="var(--ocean-bg-top)"
+              fill="var(--ocean-sky)"
               backFill="var(--ocean-sky-soft)"
-              className="absolute top-0 bottom-0 left-[-1px] z-0"
+              className="absolute top-0 bottom-0 -left-8 pointer-events-none z-10"
             />
-
-            {visibleNavItems.map((item) => {
-              const active = activeTab === item.id;
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => handleNavClick(item.id)}
-                  className="relative z-10 min-h-[44px] px-5 rounded-full flex items-center justify-center gap-2 text-[16px] font-extrabold transition-all shadow-sm cursor-pointer"
-                  style={{
-                    backgroundColor: active ? 'transparent' : 'var(--ocean-pill-idle-bg)',
-                    color: active ? 'var(--ocean-pill-active-fg)' : 'var(--ocean-pill-idle-fg)',
-                  }}
-                >
-                  {active && (
-                    <motion.span
-                      layoutId="desktop-nav-active"
-                      transition={{ type: 'spring', stiffness: 420, damping: 32 }}
-                      className="absolute inset-0 rounded-full shadow-md"
-                      style={{ backgroundColor: 'var(--ocean-pill-active-bg)' }}
-                      aria-hidden="true"
-                    />
-                  )}
-                  <span className="relative z-10 truncate">{item.label}</span>
-                  {typeof item.badge === 'number' && item.badge > 0 && (
-                    <span
-                      className="relative z-10 text-[10px] font-extrabold tabular-nums px-1.5 py-0.5 rounded-full"
-                      style={{
-                        backgroundColor: 'rgba(255,255,255,0.28)',
-                        color: active ? 'var(--ocean-pill-active-fg)' : 'var(--ocean-pill-idle-fg)',
-                      }}
-                    >
-                      {item.badge}
-                    </span>
-                  )}
-                </button>
-              );
-            })}
-          </aside>
+          </div>
           )}
 
           <main
-            className={`flex-1 min-w-0 min-h-0 overflow-y-auto overscroll-contain px-3 sm:px-6 lg:px-8 mx-auto w-full ${
+            className={`flex-1 min-w-0 min-h-0 overflow-y-auto overscroll-contain px-3 sm:px-6 md:pr-11 lg:pr-12 lg:pl-8 mx-auto w-full ${
               isTheaterActive
                 ? 'max-w-[1520px] py-3 sm:py-4'
                 : activeTab === 'chat'
@@ -825,7 +826,7 @@ export default function App() {
           className="md:hidden fixed bottom-0 left-0 right-0 z-30 safe-bottom-nav"
           style={{ backgroundColor: 'var(--ocean-sky)' }}
         >
-          <div className="absolute -top-6 left-0 right-0 pointer-events-none">
+          <div className="absolute -top-6 left-0 right-0 pointer-events-none overflow-hidden">
             <AnimatedWaveBand
               fill="var(--ocean-sky)"
               backFill="var(--ocean-sky-soft)"

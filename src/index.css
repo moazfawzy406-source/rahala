@@ -462,59 +462,60 @@ html[data-theme="light"] {
   background: linear-gradient(180deg, var(--ocean-bg-top) 0%, var(--ocean-bg-bottom) 100%);
 }
 
-@keyframes ocean-drift-a {
-  0% { transform: translate3d(0, 0, 0); }
-  100% { transform: translate3d(-50%, 0, 0); }
+@keyframes ocean-breathe-a {
+  0%, 100% { transform: translate3d(-2%, 0px, 0) scaleY(1); }
+  50% { transform: translate3d(2%, 5px, 0) scaleY(1.16); }
 }
 
-@keyframes ocean-drift-b {
-  0% { transform: translate3d(-50%, 0, 0); }
-  100% { transform: translate3d(0, 0, 0); }
+@keyframes ocean-breathe-b {
+  0%, 100% { transform: translate3d(2%, 3px, 0) scaleY(1.14); }
+  50% { transform: translate3d(-2%, -2px, 0) scaleY(0.94); }
 }
 
-@keyframes ocean-drift-v-a {
-  0% { transform: translate3d(0, 0, 0); }
-  100% { transform: translate3d(0, -50%, 0); }
+@keyframes ocean-side-breathe-a {
+  0%, 100% { transform: translate3d(0px, -2%, 0) scaleX(1); }
+  50% { transform: translate3d(-5px, 2%, 0) scaleX(1.18); }
 }
 
-@keyframes ocean-drift-v-b {
-  0% { transform: translate3d(0, -50%, 0); }
-  100% { transform: translate3d(0, 0, 0); }
+@keyframes ocean-side-breathe-b {
+  0%, 100% { transform: translate3d(-4px, 2%, 0) scaleX(1.14); }
+  50% { transform: translate3d(2px, -2%, 0) scaleX(0.94); }
 }
 
-@keyframes ocean-float-gentle {
-  0%, 100% { transform: translate3d(0, 0, 0); }
-  50% { transform: translate3d(0, -3px, 0); }
-}
-
-.wave-layer-a {
+.wave-breathe-a {
+  transform-origin: center bottom;
   will-change: transform;
-  animation: ocean-drift-a 16s linear infinite;
+  animation: ocean-breathe-a 6.5s ease-in-out infinite;
 }
 
-.wave-layer-b {
+.wave-breathe-b {
+  transform-origin: center bottom;
   will-change: transform;
-  animation: ocean-drift-b 24s linear infinite;
+  animation: ocean-breathe-b 8.5s ease-in-out infinite;
 }
 
-.wave-layer-slow-a {
+.wave-breathe-slow-a {
+  transform-origin: center bottom;
   will-change: transform;
-  animation: ocean-drift-a 26s linear infinite;
+  animation: ocean-breathe-a 8s ease-in-out infinite;
 }
 
-.wave-layer-slow-b {
+.wave-breathe-slow-b {
+  transform-origin: center bottom;
   will-change: transform;
-  animation: ocean-drift-b 34s linear infinite;
+  animation: ocean-breathe-b 10.5s ease-in-out infinite;
 }
 
-.wave-layer-v-a {
+.wave-side-breathe-a {
+  transform-origin: right center;
   will-change: transform;
-  animation: ocean-drift-v-a 22s linear infinite;
+  animation: ocean-side-breathe-a 7.5s ease-in-out infinite;
 }
 
-.wave-layer-v-b {
+.wave-side-breathe-b {
+  transform-origin: right center;
   will-change: transform;
-  animation: ocean-drift-v-b 30s linear infinite;
+  animation: ocean-side-breathe-b 9.5s ease-in-out infinite;
 }
 
 .wave-subject-card {
@@ -551,12 +552,12 @@ html[data-theme="light"] {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .wave-layer-a,
-  .wave-layer-b,
-  .wave-layer-slow-a,
-  .wave-layer-slow-b,
-  .wave-layer-v-a,
-  .wave-layer-v-b {
+  .wave-breathe-a,
+  .wave-breathe-b,
+  .wave-breathe-slow-a,
+  .wave-breathe-slow-b,
+  .wave-side-breathe-a,
+  .wave-side-breathe-b {
     animation: none !important;
   }
 }
