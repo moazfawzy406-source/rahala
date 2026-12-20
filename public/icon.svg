@@ -1,13 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
   <rect width="512" height="512" rx="116" fill="#450C3F"/>
   <rect x="26" y="26" width="460" height="460" rx="94" stroke="#D9EFBD" stroke-opacity="0.24" stroke-width="5"/>
-  <!-- Guiding 4-point Compass Star -->
-  <path d="M256 76L282 154L360 180L282 206L256 284L230 206L152 180L230 154L256 76Z" fill="#B9D175"/>
-  <!-- Open Book Wings -->
-  <path d="M98 258C98 241.431 111.431 228 128 228H196C228 228 248 248 256 278C264 248 284 228 316 228H384C400.569 228 414 241.431 414 258V372C414 388.569 400.569 402 384 402H308C284 402 264 412 256 430C248 412 228 402 204 402H128C111.431 402 98 388.569 98 372V258Z" stroke="#F5FBDA" stroke-width="26" stroke-linejoin="round"/>
-  <path d="M256 278V424" stroke="#F5FBDA" stroke-width="22" stroke-linecap="round"/>
-  <path d="M150 296H204" stroke="#B9D175" stroke-width="20" stroke-linecap="round"/>
-  <path d="M308 296H362" stroke="#B9D175" stroke-width="20" stroke-linecap="round"/>
-  <path d="M150 342H196" stroke="#D9EFBD" stroke-opacity="0.7" stroke-width="18" stroke-linecap="round"/>
-  <path d="M316 342H362" stroke="#D9EFBD" stroke-opacity="0.7" stroke-width="18" stroke-linecap="round"/>
+  <!-- Ra Monogram (Concept 03) — Geometric Arabic Ra swoosh -->
+  <path d="M334 134C362 164 368 222 334 268C294 324 214 360 120 384" stroke="#F5FBDA" stroke-width="52" stroke-linecap="round"/>
+  <path d="M312 318C260 362 192 398 112 424" stroke="#B9D175" stroke-width="32" stroke-linecap="round"/>
+  <!-- Guiding 4-point star -->
+  <path d="M180 96L203 154L261 177L203 200L180 258L157 200L99 177L157 154L180 96Z" fill="#B9D175"/>
+  <!-- Accent dot -->
+  <circle cx="356" cy="118" r="24" fill="#D9EFBD"/>
 </svg>

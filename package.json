@@ -21,6 +21,7 @@
   "dependencies": {
     "@google/genai": "^2.4.0",
     "@mediapipe/selfie_segmentation": "^0.1.1675465747",
+    "@phosphor-icons/react": "^2.1.10",
     "@tailwindcss/vite": "^4.3.3",
     "@types/archiver": "^8.0.0",
     "@types/better-sqlite3": "^9.6.0",

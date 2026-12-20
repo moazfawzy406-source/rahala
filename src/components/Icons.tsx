@@ -1,87 +1,93 @@
 import React from 'react';
 import {
-  AlarmClock,
+  Alarm,
+  ArrowCounterClockwise,
   ArrowDown,
   ArrowRight,
   ArrowUp,
-  BarChart3,
+  ArrowsClockwise,
+  ArrowsIn,
+  ArrowsOut,
+  Bank,
   Bell,
-  BellRing,
-  BookOpen,
+  BellRinging,
+  BookOpenText,
+  CaretDown,
+  CaretLeft,
+  ChartBar,
+  ChatCircleText,
   Check,
-  CheckCheck,
-  CheckCircle2,
+  CheckCircle,
+  Checks,
   Clock,
-  ChevronDown,
-  ChevronLeft,
-  Columns2,
+  Columns,
   Compass,
   Copy,
-  Download,
-  Edit3,
-  ExternalLink,
+  DotsThreeVertical,
+  DownloadSimple,
   Eye,
-  EyeOff,
+  EyeSlash,
   Feather,
   FileText,
   FolderPlus,
-  Hand,
+  GearSix,
+  HandWaving,
   Headphones,
   Image as ImageIcon,
   Info,
-  Landmark,
-  Layers,
-  LayoutGrid,
-  Link2,
+  LinkSimple,
   Lock,
-  LogOut,
-  Maximize2,
-  Mic,
-  Minimize2,
+  LockOpen,
+  MagnifyingGlass,
+  Microphone,
+  MicrophoneSlash,
   Monitor,
-  MoreVertical,
   Palette,
+  PaperPlaneTilt,
   Paperclip,
   Pause,
-  PhoneOff,
-  Pin,
-  PinOff,
+  PencilSimple,
+  PhoneDisconnect,
   Play,
   Plus,
-  Reply,
-  RotateCcw,
-  ScrollText,
-  Search,
-  Send,
-  Settings,
+  PushPin,
+  PushPinSlash,
+  Scroll,
+  Share,
   Shield,
   ShieldCheck,
+  SignOut,
   SlidersHorizontal,
-  Smile,
-  Sparkles,
+  Smiley,
+  Sparkle,
   Square,
+  SquaresFour,
+  Stack,
   Star,
-  Trash2,
+  TextT,
+  Trash,
   Trophy,
-  Type,
-  Unlock,
-  Upload,
+  UploadSimple,
   User,
   UserCheck,
+  UserMinus,
   UserPlus,
-  Users,
-  UserX,
-  Video,
-  VideoOff,
-  Volume2,
-  VolumeX,
-  MicOff,
+  UsersThree,
+  VideoCamera,
+  VideoCameraSlash,
+  WarningCircle,
+  SpeakerHigh,
+  SpeakerSlash,
   X,
-  MessageSquare,
-  AlertCircle,
-  RefreshCw,
-} from 'lucide-react';
+  ArrowSquareOut,
+} from '@phosphor-icons/react';
 
+type IconProps = { className?: string };
+
+/**
+ * RahhalaBrandLogo — Concept 03: Ra Monogram (مونوجرام «ر»)
+ * Geometric swoosh inspired by Arabic «ر» paired with a 4-point guiding star.
+ */
 export function RahhalaBookMark({ className = 'w-7 h-7' }: { className?: string }) {
   return (
     <svg
@@ -90,116 +96,120 @@ export function RahhalaBookMark({ className = 'w-7 h-7' }: { className?: string 
       className={className}
       aria-hidden="true"
     >
-      {/* Guiding 4-point Compass Star */}
       <path
-        d="M48 10L53.6 26.8L70.4 32.4L53.6 38L48 54.8L42.4 38L25.6 32.4L42.4 26.8L48 10Z"
-        fill="currentColor"
+        d="M62 24C67.5 30 68.5 41 62 50C54.5 60.5 39 67.5 22 72"
+        stroke="currentColor"
+        strokeWidth="10"
+        strokeLinecap="round"
       />
-      {/* Open Book */}
       <path
-        d="M15 47C15 43.134 18.134 40 22 40H35C41.5 40 46.2 44.1 48 50.2C49.8 44.1 54.5 40 61 40H74C77.866 40 81 43.134 81 47V69C81 72.866 77.866 76 74 76H58.5C53.5 76 49.6 78.2 48 82C46.4 78.2 42.5 76 37.5 76H22C18.134 76 15 72.866 15 69V47Z"
+        d="M58 60C48 68 35 75 20 80"
         stroke="currentColor"
         strokeWidth="6"
-        strokeLinejoin="round"
+        strokeLinecap="round"
+        opacity="0.72"
       />
-      <path d="M48 50V81" stroke="currentColor" strokeWidth="5.2" strokeLinecap="round" />
-      <path d="M27 55H38M58 55H69" stroke="currentColor" strokeWidth="4.6" strokeLinecap="round" opacity="0.72" />
+      <path
+        d="M34 18L38.2 28.8L49 33L38.2 37.2L34 48L29.8 37.2L19 33L29.8 28.8L34 18Z"
+        fill="currentColor"
+      />
+      <circle cx="66" cy="22" r="5" fill="currentColor" opacity="0.85" />
     </svg>
   );
 }
 
 export function SubjectIcon({ name, className = 'w-5 h-5' }: { name: string; className?: string }) {
-  const props = { className, strokeWidth: 1.8, 'aria-hidden': true as const };
+  const props = { className, weight: 'duotone' as const, 'aria-hidden': true as const };
   switch (name) {
     case 'feather':
       return <Feather {...props} />;
     case 'scroll':
-      return <ScrollText {...props} />;
+      return <Scroll {...props} />;
     case 'landmark':
-      return <Landmark {...props} />;
+      return <Bank {...props} />;
     case 'compass':
       return <Compass {...props} />;
     case 'layers':
-      return <Layers {...props} />;
+      return <Stack {...props} />;
     default:
-      return <BookOpen {...props} />;
+      return <BookOpenText {...props} />;
   }
 }
 
 export const Icons = {
-  AlarmClock: (p: { className?: string }) => <AlarmClock strokeWidth={1.8} aria-hidden="true" {...p} />,
-  ArrowDown: (p: { className?: string }) => <ArrowDown strokeWidth={1.8} aria-hidden="true" {...p} />,
-  ArrowRight: (p: { className?: string }) => <ArrowRight strokeWidth={1.8} aria-hidden="true" {...p} />,
-  ArrowUp: (p: { className?: string }) => <ArrowUp strokeWidth={1.8} aria-hidden="true" {...p} />,
-  BarChart: (p: { className?: string }) => <BarChart3 strokeWidth={1.8} aria-hidden="true" {...p} />,
-  Bell: (p: { className?: string }) => <Bell strokeWidth={1.8} aria-hidden="true" {...p} />,
-  BellRing: (p: { className?: string }) => <BellRing strokeWidth={1.8} aria-hidden="true" {...p} />,
-  BookOpen: (p: { className?: string }) => <BookOpen strokeWidth={1.8} aria-hidden="true" {...p} />,
-  Check: (p: { className?: string }) => <Check strokeWidth={1.8} aria-hidden="true" {...p} />,
-  CheckCheck: (p: { className?: string }) => <CheckCheck strokeWidth={1.8} aria-hidden="true" {...p} />,
-  CheckCircle: (p: { className?: string }) => <CheckCircle2 strokeWidth={1.8} aria-hidden="true" {...p} />,
-  Clock: (p: { className?: string }) => <Clock strokeWidth={1.8} aria-hidden="true" {...p} />,
-  ChevronDown: (p: { className?: string }) => <ChevronDown strokeWidth={1.8} aria-hidden="true" {...p} />,
-  ChevronLeft: (p: { className?: string }) => <ChevronLeft strokeWidth={1.8} aria-hidden="true" {...p} />,
-  Columns: (p: { className?: string }) => <Columns2 strokeWidth={1.8} aria-hidden="true" {...p} />,
-  Copy: (p: { className?: string }) => <Copy strokeWidth={1.8} aria-hidden="true" {...p} />,
-  Download: (p: { className?: string }) => <Download strokeWidth={1.8} aria-hidden="true" {...p} />,
-  Edit: (p: { className?: string }) => <Edit3 strokeWidth={1.8} aria-hidden="true" {...p} />,
-  ExternalLink: (p: { className?: string }) => <ExternalLink strokeWidth={1.8} aria-hidden="true" {...p} />,
-  Eye: (p: { className?: string }) => <Eye strokeWidth={1.8} aria-hidden="true" {...p} />,
-  EyeOff: (p: { className?: string }) => <EyeOff strokeWidth={1.8} aria-hidden="true" {...p} />,
-  FileText: (p: { className?: string }) => <FileText strokeWidth={1.8} aria-hidden="true" {...p} />,
-  FolderPlus: (p: { className?: string }) => <FolderPlus strokeWidth={1.8} aria-hidden="true" {...p} />,
-  Hand: (p: { className?: string }) => <Hand strokeWidth={1.8} aria-hidden="true" {...p} />,
-  Headphones: (p: { className?: string }) => <Headphones strokeWidth={1.8} aria-hidden="true" {...p} />,
-  Image: (p: { className?: string }) => <ImageIcon strokeWidth={1.8} aria-hidden="true" {...p} />,
-  Info: (p: { className?: string }) => <Info strokeWidth={1.8} aria-hidden="true" {...p} />,
-  LayoutGrid: (p: { className?: string }) => <LayoutGrid strokeWidth={1.8} aria-hidden="true" {...p} />,
-  Link: (p: { className?: string }) => <Link2 strokeWidth={1.8} aria-hidden="true" {...p} />,
-  Lock: (p: { className?: string }) => <Lock strokeWidth={1.8} aria-hidden="true" {...p} />,
-  LogOut: (p: { className?: string }) => <LogOut strokeWidth={1.8} aria-hidden="true" {...p} />,
-  Maximize: (p: { className?: string }) => <Maximize2 strokeWidth={1.8} aria-hidden="true" {...p} />,
-  MessageSquare: (p: { className?: string }) => <MessageSquare strokeWidth={1.8} aria-hidden="true" {...p} />,
-  Mic: (p: { className?: string }) => <Mic strokeWidth={1.8} aria-hidden="true" {...p} />,
-  MicOff: (p: { className?: string }) => <MicOff strokeWidth={1.8} aria-hidden="true" {...p} />,
-  Minimize: (p: { className?: string }) => <Minimize2 strokeWidth={1.8} aria-hidden="true" {...p} />,
-  Monitor: (p: { className?: string }) => <Monitor strokeWidth={1.8} aria-hidden="true" {...p} />,
-  MoreVertical: (p: { className?: string }) => <MoreVertical strokeWidth={1.8} aria-hidden="true" {...p} />,
-  Palette: (p: { className?: string }) => <Palette strokeWidth={1.8} aria-hidden="true" {...p} />,
-  Paperclip: (p: { className?: string }) => <Paperclip strokeWidth={1.8} aria-hidden="true" {...p} />,
-  Pause: (p: { className?: string }) => <Pause strokeWidth={1.8} aria-hidden="true" {...p} />,
-  PhoneOff: (p: { className?: string }) => <PhoneOff strokeWidth={1.8} aria-hidden="true" {...p} />,
-  Pin: (p: { className?: string }) => <Pin strokeWidth={1.8} aria-hidden="true" {...p} />,
-  PinOff: (p: { className?: string }) => <PinOff strokeWidth={1.8} aria-hidden="true" {...p} />,
-  Play: (p: { className?: string }) => <Play strokeWidth={1.8} aria-hidden="true" {...p} />,
-  Plus: (p: { className?: string }) => <Plus strokeWidth={1.8} aria-hidden="true" {...p} />,
-  Refresh: (p: { className?: string }) => <RefreshCw strokeWidth={1.8} aria-hidden="true" {...p} />,
-  Reply: (p: { className?: string }) => <Reply strokeWidth={1.8} aria-hidden="true" {...p} />,
-  RotateCcw: (p: { className?: string }) => <RotateCcw strokeWidth={1.8} aria-hidden="true" {...p} />,
-  Search: (p: { className?: string }) => <Search strokeWidth={1.8} aria-hidden="true" {...p} />,
-  Send: (p: { className?: string }) => <Send strokeWidth={1.8} aria-hidden="true" {...p} />,
-  Settings: (p: { className?: string }) => <Settings strokeWidth={1.8} aria-hidden="true" {...p} />,
-  Shield: (p: { className?: string }) => <Shield strokeWidth={1.8} aria-hidden="true" {...p} />,
-  ShieldCheck: (p: { className?: string }) => <ShieldCheck strokeWidth={1.8} aria-hidden="true" {...p} />,
-  Sliders: (p: { className?: string }) => <SlidersHorizontal strokeWidth={1.8} aria-hidden="true" {...p} />,
-  Smile: (p: { className?: string }) => <Smile strokeWidth={1.8} aria-hidden="true" {...p} />,
-  Sparkles: (p: { className?: string }) => <Sparkles strokeWidth={1.8} aria-hidden="true" {...p} />,
-  Square: (p: { className?: string }) => <Square strokeWidth={1.8} aria-hidden="true" {...p} />,
-  Star: (p: { className?: string }) => <Star strokeWidth={1.8} aria-hidden="true" {...p} />,
-  Trash: (p: { className?: string }) => <Trash2 strokeWidth={1.8} aria-hidden="true" {...p} />,
-  Trophy: (p: { className?: string }) => <Trophy strokeWidth={1.8} aria-hidden="true" {...p} />,
-  Type: (p: { className?: string }) => <Type strokeWidth={1.8} aria-hidden="true" {...p} />,
-  Unlock: (p: { className?: string }) => <Unlock strokeWidth={1.8} aria-hidden="true" {...p} />,
-  Upload: (p: { className?: string }) => <Upload strokeWidth={1.8} aria-hidden="true" {...p} />,
-  User: (p: { className?: string }) => <User strokeWidth={1.8} aria-hidden="true" {...p} />,
-  UserCheck: (p: { className?: string }) => <UserCheck strokeWidth={1.8} aria-hidden="true" {...p} />,
-  UserPlus: (p: { className?: string }) => <UserPlus strokeWidth={1.8} aria-hidden="true" {...p} />,
-  Users: (p: { className?: string }) => <Users strokeWidth={1.8} aria-hidden="true" {...p} />,
-  UserX: (p: { className?: string }) => <UserX strokeWidth={1.8} aria-hidden="true" {...p} />,
-  Video: (p: { className?: string }) => <Video strokeWidth={1.8} aria-hidden="true" {...p} />,
-  VideoOff: (p: { className?: string }) => <VideoOff strokeWidth={1.8} aria-hidden="true" {...p} />,
-  Volume2: (p: { className?: string }) => <Volume2 strokeWidth={1.8} aria-hidden="true" {...p} />,
-  VolumeX: (p: { className?: string }) => <VolumeX strokeWidth={1.8} aria-hidden="true" {...p} />,
-  AlertCircle: (p: { className?: string }) => <AlertCircle strokeWidth={1.8} aria-hidden="true" {...p} />,
-  X: (p: { className?: string }) => <X strokeWidth={1.8} aria-hidden="true" {...p} />,
+  AlarmClock: (p: IconProps) => <Alarm weight="duotone" aria-hidden="true" {...p} />,
+  ArrowDown: (p: IconProps) => <ArrowDown weight="bold" aria-hidden="true" {...p} />,
+  ArrowRight: (p: IconProps) => <ArrowRight weight="bold" aria-hidden="true" {...p} />,
+  ArrowUp: (p: IconProps) => <ArrowUp weight="bold" aria-hidden="true" {...p} />,
+  BarChart: (p: IconProps) => <ChartBar weight="duotone" aria-hidden="true" {...p} />,
+  Bell: (p: IconProps) => <Bell weight="duotone" aria-hidden="true" {...p} />,
+  BellRing: (p: IconProps) => <BellRinging weight="duotone" aria-hidden="true" {...p} />,
+  BookOpen: (p: IconProps) => <BookOpenText weight="duotone" aria-hidden="true" {...p} />,
+  Check: (p: IconProps) => <Check weight="bold" aria-hidden="true" {...p} />,
+  CheckCheck: (p: IconProps) => <Checks weight="bold" aria-hidden="true" {...p} />,
+  CheckCircle: (p: IconProps) => <CheckCircle weight="duotone" aria-hidden="true" {...p} />,
+  Clock: (p: IconProps) => <Clock weight="duotone" aria-hidden="true" {...p} />,
+  ChevronDown: (p: IconProps) => <CaretDown weight="bold" aria-hidden="true" {...p} />,
+  ChevronLeft: (p: IconProps) => <CaretLeft weight="bold" aria-hidden="true" {...p} />,
+  Columns: (p: IconProps) => <Columns weight="duotone" aria-hidden="true" {...p} />,
+  Copy: (p: IconProps) => <Copy weight="duotone" aria-hidden="true" {...p} />,
+  Download: (p: IconProps) => <DownloadSimple weight="bold" aria-hidden="true" {...p} />,
+  Edit: (p: IconProps) => <PencilSimple weight="duotone" aria-hidden="true" {...p} />,
+  ExternalLink: (p: IconProps) => <ArrowSquareOut weight="bold" aria-hidden="true" {...p} />,
+  Eye: (p: IconProps) => <Eye weight="duotone" aria-hidden="true" {...p} />,
+  EyeOff: (p: IconProps) => <EyeSlash weight="duotone" aria-hidden="true" {...p} />,
+  FileText: (p: IconProps) => <FileText weight="duotone" aria-hidden="true" {...p} />,
+  FolderPlus: (p: IconProps) => <FolderPlus weight="duotone" aria-hidden="true" {...p} />,
+  Hand: (p: IconProps) => <HandWaving weight="duotone" aria-hidden="true" {...p} />,
+  Headphones: (p: IconProps) => <Headphones weight="duotone" aria-hidden="true" {...p} />,
+  Image: (p: IconProps) => <ImageIcon weight="duotone" aria-hidden="true" {...p} />,
+  Info: (p: IconProps) => <Info weight="duotone" aria-hidden="true" {...p} />,
+  LayoutGrid: (p: IconProps) => <SquaresFour weight="duotone" aria-hidden="true" {...p} />,
+  Link: (p: IconProps) => <LinkSimple weight="bold" aria-hidden="true" {...p} />,
+  Lock: (p: IconProps) => <Lock weight="duotone" aria-hidden="true" {...p} />,
+  LogOut: (p: IconProps) => <SignOut weight="bold" aria-hidden="true" {...p} />,
+  Maximize: (p: IconProps) => <ArrowsOut weight="bold" aria-hidden="true" {...p} />,
+  MessageSquare: (p: IconProps) => <ChatCircleText weight="duotone" aria-hidden="true" {...p} />,
+  Mic: (p: IconProps) => <Microphone weight="duotone" aria-hidden="true" {...p} />,
+  MicOff: (p: IconProps) => <MicrophoneSlash weight="duotone" aria-hidden="true" {...p} />,
+  Minimize: (p: IconProps) => <ArrowsIn weight="bold" aria-hidden="true" {...p} />,
+  Monitor: (p: IconProps) => <Monitor weight="duotone" aria-hidden="true" {...p} />,
+  MoreVertical: (p: IconProps) => <DotsThreeVertical weight="bold" aria-hidden="true" {...p} />,
+  Palette: (p: IconProps) => <Palette weight="duotone" aria-hidden="true" {...p} />,
+  Paperclip: (p: IconProps) => <Paperclip weight="bold" aria-hidden="true" {...p} />,
+  Pause: (p: IconProps) => <Pause weight="fill" aria-hidden="true" {...p} />,
+  PhoneOff: (p: IconProps) => <PhoneDisconnect weight="duotone" aria-hidden="true" {...p} />,
+  Pin: (p: IconProps) => <PushPin weight="duotone" aria-hidden="true" {...p} />,
+  PinOff: (p: IconProps) => <PushPinSlash weight="duotone" aria-hidden="true" {...p} />,
+  Play: (p: IconProps) => <Play weight="fill" aria-hidden="true" {...p} />,
+  Plus: (p: IconProps) => <Plus weight="bold" aria-hidden="true" {...p} />,
+  Refresh: (p: IconProps) => <ArrowsClockwise weight="bold" aria-hidden="true" {...p} />,
+  Reply: (p: IconProps) => <Share weight="bold" aria-hidden="true" {...p} />,
+  RotateCcw: (p: IconProps) => <ArrowCounterClockwise weight="bold" aria-hidden="true" {...p} />,
+  Search: (p: IconProps) => <MagnifyingGlass weight="bold" aria-hidden="true" {...p} />,
+  Send: (p: IconProps) => <PaperPlaneTilt weight="duotone" aria-hidden="true" {...p} />,
+  Settings: (p: IconProps) => <GearSix weight="duotone" aria-hidden="true" {...p} />,
+  Shield: (p: IconProps) => <Shield weight="duotone" aria-hidden="true" {...p} />,
+  ShieldCheck: (p: IconProps) => <ShieldCheck weight="duotone" aria-hidden="true" {...p} />,
+  Sliders: (p: IconProps) => <SlidersHorizontal weight="bold" aria-hidden="true" {...p} />,
+  Smile: (p: IconProps) => <Smiley weight="duotone" aria-hidden="true" {...p} />,
+  Sparkles: (p: IconProps) => <Sparkle weight="duotone" aria-hidden="true" {...p} />,
+  Square: (p: IconProps) => <Square weight="fill" aria-hidden="true" {...p} />,
+  Star: (p: IconProps) => <Star weight="duotone" aria-hidden="true" {...p} />,
+  Trash: (p: IconProps) => <Trash weight="duotone" aria-hidden="true" {...p} />,
+  Trophy: (p: IconProps) => <Trophy weight="duotone" aria-hidden="true" {...p} />,
+  Type: (p: IconProps) => <TextT weight="bold" aria-hidden="true" {...p} />,
+  Unlock: (p: IconProps) => <LockOpen weight="duotone" aria-hidden="true" {...p} />,
+  Upload: (p: IconProps) => <UploadSimple weight="bold" aria-hidden="true" {...p} />,
+  User: (p: IconProps) => <User weight="duotone" aria-hidden="true" {...p} />,
+  UserCheck: (p: IconProps) => <UserCheck weight="duotone" aria-hidden="true" {...p} />,
+  UserPlus: (p: IconProps) => <UserPlus weight="duotone" aria-hidden="true" {...p} />,
+  Users: (p: IconProps) => <UsersThree weight="duotone" aria-hidden="true" {...p} />,
+  UserX: (p: IconProps) => <UserMinus weight="duotone" aria-hidden="true" {...p} />,
+  Video: (p: IconProps) => <VideoCamera weight="duotone" aria-hidden="true" {...p} />,
+  VideoOff: (p: IconProps) => <VideoCameraSlash weight="duotone" aria-hidden="true" {...p} />,
+  Volume2: (p: IconProps) => <SpeakerHigh weight="duotone" aria-hidden="true" {...p} />,
+  VolumeX: (p: IconProps) => <SpeakerSlash weight="duotone" aria-hidden="true" {...p} />,
+  AlertCircle: (p: IconProps) => <WarningCircle weight="duotone" aria-hidden="true" {...p} />,
+  X: (p: IconProps) => <X weight="bold" aria-hidden="true" {...p} />,
 };
