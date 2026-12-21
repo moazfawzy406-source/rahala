@@ -184,11 +184,65 @@ body {
   background-color: rgba(245, 158, 11, 0.11) !important;
 }
 
-/* Reader-scoped paper tones (never affect global app 2-mode theme) */
+/* Reader-scoped paper tones with ultra-lightweight pure-vector cotton paper texture
+ * (ZERO SVG <filter> / ZERO background-attachment:fixed — cached GPU tile for silky 60 FPS on mobile!) */
 .rahhala-reader-shell {
   --reader-mark-bg: rgba(251, 191, 36, 0.34);
   --reader-mark-active: #F59E0B;
   --reader-mark-active-fg: #1F1605;
+}
+
+.rahhala-reader-paper-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background-repeat: repeat, no-repeat, no-repeat;
+  background-size: 160px 160px, 100% 100%, 100% 100%;
+}
+
+/* Dark mode default ("auto"): Deep Cobalt matte archival paper matching Rahhala palette */
+html[data-theme="dark"] .rahhala-reader-shell.reader-tone-auto {
+  --bg-card: #091B33;
+  --bg-elevated: #0D2442;
+  --bg-surface: #133159;
+  --text-primary: #ECF5FD;
+  --text-secondary: #B8D8F0;
+  --accent: #5AC0FB;
+  --accent-hi: #89D3FD;
+  --accent-soft: rgba(75, 184, 250, 0.15);
+  --accent-fg: #05162C;
+  --divider: rgba(196, 226, 245, 0.15);
+}
+
+html[data-theme="dark"] .rahhala-reader-shell.reader-tone-auto .rahhala-reader-paper-layer {
+  background-color: #091B33;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cpath d='M0 24h160M0 68h160M0 112h160M0 148h160' stroke='%234BB8FA' stroke-opacity='0.028' stroke-width='1'/%3E%3Cpath d='M18 14c12 2 22-1 30 1M96 42c14-1 26 2 38 0M28 94c18 1 30-2 46 0M106 126c16-2 28 1 42 0M62 60c10-1 20 1 28-1' stroke='%23C4E2F5' stroke-opacity='0.045' stroke-width='0.8' fill='none' stroke-linecap='round'/%3E%3Cg fill='%23C4E2F5' fill-opacity='0.048'%3E%3Ccircle cx='12' cy='10' r='0.9'/%3E%3Ccircle cx='44' cy='22' r='0.7'/%3E%3Ccircle cx='78' cy='8' r='0.8'/%3E%3Ccircle cx='116' cy='18' r='0.9'/%3E%3Ccircle cx='148' cy='34' r='0.7'/%3E%3Ccircle cx='28' cy='46' r='0.8'/%3E%3Ccircle cx='66' cy='52' r='0.7'/%3E%3Ccircle cx='104' cy='64' r='0.9'/%3E%3Ccircle cx='138' cy='76' r='0.8'/%3E%3Ccircle cx='18' cy='86' r='0.7'/%3E%3Ccircle cx='54' cy='98' r='0.9'/%3E%3Ccircle cx='90' cy='108' r='0.7'/%3E%3Ccircle cx='128' cy='96' r='0.8'/%3E%3Ccircle cx='36' cy='130' r='0.9'/%3E%3Ccircle cx='74' cy='138' r='0.8'/%3E%3Ccircle cx='112' cy='144' r='0.7'/%3E%3Ccircle cx='150' cy='150' r='0.8'/%3E%3Ccircle cx='8' cy='152' r='0.7'/%3E%3Ccircle cx='94' cy='30' r='0.6'/%3E%3Ccircle cx='134' cy='54' r='0.6'/%3E%3Ccircle cx='42' cy='74' r='0.6'/%3E%3Ccircle cx='84' cy='84' r='0.6'/%3E%3Ccircle cx='22' cy='116' r='0.6'/%3E%3Ccircle cx='144' cy='120' r='0.6'/%3E%3C/g%3E%3Cg fill='%232C5EAD' fill-opacity='0.09'%3E%3Ccircle cx='32' cy='16' r='1.1'/%3E%3Ccircle cx='88' cy='40' r='1'/%3E%3Ccircle cx='140' cy='14' r='0.9'/%3E%3Ccircle cx='52' cy='66' r='1'/%3E%3Ccircle cx='118' cy='82' r='1.1'/%3E%3Ccircle cx='24' cy='104' r='0.9'/%3E%3Ccircle cx='72' cy='124' r='1'/%3E%3Ccircle cx='132' cy='136' r='1.1'/%3E%3Ccircle cx='58' cy='148' r='0.9'/%3E%3C/g%3E%3C/svg%3E"),
+    radial-gradient(ellipse 90% 80% at 50% 45%, rgba(75, 184, 250, 0.05) 0%, rgba(2, 10, 24, 0.30) 100%),
+    linear-gradient(180deg, #0A1D37 0%, #08182E 100%);
+}
+
+/* Light mode default ("auto"): Ice-Mist cotton paper matching Rahhala palette */
+html[data-theme="light"] .rahhala-reader-shell.reader-tone-auto {
+  --bg-card: #F5FAFE;
+  --bg-elevated: #EAF4FC;
+  --bg-surface: #DDECF8;
+  --text-primary: #0D2444;
+  --text-secondary: #375E8C;
+  --accent: #2C5EAD;
+  --accent-hi: #1591DC;
+  --accent-soft: rgba(21, 145, 220, 0.11);
+  --accent-fg: #FFFFFF;
+  --divider: rgba(44, 94, 173, 0.14);
+}
+
+html[data-theme="light"] .rahhala-reader-shell.reader-tone-auto .rahhala-reader-paper-layer {
+  background-color: #F5FAFE;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cpath d='M0 24h160M0 68h160M0 112h160M0 148h160' stroke='%231591DC' stroke-opacity='0.032' stroke-width='1'/%3E%3Cpath d='M18 14c12 2 22-1 30 1M96 42c14-1 26 2 38 0M28 94c18 1 30-2 46 0M106 126c16-2 28 1 42 0M62 60c10-1 20 1 28-1' stroke='%232C5EAD' stroke-opacity='0.048' stroke-width='0.8' fill='none' stroke-linecap='round'/%3E%3Cg fill='%232C5EAD' fill-opacity='0.052'%3E%3Ccircle cx='12' cy='10' r='0.9'/%3E%3Ccircle cx='44' cy='22' r='0.7'/%3E%3Ccircle cx='78' cy='8' r='0.8'/%3E%3Ccircle cx='116' cy='18' r='0.9'/%3E%3Ccircle cx='148' cy='34' r='0.7'/%3E%3Ccircle cx='28' cy='46' r='0.8'/%3E%3Ccircle cx='66' cy='52' r='0.7'/%3E%3Ccircle cx='104' cy='64' r='0.9'/%3E%3Ccircle cx='138' cy='76' r='0.8'/%3E%3Ccircle cx='18' cy='86' r='0.7'/%3E%3Ccircle cx='54' cy='98' r='0.9'/%3E%3Ccircle cx='90' cy='108' r='0.7'/%3E%3Ccircle cx='128' cy='96' r='0.8'/%3E%3Ccircle cx='36' cy='130' r='0.9'/%3E%3Ccircle cx='74' cy='138' r='0.8'/%3E%3Ccircle cx='112' cy='144' r='0.7'/%3E%3Ccircle cx='150' cy='150' r='0.8'/%3E%3Ccircle cx='8' cy='152' r='0.7'/%3E%3Ccircle cx='94' cy='30' r='0.6'/%3E%3Ccircle cx='134' cy='54' r='0.6'/%3E%3Ccircle cx='42' cy='74' r='0.6'/%3E%3Ccircle cx='84' cy='84' r='0.6'/%3E%3Ccircle cx='22' cy='116' r='0.6'/%3E%3Ccircle cx='144' cy='120' r='0.6'/%3E%3C/g%3E%3Cg fill='%234BB8FA' fill-opacity='0.065'%3E%3Ccircle cx='32' cy='16' r='1.1'/%3E%3Ccircle cx='88' cy='40' r='1'/%3E%3Ccircle cx='140' cy='14' r='0.9'/%3E%3Ccircle cx='52' cy='66' r='1'/%3E%3Ccircle cx='118' cy='82' r='1.1'/%3E%3Ccircle cx='24' cy='104' r='0.9'/%3E%3Ccircle cx='72' cy='124' r='1'/%3E%3Ccircle cx='132' cy='136' r='1.1'/%3E%3Ccircle cx='58' cy='148' r='0.9'/%3E%3C/g%3E%3C/svg%3E"),
+    radial-gradient(ellipse 92% 85% at 50% 40%, rgba(255, 255, 255, 0.55) 0%, rgba(44, 94, 173, 0.08) 100%),
+    linear-gradient(180deg, #F6FBFF 0%, #EAF4FC 100%);
 }
 
 .rahhala-reader-shell.reader-tone-paper {
@@ -211,6 +265,14 @@ body {
   color-scheme: only light;
 }
 
+.rahhala-reader-shell.reader-tone-paper .rahhala-reader-paper-layer {
+  background-color: #F8F3E8;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cpath d='M0 24h160M0 68h160M0 112h160M0 148h160' stroke='%2358452B' stroke-opacity='0.028' stroke-width='1'/%3E%3Cpath d='M18 14c12 2 22-1 30 1M96 42c14-1 26 2 38 0M28 94c18 1 30-2 46 0M106 126c16-2 28 1 42 0M62 60c10-1 20 1 28-1' stroke='%2358452B' stroke-opacity='0.05' stroke-width='0.8' fill='none' stroke-linecap='round'/%3E%3Cg fill='%2358452B' fill-opacity='0.055'%3E%3Ccircle cx='12' cy='10' r='0.9'/%3E%3Ccircle cx='44' cy='22' r='0.7'/%3E%3Ccircle cx='78' cy='8' r='0.8'/%3E%3Ccircle cx='116' cy='18' r='0.9'/%3E%3Ccircle cx='148' cy='34' r='0.7'/%3E%3Ccircle cx='28' cy='46' r='0.8'/%3E%3Ccircle cx='66' cy='52' r='0.7'/%3E%3Ccircle cx='104' cy='64' r='0.9'/%3E%3Ccircle cx='138' cy='76' r='0.8'/%3E%3Ccircle cx='18' cy='86' r='0.7'/%3E%3Ccircle cx='54' cy='98' r='0.9'/%3E%3Ccircle cx='90' cy='108' r='0.7'/%3E%3Ccircle cx='128' cy='96' r='0.8'/%3E%3Ccircle cx='36' cy='130' r='0.9'/%3E%3Ccircle cx='74' cy='138' r='0.8'/%3E%3Ccircle cx='112' cy='144' r='0.7'/%3E%3Ccircle cx='150' cy='150' r='0.8'/%3E%3Ccircle cx='8' cy='152' r='0.7'/%3E%3C/g%3E%3C/svg%3E"),
+    radial-gradient(ellipse 92% 85% at 50% 42%, rgba(255, 252, 244, 0.45) 0%, rgba(120, 92, 52, 0.10) 100%),
+    linear-gradient(180deg, #F9F4EA 0%, #F1E9D9 100%);
+}
+
 .rahhala-reader-shell.reader-tone-navy {
   --bg-card: #0D1B2E;
   --bg-elevated: #11233B;
@@ -229,6 +291,14 @@ body {
   --reader-mark-active: #F59E0B;
   --reader-mark-active-fg: #0B1220;
   color-scheme: dark;
+}
+
+.rahhala-reader-shell.reader-tone-navy .rahhala-reader-paper-layer {
+  background-color: #0D1B2E;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cpath d='M0 24h160M0 68h160M0 112h160M0 148h160' stroke='%23C4E2F5' stroke-opacity='0.022' stroke-width='1'/%3E%3Cpath d='M18 14c12 2 22-1 30 1M96 42c14-1 26 2 38 0M28 94c18 1 30-2 46 0M106 126c16-2 28 1 42 0M62 60c10-1 20 1 28-1' stroke='%23C4E2F5' stroke-opacity='0.036' stroke-width='0.8' fill='none' stroke-linecap='round'/%3E%3Cg fill='%23C4E2F5' fill-opacity='0.042'%3E%3Ccircle cx='12' cy='10' r='0.9'/%3E%3Ccircle cx='44' cy='22' r='0.7'/%3E%3Ccircle cx='78' cy='8' r='0.8'/%3E%3Ccircle cx='116' cy='18' r='0.9'/%3E%3Ccircle cx='148' cy='34' r='0.7'/%3E%3Ccircle cx='28' cy='46' r='0.8'/%3E%3Ccircle cx='66' cy='52' r='0.7'/%3E%3Ccircle cx='104' cy='64' r='0.9'/%3E%3Ccircle cx='138' cy='76' r='0.8'/%3E%3Ccircle cx='18' cy='86' r='0.7'/%3E%3Ccircle cx='54' cy='98' r='0.9'/%3E%3Ccircle cx='90' cy='108' r='0.7'/%3E%3Ccircle cx='128' cy='96' r='0.8'/%3E%3Ccircle cx='36' cy='130' r='0.9'/%3E%3Ccircle cx='74' cy='138' r='0.8'/%3E%3Ccircle cx='112' cy='144' r='0.7'/%3E%3Ccircle cx='150' cy='150' r='0.8'/%3E%3C/g%3E%3C/svg%3E"),
+    radial-gradient(ellipse 90% 80% at 50% 45%, rgba(110, 193, 250, 0.04) 0%, rgba(4, 12, 24, 0.30) 100%),
+    linear-gradient(180deg, #0E1D31 0%, #0A1626 100%);
 }
 
 .rahhala-reader-prose mark.reader-search-hit {

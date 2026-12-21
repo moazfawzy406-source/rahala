@@ -846,7 +846,7 @@ export function DashboardView({
                         strokeWidth={2.75}
                         fill="url(#peakStudyHoursGrad)"
                         dot={(props: { cx?: number; cy?: number; payload?: PeakHourRow }) => {
-                          if (!props.cx || !props.cy || !props.payload) return <g key={`empty-${props.payload?.hour ?? Math.random()}`} />;
+                          if (!props.cx || !props.cy || !props.payload) return <g key={`empty-${props.payload?.hour ?? props.cx ?? 'x'}`} />;
                           const val =
                             peakMetric === 'minutes'
                               ? props.payload.totalMinutes
@@ -1047,7 +1047,8 @@ export function DashboardView({
                     />
                     <XAxis
                       dataKey="name"
-                      tick={{ fill: 'var(--text-secondary)', fontSize: 12, fontWeight: 600 }}
+                      tickFormatter={(v: string) => (v && v.length > 10 ? `${v.slice(0, 10)}…` : v)}
+                      tick={{ fill: 'var(--text-secondary)', fontSize: 11, fontWeight: 600 }}
                       axisLine={{ stroke: 'var(--divider)' }}
                       tickLine={false}
                       interval={0}
@@ -1136,7 +1137,7 @@ export function DashboardView({
                   className="py-3.5 first:pt-1 last:pb-1 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
                 >
                   <div className="min-w-0 flex-1 space-y-1.5">
-                    <div className="flex items-center justify-between gap-2">
+                    <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
                       <div className="flex items-center gap-2 min-w-0">
                         <span
                           className="w-2.5 h-2.5 rounded-full shrink-0"

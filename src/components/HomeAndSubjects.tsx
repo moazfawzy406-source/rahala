@@ -378,7 +378,7 @@ export function HomeAndSubjects({
                 <CaretRight weight="bold" className="w-6 h-6 sm:w-7 sm:h-7" />
               </motion.button>
               <h1
-                className="text-lg sm:text-2xl font-extrabold truncate tracking-tight"
+                className="text-lg sm:text-2xl font-extrabold truncate"
                 style={{ color: 'var(--illus-header-text)' }}
               >
                 {subjectDetail?.subject.name || 'المادة الدراسية'}
@@ -511,7 +511,7 @@ export function HomeAndSubjects({
             <nav
               role="tablist"
               aria-label="أقسام المادة"
-              className="grid grid-cols-4 gap-2 sm:gap-5 max-w-4xl mx-auto"
+              className="grid grid-cols-4 gap-1.5 sm:gap-5 max-w-4xl mx-auto"
             >
               {(
                 [
@@ -529,7 +529,7 @@ export function HomeAndSubjects({
                     aria-selected={active}
                     type="button"
                     onClick={() => setSubjectSubTab(id)}
-                    className="relative min-h-[42px] sm:min-h-[46px] px-2 sm:px-6 rounded-full text-[12px] sm:text-[17px] font-extrabold transition-colors flex items-center justify-center whitespace-nowrap"
+                    className="relative min-h-[42px] sm:min-h-[46px] px-1 sm:px-6 rounded-full text-[11.5px] sm:text-[17px] font-extrabold transition-colors flex items-center justify-center whitespace-nowrap"
                     style={{
                       backgroundColor: active ? 'transparent' : 'var(--illus-pill-idle-bg)',
                       color: active ? 'var(--illus-pill-active-fg)' : 'var(--illus-pill-idle-fg)',

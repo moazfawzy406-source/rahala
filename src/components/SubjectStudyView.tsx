@@ -1084,7 +1084,7 @@ export function SubjectStudyView({
               className="w-3 h-3 sm:w-3.5 sm:h-3.5 rotate-45 rounded-[2px] shrink-0"
               style={{ backgroundColor: 'var(--illus-bar-icon)' }}
             />
-            <span className="text-[15px] sm:text-[19px] font-extrabold truncate tracking-tight">
+            <span className="text-[15px] sm:text-[19px] font-extrabold truncate">
               {title}
             </span>
           </div>

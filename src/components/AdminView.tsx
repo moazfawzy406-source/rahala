@@ -414,8 +414,6 @@ export function AdminView({
                   <div className="text-xs text-[var(--text-secondary)] flex flex-wrap gap-2 mt-0.5">
                     <span dir="ltr">@{u.username}</span>
                     <span>·</span>
-                    <span hidden dir="ltr">{u.email}</span>
-                    <span>·</span>
                     <span>{formatDateTime(u.createdAt)}</span>
                   </div>
                 </div>
@@ -709,7 +707,7 @@ export function AdminView({
         </form>
       </AccordionItem>
 
-      {user.role==='owner'&&<AccordionItem id="signup-security" title="التسجيل وسجل الحسابات"><div className="space-y-3 text-sm"><p>دخول الحسابات الجديدة: {registration?.enabled?'مباشر بعد التحقق الأمني':'بانتظار الموافقة'}</p><p>مزامنة سجل التسجيل: {registration?.syncConfigured?'مُعدّة':'لم تُربط بعد'} · المتبقي: {registration?.outbox?.pending??'…'}</p><p className="text-xs text-[var(--text-secondary)]">السجل لا يحتوي على كلمات المرور أو أكواد الاسترجاع. حسابات الانتظار الحالية لا تتغير.</p><div className="flex gap-2"><button className="min-h-[44px] px-3 rounded-xl bg-[var(--bg-surface)]" onClick={()=>void loadRegistration()}>تحديث الحالة</button><button disabled={!registration?.enabled} className="min-h-[44px] px-3 rounded-xl bg-[var(--accent)] text-[var(--accent-fg)] disabled:opacity-50" onClick={async()=>{try{await apiRequest('/api/admin/registration',{method:'PATCH',body:{paused:!registration?.paused}});await loadRegistration();}catch(e){onToast(e instanceof Error?e.message:'تعذر التحديث',true);}}}>{registration?.paused?'استئناف التسجيل':'إيقاف التسجيل مؤقتًا'}</button></div></div></AccordionItem>}
+      {user.role==='owner'&&<AccordionItem id="signup-security" title="التسجيل وسجل الحسابات"><div className="space-y-3 text-sm"><p>دخول الحسابات الجديدة: {registration?.enabled?'مباشر بعد التحقق الأمني':'بانتظار الموافقة'}</p><p>مزامنة سجل التسجيل: {registration?.syncConfigured?'مُعدّة':'لم تُربط بعد'} · المتبقي: {registration?.outbox?.pending??'…'}</p><p className="text-xs text-[var(--text-secondary)]">السجل لا يحتوي على كلمات المرور أو أكواد الاسترجاع. حسابات الانتظار الحالية لا تتغير.</p><div className="flex flex-wrap gap-2"><button className="min-h-[44px] px-4 rounded-xl bg-[var(--bg-surface)] font-semibold" onClick={()=>void loadRegistration()}>تحديث الحالة</button><button disabled={!registration?.enabled} className="min-h-[44px] px-4 rounded-xl bg-[var(--accent)] text-[var(--accent-fg)] font-bold disabled:opacity-50" onClick={async()=>{try{await apiRequest('/api/admin/registration',{method:'PATCH',body:{paused:!registration?.paused}});await loadRegistration();}catch(e){onToast(e instanceof Error?e.message:'تعذر التحديث',true);}}}>{registration?.paused?'استئناف التسجيل':'إيقاف التسجيل مؤقتًا'}</button></div></div></AccordionItem>}
 
       {/* 6. إعدادات المنصة (without hidden Majalis settings) */}
       <AccordionItem id="settings" title="إعدادات المنصة">

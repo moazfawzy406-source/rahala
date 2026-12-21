@@ -503,7 +503,7 @@ export function ProfessionalReader({
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.16 }}
-          className={`fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm ${
+          className={`fixed inset-0 z-50 flex items-center justify-center bg-black/78 sm:bg-black/70 sm:backdrop-blur-sm ${
             fullscreen ? 'p-0' : 'p-0 sm:p-3 lg:p-4'
           }`}
           role="dialog"
@@ -789,7 +789,7 @@ export function ProfessionalReader({
                   onClick={() => onToggleBookmark(doc)}
                   title={doc.bookmarkedByMe ? 'إزالة من المحفوظات' : 'حفظ للمراجعة'}
                   aria-label={doc.bookmarkedByMe ? 'إزالة من المحفوظات' : 'حفظ للمراجعة'}
-                  className={`min-h-[36px] min-w-[36px] sm:px-2.5 rounded-xl text-xs font-bold flex items-center justify-center gap-1 border transition-colors ${
+                  className={`hidden sm:flex min-h-[36px] min-w-[36px] sm:px-2.5 rounded-xl text-xs font-bold items-center justify-center gap-1 border transition-colors ${
                     doc.bookmarkedByMe
                       ? 'bg-[var(--accent-soft)] border-[var(--accent)] text-[var(--accent)]'
                       : 'bg-[var(--bg-surface)] border-[var(--divider)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
@@ -809,7 +809,7 @@ export function ProfessionalReader({
                   onClick={() => onToggleComplete(doc)}
                   title={doc.readCompletedByMe ? 'إلغاء علامة الإتمام' : 'تحديد كمُكتمل'}
                   aria-label={doc.readCompletedByMe ? 'إلغاء علامة الإتمام' : 'تحديد كمُكتمل'}
-                  className={`min-h-[36px] min-w-[36px] sm:px-2.5 rounded-xl text-xs font-bold flex items-center justify-center gap-1 border transition-colors ${
+                  className={`hidden sm:flex min-h-[36px] min-w-[36px] sm:px-2.5 rounded-xl text-xs font-bold items-center justify-center gap-1 border transition-colors ${
                     doc.readCompletedByMe
                       ? 'bg-[var(--success-soft)] border-[var(--success)] text-[var(--success)]'
                       : 'bg-[var(--bg-surface)] border-[var(--divider)] text-[var(--text-primary)] hover:border-[var(--accent)]'
@@ -978,12 +978,14 @@ export function ProfessionalReader({
                 )}
               </AnimatePresence>
 
-              {/* Scrollable Reading Surface */}
-              <div
-                ref={bodyRef}
-                onScroll={handleScroll}
-                className="flex-1 min-w-0 overflow-y-auto rahhala-scroll relative"
-              >
+              {/* Scrollable Reading Surface over static zero-cost paper texture */}
+              <div className="relative flex-1 min-w-0 overflow-hidden flex flex-col">
+                <div aria-hidden="true" className="rahhala-reader-paper-layer" />
+                <div
+                  ref={bodyRef}
+                  onScroll={handleScroll}
+                  className="relative z-10 flex-1 min-w-0 overflow-y-auto rahhala-scroll"
+                >
                 {loading ? (
                   <div className="py-24 text-center reader-meta-pill text-sm text-[var(--text-secondary)]">
                     جارٍ تحميل المحتوى...
@@ -1074,6 +1076,7 @@ export function ProfessionalReader({
                     </a>
                   </div>
                 ) : null}
+                </div>
               </div>
 
               {/* Floating Scroll-to-Top Button */}
@@ -1112,7 +1115,22 @@ export function ProfessionalReader({
                   </span>
                 </button>
 
-                <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+                <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => onToggleBookmark(doc)}
+                    aria-label={doc.bookmarkedByMe ? 'إزالة من المحفوظات' : 'حفظ للمراجعة'}
+                    className={`sm:hidden min-h-[38px] min-w-[38px] rounded-xl border flex items-center justify-center transition-colors ${
+                      doc.bookmarkedByMe
+                        ? 'bg-[var(--accent-soft)] border-[var(--accent)] text-[var(--accent)]'
+                        : 'bg-[var(--bg-surface)] border-[var(--divider)] text-[var(--text-secondary)]'
+                    }`}
+                  >
+                    <BookmarkSimple
+                      className="w-4 h-4"
+                      weight={doc.bookmarkedByMe ? 'fill' : 'regular'}
+                    />
+                  </button>
                   {readerIndex >= 0 && (
                     <span className="text-xs font-bold text-[var(--text-secondary)] tabular-nums">
                       {readerIndex + 1} / {orderedDocs.length}

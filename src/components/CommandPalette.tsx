@@ -183,7 +183,7 @@ export function CommandPalette({
         id: 'act-theme',
         group: 'إجراءات',
         title: 'تغيير مظهر التطبيق',
-        subtitle: 'الوضع الليلي، النهاري، الورقي الدافئ، أو السكون',
+        subtitle: 'التبديل بين الوضع الداكن والفاتح',
         icon: <Icons.Palette className="w-4 h-4 text-[var(--accent)]" />,
         onSelect: () => {
           onClose();

@@ -3,6 +3,7 @@ import { motion } from 'motion/react';
 import type { StudyChallengeRecord, SubjectRecord } from '../../shared/types';
 import { useWebSocket } from '../hooks/useWebSocket';
 import { ApiError, apiRequest } from '../lib/api';
+import { FEATURE_FLAGS } from '../lib/features';
 import { Icons } from './Icons';
 import { WavyTwoTonePanel } from './WavePrimitives';
 import { Avatar, ConfirmDialog, EmptyState, ErrorRetryPanel, ModalShell } from './UI';
@@ -85,7 +86,7 @@ export function StudyChallengesSection({
     void loadChallenges(false);
   }, [loadChallenges]);
 
-  useWebSocket(true, (event) => {
+  useWebSocket(FEATURE_FLAGS.chat || FEATURE_FLAGS.majalis, (event) => {
     if (event.type === 'challenges:updated') {
       void loadChallenges(true);
       onActivityLogged?.();

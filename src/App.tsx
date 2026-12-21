@@ -685,14 +685,15 @@ export default function App() {
                     type="button"
                     onClick={() => setCommandPaletteOpen(true)}
                     aria-label="بحث سريع"
-                    className="min-h-[34px] sm:min-h-[38px] px-3 sm:px-5 rounded-full text-[11px] sm:text-[13px] font-extrabold shadow-sm flex items-center gap-1.5 whitespace-nowrap cursor-pointer"
+                    title="بحث سريع"
+                    className="min-h-[36px] min-w-[36px] sm:min-h-[38px] sm:px-5 rounded-full text-[11px] sm:text-[13px] font-extrabold shadow-sm flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer"
                     style={{
                       backgroundColor: 'var(--ocean-pill-bg)',
                       color: 'var(--ocean-pill-fg)',
                     }}
                   >
-                    <Icons.Search className="w-3.5 h-3.5 shrink-0 hidden sm:inline" />
-                    <span>بحث سريع</span>
+                    <Icons.Search className="w-4 h-4 sm:w-3.5 sm:h-3.5 shrink-0" />
+                    <span className="hidden sm:inline">بحث سريع</span>
                   </motion.button>
 
                   <div className="hidden lg:block">
@@ -707,7 +708,8 @@ export default function App() {
                 type="button"
                 onClick={toggleTheme}
                 aria-label={theme === 'dark' ? 'تفعيل الوضع الفاتح' : 'تفعيل الوضع الداكن'}
-                className="min-h-[34px] sm:min-h-[38px] px-3 sm:px-5 rounded-full text-[11px] sm:text-[13px] font-extrabold shadow-sm flex items-center gap-1 whitespace-nowrap cursor-pointer"
+                title={theme === 'dark' ? 'تفعيل الوضع الفاتح' : 'تفعيل الوضع الداكن'}
+                className="min-h-[36px] min-w-[36px] sm:min-h-[38px] sm:px-5 rounded-full text-[11px] sm:text-[13px] font-extrabold shadow-sm flex items-center justify-center gap-1 whitespace-nowrap cursor-pointer"
                 style={{
                   backgroundColor: 'var(--ocean-pill-bg)',
                   color: 'var(--ocean-pill-fg)',
@@ -723,8 +725,8 @@ export default function App() {
                       transition={{ duration: 0.14 }}
                       className="flex items-center gap-1"
                     >
-                      <MoonStars weight="fill" className="w-3.5 h-3.5" />
-                      <span>داكن</span>
+                      <MoonStars weight="fill" className="w-4 h-4 sm:w-3.5 sm:h-3.5" />
+                      <span className="hidden sm:inline">داكن</span>
                     </motion.span>
                   ) : (
                     <motion.span
@@ -735,8 +737,8 @@ export default function App() {
                       transition={{ duration: 0.14 }}
                       className="flex items-center gap-1"
                     >
-                      <Sun weight="fill" className="w-3.5 h-3.5" />
-                      <span>فاتح</span>
+                      <Sun weight="fill" className="w-4 h-4 sm:w-3.5 sm:h-3.5" />
+                      <span className="hidden sm:inline">فاتح</span>
                     </motion.span>
                   )}
                 </AnimatePresence>
@@ -764,7 +766,7 @@ export default function App() {
                   type="button"
                   onClick={() => setActiveTab('account')}
                   aria-label="فتح حسابي"
-                  className="min-h-[34px] sm:min-h-[38px] px-3 sm:px-5 rounded-full text-[11px] sm:text-[13px] font-extrabold shadow-sm max-w-[115px] sm:max-w-[175px] truncate cursor-pointer"
+                  className="min-h-[36px] sm:min-h-[38px] px-3 sm:px-5 rounded-full text-[11px] sm:text-[13px] font-extrabold shadow-sm max-w-[100px] sm:max-w-[175px] truncate cursor-pointer"
                   style={{
                     backgroundColor: 'var(--ocean-pill-bg)',
                     color: 'var(--ocean-pill-fg)',
@@ -1031,6 +1033,7 @@ export default function App() {
         <Toaster
           dir="rtl"
           position="bottom-center"
+          mobileOffset={{ bottom: 104, left: 12, right: 12 }}
           richColors
           closeButton
           toastOptions={{
