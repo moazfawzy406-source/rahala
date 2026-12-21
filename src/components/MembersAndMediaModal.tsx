@@ -8,6 +8,7 @@ import {
   type UserRole,
 } from '../../shared/types';
 import { ApiError, apiRequest } from '../lib/api';
+import { FEATURE_FLAGS } from '../lib/features';
 import { formatFullDate } from '../lib/formatters';
 import { Icons } from './Icons';
 import {
@@ -248,9 +249,10 @@ export function MembersAndMediaModal({
       <ModalShell
         open={open}
         onClose={onClose}
-        title="الأعضاء والوسائط"
+        title={FEATURE_FLAGS.chat ? 'الأعضاء والوسائط' : 'إدارة الأعضاء'}
         maxWidth="max-w-2xl"
       >
+        {FEATURE_FLAGS.chat && (
         <div className="flex items-center gap-1 p-1 rounded-xl bg-[var(--bg-surface)] mb-4">
           <button
             type="button"
@@ -275,6 +277,7 @@ export function MembersAndMediaModal({
             الوسائط ({media.length})
           </button>
         </div>
+        )}
 
         {tab === 'members' ? (
           <div className="space-y-4">

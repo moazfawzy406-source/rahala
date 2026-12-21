@@ -92,6 +92,7 @@ export function SubjectStudyView({
   subjectId,
   subjectName,
   mode,
+  subjectQuizCount,
   adminActionSignal,
   onRegisterBackHandler,
   onToast,
@@ -100,6 +101,7 @@ export function SubjectStudyView({
   subjectId: string;
   subjectName: string;
   mode: 'lectures' | 'book' | 'summaries' | 'exams';
+  subjectQuizCount?: number;
   adminActionSignal?: { kind: 'unit' | 'doc' | 'import' | 'quiz'; seq: number } | null;
   onRegisterBackHandler?: (fn: (() => boolean) | null) => void;
   onToast: (msg: string, isError?: boolean) => void;
@@ -1318,7 +1320,8 @@ export function SubjectStudyView({
     const totalItems = progress.totalDocuments + progress.totalUnits;
     const completedItems = progress.completedDocuments + progress.completedUnits;
     const pct = totalItems > 0 ? Math.min(100, Math.round((completedItems / totalItems) * 100)) : 0;
-    if (totalItems === 0 && progress.submittedAttemptsCount === 0) return null;
+    const totalQuizzes = quizzes.length > 0 ? quizzes.length : (subjectQuizCount ?? 0);
+    if (totalItems === 0 && totalQuizzes === 0 && progress.submittedAttemptsCount === 0) return null;
     return (
       <div
         className="mt-5 px-4 py-2.5 rounded-full mx-auto w-fit max-w-full flex flex-wrap items-center justify-center gap-3 text-[11px] sm:text-xs font-bold tabular-nums"
@@ -1332,6 +1335,12 @@ export function SubjectStudyView({
         <span>
           {progress.completedDocuments}/{progress.totalDocuments} مستند
         </span>
+        {totalQuizzes > 0 && (
+          <>
+            <span className="opacity-50">·</span>
+            <span>{totalQuizzes} اختبار</span>
+          </>
+        )}
         {progress.submittedAttemptsCount > 0 && (
           <>
             <span className="opacity-50">·</span>

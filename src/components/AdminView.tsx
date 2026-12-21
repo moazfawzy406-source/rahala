@@ -20,6 +20,7 @@ export function AdminView({
   config,
   onConfigUpdated,
   onResourcesUpdated,
+  onOpenMembers,
   onToast,
   onRequestsBadgeChange,
 }: {
@@ -27,6 +28,7 @@ export function AdminView({
   config: AppPublicConfig;
   onConfigUpdated: () => void;
   onResourcesUpdated: () => void;
+  onOpenMembers: () => void;
   onToast: (msg: string, isError?: boolean) => void;
   onRequestsBadgeChange: (count: number) => void;
 }) {
@@ -355,25 +357,50 @@ export function AdminView({
   );
 
   return (
-    <div className="space-y-4 sm:space-y-5 max-w-3xl mx-auto">
+    <div className="space-y-4 sm:space-y-5 max-w-4xl mx-auto rahhala-ocean-pattern rounded-[28px] p-2 sm:p-4">
       {/* Wavy Deep Cobalt Header matching Artboard 3 */}
       <WavyHeroCard>
-        <h1 className="text-xl sm:text-3xl font-extrabold text-white">لوحة الإدارة</h1>
-        <p className="text-xs sm:text-sm text-white/85 mt-1">
-          إدارة المواد الدراسية والأقسام والمحتوى الأكاديمي وإعدادات المنصة.
-        </p>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h1 className="text-xl sm:text-3xl font-extrabold text-white">لوحة الإدارة</h1>
+            <p className="text-xs sm:text-sm text-white/85 mt-1">
+              إدارة المواد الدراسية والأعضاء والمحتوى الأكاديمي وإعدادات المنصة.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={onOpenMembers}
+            className="min-h-[42px] px-5 rounded-full text-xs sm:text-sm font-extrabold bg-white/15 hover:bg-white/25 text-white border border-white/25 inline-flex items-center gap-2 transition-colors cursor-pointer"
+          >
+            <Icons.Users className="w-4 h-4" />
+            <span>إدارة الأعضاء</span>
+          </button>
+        </div>
       </WavyHeroCard>
 
-      {/* 1. طلبات الانضمام — hidden when queue is empty since direct signup is enabled */}
-      {pendingUsers.length > 0 && (
-      <AccordionItem id="registrations" title="طلبات الانضمام المعلّقة" badge={pendingUsers.length}>
+      {/* 1. طلبات الانضمام والأعضاء */}
+      <AccordionItem id="registrations" title="الأعضاء وطلبات الانضمام" badge={pendingUsers.length || undefined}>
+        <div className="space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[var(--divider)]">
+            <p className="text-xs text-[var(--text-secondary)]">
+              استعرض جميع الأعضاء المعتمدين، تعديل الرتب، أو إصدار أكواد استرجاع.
+            </p>
+            <button
+              type="button"
+              onClick={onOpenMembers}
+              className="min-h-[38px] px-4 rounded-full bg-[var(--accent)] text-[var(--accent-fg)] text-xs font-extrabold inline-flex items-center gap-1.5 cursor-pointer"
+            >
+              <Icons.Users className="w-3.5 h-3.5" />
+              <span>فتح قائمة الأعضاء</span>
+            </button>
+          </div>
         {reqLoading ? (
           <div className="h-20 rounded-xl bg-[var(--bg-surface)] animate-pulse" />
         ) : reqError ? (
           <ErrorRetryPanel message={reqError} onRetry={loadRequests} />
         ) : pendingUsers.length === 0 ? (
-          <p className="text-sm text-[var(--text-secondary)] text-center py-3">
-            لا توجد طلبات جديدة
+          <p className="text-sm text-[var(--text-secondary)] text-center py-2">
+            لا توجد طلبات انضمام معلّقة حاليًا
           </p>
         ) : (
           <div className="divide-y divide-[var(--divider)]">
@@ -414,8 +441,8 @@ export function AdminView({
             ))}
           </div>
         )}
+        </div>
       </AccordionItem>
-      )}
 
       {/* Chat history requests hidden via FEATURE_FLAGS.chat */}
       {FEATURE_FLAGS.chat && (

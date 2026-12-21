@@ -69,6 +69,29 @@ const DEFAULT_CONFIG: AppPublicConfig = {
   previewDemoEnabled: false,
 };
 
+function parseNavHash(): { tab: NavTab; subjectId: string | null } {
+  try {
+    const raw = window.location.hash.replace(/^#\/?/, '').trim();
+    if (!raw) return { tab: 'subjects', subjectId: null };
+    if (raw.startsWith('subject/')) {
+      const id = decodeURIComponent(raw.slice('subject/'.length));
+      if (id) return { tab: 'subjects', subjectId: id };
+    }
+    if (raw === 'dashboard' || raw === 'admin' || raw === 'account' || raw === 'subjects') {
+      return { tab: raw, subjectId: null };
+    }
+  } catch {
+    // ignore malformed hash
+  }
+  return { tab: 'subjects', subjectId: null };
+}
+
+function buildNavHash(tab: NavTab, subjectId: string | null): string {
+  if (tab === 'subjects' && subjectId) return `#/subject/${encodeURIComponent(subjectId)}`;
+  if (tab === 'subjects') return '#/';
+  return `#/${tab}`;
+}
+
 export default function App() {
   useSilentPWAUpdate();
   const { theme, setTheme, toggleTheme } = useTheme();
@@ -80,8 +103,9 @@ export default function App() {
   const [bootError, setBootError] = useState<string | null>(null);
   const [authNotice, setAuthNotice] = useState<string | null>(null);
 
-  const [activeTab, setActiveTab] = useState<NavTab>('subjects');
-  const [selectedSubjectId, setSelectedSubjectId] = useState<string | null>(null);
+  const initialNav = useRef(parseNavHash()).current;
+  const [activeTab, setActiveTab] = useState<NavTab>(initialNav.tab);
+  const [selectedSubjectId, setSelectedSubjectId] = useState<string | null>(initialNav.subjectId);
   const [resourcesRefreshKey, setResourcesRefreshKey] = useState(0);
   const backOverlayHandlerRef = useRef<(() => boolean) | null>(null);
   const isPopNavRef = useRef(false);
@@ -91,13 +115,20 @@ export default function App() {
     backOverlayHandlerRef.current = fn;
   }, []);
 
-  // Keep browser/Android hardware Back button synced with in-app navigation so Back never closes the app prematurely
+  // Keep browser/Android hardware Back button + URL hash synced so Refresh preserves the current page
   useEffect(() => {
     if (!user || user.isGuest) return;
+    const isMod = user.role === 'admin' || user.role === 'owner';
     if (!historyReadyRef.current) {
       historyReadyRef.current = true;
+      const safeTab: NavTab = activeTab === 'admin' && !isMod ? 'subjects' : activeTab;
+      if (safeTab !== activeTab) setActiveTab(safeTab);
       try {
-        window.history.replaceState({ rahhala: true, tab: 'subjects', subjectId: null }, '');
+        window.history.replaceState(
+          { rahhala: true, tab: safeTab, subjectId: selectedSubjectId },
+          '',
+          buildNavHash(safeTab, selectedSubjectId)
+        );
       } catch {
         // ignore history errors
       }
@@ -108,7 +139,8 @@ export default function App() {
         try {
           window.history.pushState(
             { rahhala: true, tab: activeTab, subjectId: selectedSubjectId },
-            ''
+            '',
+            buildNavHash(activeTab, selectedSubjectId)
           );
         } catch {
           // ignore
@@ -118,12 +150,14 @@ export default function App() {
       const st = e.state as { rahhala?: boolean; tab?: NavTab; subjectId?: string | null } | null;
       isPopNavRef.current = true;
       if (st && st.rahhala && st.tab) {
-        setActiveTab(st.tab);
+        const nextTab: NavTab = st.tab === 'admin' && !isMod ? 'subjects' : st.tab;
+        setActiveTab(nextTab);
         setSelectedSubjectId(st.subjectId ?? null);
-      } else if (selectedSubjectId) {
-        setSelectedSubjectId(null);
-      } else if (activeTab !== 'subjects') {
-        setActiveTab('subjects');
+      } else {
+        const parsed = parseNavHash();
+        const nextTab: NavTab = parsed.tab === 'admin' && !isMod ? 'subjects' : parsed.tab;
+        setActiveTab(nextTab);
+        setSelectedSubjectId(parsed.subjectId);
       }
     };
     window.addEventListener('popstate', onPopState);
@@ -136,11 +170,21 @@ export default function App() {
       isPopNavRef.current = false;
       return;
     }
-    if (activeTab === 'subjects' && !selectedSubjectId) return;
+    const targetHash = buildNavHash(activeTab, selectedSubjectId);
     try {
       const cur = window.history.state as { tab?: NavTab; subjectId?: string | null } | null;
-      if (cur?.tab === activeTab && (cur?.subjectId ?? null) === selectedSubjectId) return;
-      window.history.pushState({ rahhala: true, tab: activeTab, subjectId: selectedSubjectId }, '');
+      if (
+        cur?.tab === activeTab &&
+        (cur?.subjectId ?? null) === selectedSubjectId &&
+        window.location.hash === targetHash
+      ) {
+        return;
+      }
+      window.history.pushState(
+        { rahhala: true, tab: activeTab, subjectId: selectedSubjectId },
+        '',
+        targetHash
+      );
     } catch {
       // ignore history errors
     }
@@ -894,6 +938,7 @@ export default function App() {
                       config={config}
                       onConfigUpdated={loadPublicConfig}
                       onResourcesUpdated={() => setResourcesRefreshKey((k) => k + 1)}
+                      onOpenMembers={() => setMembersModalOpen(true)}
                       onToast={showToast}
                       onRequestsBadgeChange={setAdminPendingCount}
                     />

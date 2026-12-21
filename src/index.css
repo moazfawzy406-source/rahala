@@ -136,6 +136,42 @@ body {
   font-family: 'Cairo', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Tahoma, sans-serif;
 }
 
+/* Keep small UI text, counts, labels, and form controls crisp in Cairo on mobile
+ * while preserving the custom Zeyada Illustrator font for headings, logo, and pills. */
+input,
+select,
+textarea,
+option,
+label,
+small,
+.text-xs,
+.text-sm,
+.text-\[10px\],
+.text-\[11px\],
+.text-\[12px\],
+.rahhala-readable {
+  font-family: 'Cairo', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Tahoma, sans-serif;
+}
+
+/* Subtle interlocking geometric/wave lattice for airy spaces (low contrast, preserves readability) */
+.rahhala-ocean-pattern {
+  background-image:
+    radial-gradient(circle at 22px 22px, rgba(75, 184, 250, 0.09) 1.5px, transparent 2px),
+    radial-gradient(circle at 66px 66px, rgba(44, 94, 173, 0.08) 1.5px, transparent 2px),
+    linear-gradient(45deg, transparent 48.5%, rgba(44, 94, 173, 0.045) 49.5%, rgba(44, 94, 173, 0.045) 50.5%, transparent 51.5%),
+    linear-gradient(-45deg, transparent 48.5%, rgba(21, 145, 220, 0.045) 49.5%, rgba(21, 145, 220, 0.045) 50.5%, transparent 51.5%);
+  background-size: 88px 88px;
+}
+
+html[data-theme="dark"] .rahhala-ocean-pattern {
+  background-image:
+    radial-gradient(circle at 22px 22px, rgba(128, 206, 253, 0.07) 1.5px, transparent 2px),
+    radial-gradient(circle at 66px 66px, rgba(75, 184, 250, 0.05) 1.5px, transparent 2px),
+    linear-gradient(45deg, transparent 48.5%, rgba(196, 226, 245, 0.035) 49.5%, rgba(196, 226, 245, 0.035) 50.5%, transparent 51.5%),
+    linear-gradient(-45deg, transparent 48.5%, rgba(75, 184, 250, 0.035) 49.5%, rgba(75, 184, 250, 0.035) 50.5%, transparent 51.5%);
+  background-size: 88px 88px;
+}
+
 /* Avoid fake browser faux-bold on the single-weight OTF Illustrator font */
 .rahhala-illus-shell {
   font-family: 'RahhalaIllus', 'Cairo', system-ui, sans-serif;

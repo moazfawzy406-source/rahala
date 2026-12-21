@@ -213,13 +213,7 @@ export function HomeAndSubjects({
         .catch(() => setMaterialSearchResults([]))
         .finally(() => setMaterialSearchLoading(false));
     }, 200);
-    const formatSubjectCounts = (s: SubjectRecord) => {
-    const totalContent = (s.studyDocCount ?? 0) + (s.quizCount ?? 0) + s.materialCount;
-    const totalLectures = s.studyUnitCount ?? 0;
-    return `${totalContent} محتوى / ${totalLectures} محاضرة`;
-  };
-
-  return () => window.clearTimeout(id);
+    return () => window.clearTimeout(id);
   }, [search]);
 
   const filteredSubjects = useMemo(() => {
@@ -347,13 +341,14 @@ export function HomeAndSubjects({
       setAdminActionSignal({ kind, seq: Date.now() });
     };
 
-    const formatSubjectCounts = (s: SubjectRecord) => {
-    const totalContent = (s.studyDocCount ?? 0) + (s.quizCount ?? 0) + s.materialCount;
-    const totalLectures = s.studyUnitCount ?? 0;
-    return `${totalContent} محتوى / ${totalLectures} محاضرة`;
-  };
+    const activeSubjectSummary = subjects.find((s) => s.id === subjectDetail?.subject.id);
+    const totalSubjectContent =
+      (activeSubjectSummary?.studyDocCount ?? 0) +
+      (activeSubjectSummary?.quizCount ?? 0) +
+      (subjectDetail?.subject.materialCount ?? 0);
+    const totalSubjectLectures = activeSubjectSummary?.studyUnitCount ?? 0;
 
-  return (
+    return (
       <motion.div
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
@@ -482,20 +477,22 @@ export function HomeAndSubjects({
                             <Icons.Settings className="w-3.5 h-3.5" />
                             <span>لوحة الإدارة الكاملة</span>
                           </button>
+                          <div className="my-1 border-t border-[var(--divider)]" />
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setAdminAddMenuOpen(false);
+                              setDeletingSubjectConfirm(true);
+                            }}
+                            className="w-full min-h-[38px] px-3 rounded-xl text-right text-xs font-bold text-[var(--error)] hover:bg-[var(--error-soft)] flex items-center gap-2"
+                          >
+                            <Icons.Trash className="w-3.5 h-3.5" />
+                            <span>حذف المادة الدراسية</span>
+                          </button>
                         </motion.div>
                       )}
                     </AnimatePresence>
                   </div>
-
-                  <button
-                    type="button"
-                    onClick={() => setDeletingSubjectConfirm(true)}
-                    aria-label="حذف المادة الدراسية"
-                    title="حذف المادة الدراسية"
-                    className="min-h-[38px] min-w-[38px] rounded-full bg-red-600/15 text-red-700 dark:text-red-300 flex items-center justify-center hover:bg-red-600/25 transition-colors"
-                  >
-                    <Icons.Trash className="w-4 h-4" />
-                  </button>
                 </>
               )}
             </div>
@@ -525,13 +522,7 @@ export function HomeAndSubjects({
                 ] as const
               ).map(({ id, label }) => {
                 const active = subjectSubTab === id;
-                const formatSubjectCounts = (s: SubjectRecord) => {
-    const totalContent = (s.studyDocCount ?? 0) + (s.quizCount ?? 0) + s.materialCount;
-    const totalLectures = s.studyUnitCount ?? 0;
-    return `${totalContent} محتوى / ${totalLectures} محاضرة`;
-  };
-
-  return (
+                return (
                   <button
                     key={id}
                     role="tab"
@@ -588,6 +579,7 @@ export function HomeAndSubjects({
                     subjectId={subjectDetail.subject.id}
                     subjectName={subjectDetail.subject.name}
                     mode={subjectSubTab}
+                    subjectQuizCount={activeSubjectSummary?.quizCount}
                     adminActionSignal={adminActionSignal}
                     onRegisterBackHandler={onRegisterBackHandler}
                     onToast={onToast}
@@ -627,13 +619,7 @@ export function HomeAndSubjects({
                         {subjectDetail.sections.map((section) => {
                           const isCollapsed = Boolean(collapsedSections[section.id]);
                           const otherSections = subjectDetail.sections.filter((s) => s.id !== section.id);
-                          const formatSubjectCounts = (s: SubjectRecord) => {
-    const totalContent = (s.studyDocCount ?? 0) + (s.quizCount ?? 0) + s.materialCount;
-    const totalLectures = s.studyUnitCount ?? 0;
-    return `${totalContent} محتوى / ${totalLectures} محاضرة`;
-  };
-
-  return (
+                          return (
                             <section key={section.id} className="rahhala-card overflow-visible">
                               <div className="flex items-center justify-between gap-2 px-5 py-3.5 border-b border-[var(--divider)]">
                                 <button
@@ -912,7 +898,7 @@ export function HomeAndSubjects({
           onClose={() => setDeletingSubjectConfirm(false)}
           onConfirm={handleDeleteSubject}
           title="حذف المادة الدراسية"
-          message={`تحذير: حذف مادة "${subjectDetail?.subject.name}" سيحذف نهائيًا جميع أقسامها وروابطها (${subjectDetail?.subject.materialCount ?? 0} محتوى).`}
+          message={`تحذير: حذف مادة "${subjectDetail?.subject.name}" سيحذف نهائيًا جميع وحداتها ومحتواها (${totalSubjectContent} محتوى / ${totalSubjectLectures} محاضرة).`}
           confirmLabel="حذف المادة بالكامل"
           destructive
           busy={deleteBusy}
