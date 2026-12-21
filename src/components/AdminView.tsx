@@ -357,7 +357,7 @@ export function AdminView({
   );
 
   return (
-    <div className="space-y-4 sm:space-y-5 max-w-4xl mx-auto rahhala-ocean-pattern rounded-[28px] p-2 sm:p-4">
+    <div className="space-y-4 sm:space-y-5 max-w-4xl mx-auto">
       {/* Wavy Deep Cobalt Header matching Artboard 3 */}
       <WavyHeroCard>
         <div className="flex flex-wrap items-center justify-between gap-3">
