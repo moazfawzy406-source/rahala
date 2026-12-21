@@ -32,7 +32,7 @@ export function createResourcesRouter(db: RahhalaDb, config: RahhalaConfig): Rou
         `SELECT s.id, s.name, s.accent_color, s.icon_name, s.sort_order, s.created_at,
                 (SELECT COUNT(*) FROM materials m WHERE m.subject_id = s.id) AS material_count,
                 (SELECT COUNT(*) FROM sections sec WHERE sec.subject_id = s.id) AS section_count,
-                (SELECT COUNT(*) FROM study_units u WHERE u.subject_id = s.id AND (u.unit_number IS NULL OR u.unit_number < 99) ${pubClause}) AS study_unit_count,
+                (SELECT COUNT(*) FROM study_units u WHERE u.subject_id = s.id AND (u.unit_number IS NULL OR u.unit_number < 99 OR (u.video_url IS NOT NULL AND u.video_url != '')) ${pubClause}) AS study_unit_count,
                 (SELECT COUNT(*) FROM study_documents d WHERE d.subject_id = s.id ${pubClause}) AS study_doc_count,
                 (SELECT COUNT(*) FROM quizzes q WHERE q.subject_id = s.id ${pubClause}) AS quiz_count
          FROM subjects s

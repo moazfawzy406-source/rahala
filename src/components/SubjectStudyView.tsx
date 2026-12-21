@@ -859,7 +859,9 @@ export function SubjectStudyView({
       });
 
     const lectureUnits = [...units]
-      .filter((u) => !(typeof u.unitNumber === 'number' && u.unitNumber >= 99))
+      .filter(
+        (u) => Boolean(u.videoUrl) || !(typeof u.unitNumber === 'number' && u.unitNumber >= 99)
+      )
       .sort((a, b) => (a.unitNumber ?? 999) - (b.unitNumber ?? 999));
 
     const isPastExamPdf = (d: StudyDocumentRecord) =>
@@ -1355,7 +1357,9 @@ export function SubjectStudyView({
                 : categorized.lectureUnits.map((u, idx) => {
                     const hasAudio = Boolean(u.videoUrl);
                     const isLast = idx === categorized.lectureUnits.length - 1;
-                    const displayTitle = `${u.unitNumber ? `${u.unitNumber}. ` : ''}${u.title}`;
+                    const displayTitle = `${
+                      u.unitNumber && u.unitNumber < 99 ? `${u.unitNumber}. ` : ''
+                    }${u.title}`;
                     return (
                       <div
                         key={u.id}
