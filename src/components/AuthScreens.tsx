@@ -4,6 +4,7 @@ import type { AppPublicConfig, AuthUser } from '../../shared/types';
 import { ApiError, apiRequest, setStoredSessionToken } from '../lib/api';
 import { useUpdateBlocker } from '../hooks/useSilentPWAUpdate';
 import { Icons, RahhalaBookMark } from './Icons';
+import { DoodleBackground } from './DoodleBackground';
 
 export function AuthScreens({
   config,
@@ -126,7 +127,9 @@ export function AuthScreens({
   };
 
   return (
-    <div className="min-h-dvh flex flex-col justify-center px-4 py-8">
+    <>
+      <DoodleBackground />
+      <div className="relative z-10 min-h-dvh flex flex-col justify-center px-4 py-8">
       <motion.div
         initial={{ opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
@@ -139,7 +142,7 @@ export function AuthScreens({
               <RahhalaBookMark className="w-6 h-6" />
             </div>
             <div>
-              <h1 className="text-2xl font-extrabold text-[var(--accent)] leading-tight">
+              <h1 className="text-2xl font-extrabold text-[var(--ocean-ink)] leading-tight">
                 {config.brandName}
               </h1>
               {config.institutionSubtitle && (
@@ -487,5 +490,6 @@ export function AuthScreens({
         )}
       </motion.div>
     </div>
+    </>
   );
 }

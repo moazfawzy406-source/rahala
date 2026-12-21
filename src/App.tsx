@@ -14,6 +14,7 @@ import { CommandPalette, KeyboardShortcutsModal } from './components/CommandPale
 import { GuestMajalisJoin } from './components/GuestMajalisJoin';
 import { HomeAndSubjects } from './components/HomeAndSubjects';
 import { Icons, RahhalaBookMark } from './components/Icons';
+import { DoodleBackground } from './components/DoodleBackground';
 import { AnimatedVerticalWave, AnimatedWaveBand } from './components/WavePrimitives';
 
 const DashboardView = lazy(() =>
@@ -603,7 +604,8 @@ export default function App() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="h-dvh overflow-hidden flex flex-col rahhala-ocean-canvas text-[var(--ocean-ink)]">
+      <DoodleBackground />
+      <div className="relative z-10 h-dvh overflow-hidden flex flex-col rahhala-ocean-canvas text-[var(--ocean-ink)]">
         <PWAStatusBanners isOnline={isOnline} />
 
         {/* In-App Study Alarm Banner */}
