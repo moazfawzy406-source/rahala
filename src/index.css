@@ -127,9 +127,125 @@ body {
   font-family: 'RahhalaIllus', 'Amiri', 'Cairo', Georgia, serif;
 }
 
-/* Keep long-form Markdown transcripts crisp & effortless to read in Cairo */
+/* Keep long-form Markdown transcripts crisp & effortless to read */
 .rahhala-reader-prose {
-  font-family: 'Cairo', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Tahoma, sans-serif;
+  --reader-font-family: 'IBM Plex Sans Arabic', 'Cairo', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Tahoma, sans-serif;
+  font-family: var(--reader-font-family);
+  letter-spacing: 0 !important;
+  text-rendering: optimizeLegibility;
+}
+
+.rahhala-reader-prose.reader-font-plex {
+  --reader-font-family: 'IBM Plex Sans Arabic', 'Cairo', system-ui, sans-serif;
+}
+
+.rahhala-reader-prose.reader-font-naskh {
+  --reader-font-family: 'Noto Naskh Arabic', 'Amiri', 'Cairo', Georgia, serif;
+}
+
+.rahhala-reader-prose.reader-font-amiri {
+  --reader-font-family: 'Amiri', 'Noto Naskh Arabic', Georgia, serif;
+}
+
+.rahhala-reader-prose.reader-font-cairo {
+  --reader-font-family: 'Cairo', system-ui, sans-serif;
+}
+
+.rahhala-reader-prose p,
+.rahhala-reader-prose li,
+.rahhala-reader-prose blockquote,
+.rahhala-reader-prose td,
+.rahhala-reader-prose th,
+.rahhala-reader-prose h1,
+.rahhala-reader-prose h2,
+.rahhala-reader-prose h3,
+.rahhala-reader-prose h4,
+.rahhala-reader-prose strong,
+.rahhala-reader-prose em {
+  font-family: var(--reader-font-family);
+  letter-spacing: 0 !important;
+}
+
+.rahhala-reader-prose .reader-quran {
+  font-family: 'Amiri', 'Noto Naskh Arabic', Georgia, serif !important;
+  font-size: 1.14em;
+  line-height: 2;
+  color: var(--accent);
+  background-color: var(--accent-soft);
+  padding: 0.04em 0.34em;
+  border-radius: 0.45rem;
+  font-weight: 700;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+.rahhala-reader-prose .reader-callout-exam {
+  border-right-color: var(--warning) !important;
+  background-color: rgba(245, 158, 11, 0.11) !important;
+}
+
+/* Reader-scoped paper tones (never affect global app 2-mode theme) */
+.rahhala-reader-shell {
+  --reader-mark-bg: rgba(251, 191, 36, 0.34);
+  --reader-mark-active: #F59E0B;
+  --reader-mark-active-fg: #1F1605;
+}
+
+.rahhala-reader-shell.reader-tone-paper {
+  --bg-card: #F8F3E8;
+  --bg-elevated: #F1EADB;
+  --bg-surface: #EAE0CC;
+  --text-primary: #2B241A;
+  --text-secondary: #685947;
+  --accent: #1D5E8B;
+  --accent-hi: #154A70;
+  --accent-soft: rgba(29, 94, 139, 0.11);
+  --accent-fg: #FFFFFF;
+  --divider: rgba(88, 69, 43, 0.16);
+  --warning: #B45309;
+  --success: #047857;
+  --success-soft: rgba(4, 120, 87, 0.12);
+  --reader-mark-bg: rgba(245, 184, 65, 0.44);
+  --reader-mark-active: #D97706;
+  --reader-mark-active-fg: #FFFFFF;
+  color-scheme: only light;
+}
+
+.rahhala-reader-shell.reader-tone-navy {
+  --bg-card: #0D1B2E;
+  --bg-elevated: #11233B;
+  --bg-surface: #172E4D;
+  --text-primary: #DDE8F5;
+  --text-secondary: #98B6D6;
+  --accent: #6EC1FA;
+  --accent-hi: #94D2FC;
+  --accent-soft: rgba(110, 193, 250, 0.14);
+  --accent-fg: #06182F;
+  --divider: rgba(196, 226, 245, 0.14);
+  --warning: #FBBF24;
+  --success: #34D399;
+  --success-soft: rgba(52, 211, 153, 0.15);
+  --reader-mark-bg: rgba(251, 191, 36, 0.28);
+  --reader-mark-active: #F59E0B;
+  --reader-mark-active-fg: #0B1220;
+  color-scheme: dark;
+}
+
+.rahhala-reader-prose mark.reader-search-hit {
+  background-color: var(--reader-mark-bg);
+  color: inherit;
+  border-radius: 0.3rem;
+  padding: 0 0.12em;
+}
+
+.rahhala-reader-prose mark.reader-search-hit-active {
+  background-color: var(--reader-mark-active);
+  color: var(--reader-mark-active-fg);
+  box-shadow: 0 0 0 2px var(--reader-mark-bg);
+}
+
+.rahhala-reader-shell .reader-meta-pill {
+  font-family: 'Cairo', system-ui, sans-serif;
 }
 
 /* Keep small UI text, counts, labels, and form controls crisp in Cairo on mobile

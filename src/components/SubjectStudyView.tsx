@@ -2,15 +2,8 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react';
 import {
   Warning as AlertTriangle,
-  BookmarkSimple as Bookmark,
-  Checks as CheckCheck,
   CaretLeft as ChevronLeft,
-  CaretRight as ChevronRight,
-  Clock,
-  Copy,
   Headphones,
-  ArrowsOut as Maximize2,
-  ArrowsIn as Minimize2,
   MagnifyingGlass as Search,
   Sparkle as Sparkles,
 } from '@phosphor-icons/react';
@@ -56,7 +49,7 @@ import {
   uploadStudyPdf,
 } from '../lib/studyApi';
 import { Icons } from './Icons';
-import { MarkdownRenderer } from './MarkdownRenderer';
+import { ProfessionalReader } from './ProfessionalReader';
 import { ConfirmDialog, EmptyState, ErrorRetryPanel, ModalShell } from './UI';
 
 const DOC_TYPE_LABELS: Record<StudyDocType, string> = {
@@ -138,19 +131,6 @@ export function SubjectStudyView({
   const [readerDoc, setReaderDoc] = useState<StudyDocumentRecord | null>(null);
   const [readerLoading, setReaderLoading] = useState(false);
   const [readerPdfUrl, setReaderPdfUrl] = useState<string | null>(null);
-  const [readerFontSize, setReaderFontSize] = useState<'sm' | 'md' | 'lg' | 'xl'>(() => {
-    try {
-      const saved = window.localStorage.getItem('rahhala:reader_font_size');
-      if (saved === 'sm' || saved === 'md' || saved === 'lg' || saved === 'xl') return saved;
-    } catch {
-      // ignore storage errors
-    }
-    return 'md';
-  });
-  const [readerFullscreen, setReaderFullscreen] = useState(false);
-  const [readScrollPct, setReadScrollPct] = useState(0);
-  const [copiedReaderText, setCopiedReaderText] = useState(false);
-  const readerBodyRef = useRef<HTMLDivElement | null>(null);
 
   const lastDocStorageKey = `rahhala:last_doc:${user.id}:${subjectId}`;
   const [lastDocId, setLastDocId] = useState<string | null>(() => {
@@ -301,15 +281,6 @@ export function SubjectStudyView({
     return () => window.clearInterval(id);
   }, [activeAttempt]);
 
-  // Persist reader font size
-  useEffect(() => {
-    try {
-      window.localStorage.setItem('rahhala:reader_font_size', readerFontSize);
-    } catch {
-      // ignore storage errors
-    }
-  }, [readerFontSize]);
-
   const docsByUnit = useMemo(() => {
     const map = new Map<string, StudyDocumentRecord[]>();
     const loose: StudyDocumentRecord[] = [];
@@ -371,17 +342,9 @@ export function SubjectStudyView({
   const nextDoc =
     readerIndex >= 0 && readerIndex < orderedDocs.length - 1 ? orderedDocs[readerIndex + 1] : null;
 
-  const estimatedMinutes = useMemo(() => {
-    if (!readerDoc || readerDoc.format !== 'markdown' || !readerDoc.markdownBody) return 0;
-    const words = readerDoc.markdownBody.trim().split(/\s+/).filter(Boolean).length;
-    return Math.max(1, Math.round(words / 180));
-  }, [readerDoc]);
-
   const closeReader = useCallback(() => {
     setReaderDoc(null);
     setReaderPdfUrl(null);
-    setReadScrollPct(0);
-    setCopiedReaderText(false);
   }, []);
 
   // Hook Android/browser Back button so Reader or active Quiz closes before leaving the Subject
@@ -408,8 +371,6 @@ export function SubjectStudyView({
       setReaderDoc(doc);
       setReaderPdfUrl(null);
       setReaderLoading(true);
-      setReadScrollPct(0);
-      setCopiedReaderText(false);
       setLastDocId(doc.id);
       try {
         window.localStorage.setItem(lastDocStorageKey, doc.id);
@@ -419,7 +380,6 @@ export function SubjectStudyView({
       try {
         const full = await fetchStudyDocument(doc.id);
         setReaderDoc(full);
-        if (readerBodyRef.current) readerBodyRef.current.scrollTop = 0;
         if (full.format === 'pdf' && full.assetId) {
           const url = await fetchStudyAssetAccessUrl(full.assetId);
           setReaderPdfUrl(url);
@@ -432,37 +392,6 @@ export function SubjectStudyView({
     },
     [lastDocStorageKey, onToast]
   );
-
-  // Keyboard shortcuts inside reader (Escape to close, Arrows for next/prev)
-  useEffect(() => {
-    if (!readerDoc) return;
-    const onKeyDown = (e: KeyboardEvent) => {
-      const target = e.target as HTMLElement | null;
-      const tag = target?.tagName?.toLowerCase();
-      if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
-      if (e.key === 'Escape') {
-        closeReader();
-      } else if (e.key === 'ArrowLeft' && nextDoc) {
-        openDocument(nextDoc);
-      } else if (e.key === 'ArrowRight' && prevDoc) {
-        openDocument(prevDoc);
-      }
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [readerDoc, nextDoc, prevDoc, closeReader, openDocument]);
-
-  const handleCopyReaderText = async () => {
-    if (!readerDoc?.markdownBody) return;
-    try {
-      await navigator.clipboard.writeText(readerDoc.markdownBody);
-      setCopiedReaderText(true);
-      onToast('تم نسخ نص المستند');
-      window.setTimeout(() => setCopiedReaderText(false), 2000);
-    } catch {
-      onToast('تعذر النسخ التلقائي', true);
-    }
-  };
 
   const handleCompleteAndNext = async () => {
     if (!readerDoc) return;
@@ -1744,258 +1673,24 @@ export function SubjectStudyView({
 
       {renderCompactProgressFooter()}
 
-      {/* =================================================================
-       * Spacious Editorial Reader Overlay (Markdown / Protected PDF / Link)
-       * ================================================================= */}
-      <AnimatePresence>
-        {readerDoc && (
-          <motion.div
-            key="editorial-reader"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.18 }}
-            className={`fixed inset-0 z-50 flex items-center justify-center bg-black/65 backdrop-blur-sm ${
-              readerFullscreen ? 'p-0' : 'p-2 sm:p-5'
-            }`}
-            role="dialog"
-            aria-modal="true"
-            aria-label={readerDoc.title}
-            onClick={(e) => {
-              if (e.target === e.currentTarget) closeReader();
-            }}
-          >
-            <motion.div
-              initial={{ opacity: 0, scale: 0.97, y: 12 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.97, y: 10 }}
-              transition={{ type: 'spring', stiffness: 360, damping: 30 }}
-              className={`w-full bg-[var(--bg-card)] border border-[var(--divider)] shadow-2xl flex flex-col overflow-hidden ${
-                readerFullscreen ? 'h-screen max-w-none rounded-none' : 'max-w-5xl h-[92vh] rounded-3xl'
-              }`}
-            >
-              {/* Sticky Reader Toolbar */}
-              <header className="px-4 sm:px-7 py-3.5 border-b border-[var(--divider)] bg-[var(--bg-elevated)] flex flex-wrap items-center justify-between gap-2.5 shrink-0">
-                <div className="flex items-center gap-2.5 min-w-0 flex-1">
-                  <span className="text-[11px] px-2.5 py-1 rounded-lg bg-[var(--accent-soft)] text-[var(--accent)] font-extrabold shrink-0">
-                    {DOC_TYPE_LABELS[readerDoc.docType]}
-                  </span>
-                  <div className="min-w-0">
-                    <h2 className="text-sm sm:text-base font-extrabold text-[var(--text-primary)] truncate">
-                      {readerDoc.title}
-                    </h2>
-                    {estimatedMinutes > 0 && (
-                      <p className="text-[11px] text-[var(--text-secondary)] flex items-center gap-1 mt-0.5 tabular-nums">
-                        <Clock className="w-3 h-3" />
-                        <span>~{estimatedMinutes} د قراءة</span>
-                      </p>
-                    )}
-                  </div>
-                </div>
-
-                <div className="flex items-center gap-1.5 shrink-0">
-                  {readerDoc.format === 'markdown' && (
-                    <>
-                      <div className="flex items-center gap-0.5 bg-[var(--bg-surface)] border border-[var(--divider)] rounded-xl p-0.5">
-                        {(['sm', 'md', 'lg', 'xl'] as const).map((sz) => (
-                          <button
-                            key={sz}
-                            type="button"
-                            onClick={() => setReaderFontSize(sz)}
-                            title={`حجم الخط: ${sz}`}
-                            className={`min-h-[32px] px-2 rounded-lg text-xs font-bold transition-colors ${
-                              readerFontSize === sz
-                                ? 'bg-[var(--accent)] text-[var(--accent-fg)]'
-                                : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
-                            }`}
-                          >
-                            {sz === 'sm' ? 'أ-' : sz === 'md' ? 'أ' : sz === 'lg' ? 'أ+' : 'أ++'}
-                          </button>
-                        ))}
-                      </div>
-                      <button
-                        type="button"
-                        onClick={handleCopyReaderText}
-                        title="نسخ النص"
-                        aria-label="نسخ النص"
-                        className="min-h-[34px] min-w-[34px] rounded-xl bg-[var(--bg-surface)] border border-[var(--divider)] text-[var(--text-secondary)] hover:text-[var(--accent)] flex items-center justify-center"
-                      >
-                        {copiedReaderText ? (
-                          <CheckCheck className="w-3.5 h-3.5 text-[var(--success)]" />
-                        ) : (
-                          <Copy className="w-3.5 h-3.5" />
-                        )}
-                      </button>
-                    </>
-                  )}
-
-                  <button
-                    type="button"
-                    onClick={() => setReaderFullscreen((v) => !v)}
-                    title={readerFullscreen ? 'تصغير النافذة' : 'ملء الشاشة'}
-                    aria-label={readerFullscreen ? 'تصغير النافذة' : 'ملء الشاشة'}
-                    className="hidden sm:flex min-h-[34px] min-w-[34px] rounded-xl bg-[var(--bg-surface)] border border-[var(--divider)] text-[var(--text-secondary)] hover:text-[var(--accent)] items-center justify-center"
-                  >
-                    {readerFullscreen ? (
-                      <Minimize2 className="w-3.5 h-3.5" />
-                    ) : (
-                      <Maximize2 className="w-3.5 h-3.5" />
-                    )}
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => handleToggleDocBookmark(readerDoc)}
-                    className={`min-h-[34px] px-2.5 rounded-xl text-xs font-bold flex items-center gap-1 border transition-colors ${
-                      readerDoc.bookmarkedByMe
-                        ? 'bg-[var(--accent-soft)] border-[var(--accent)] text-[var(--accent)]'
-                        : 'bg-[var(--bg-surface)] border-[var(--divider)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
-                    }`}
-                  >
-                    <Bookmark className={`w-3.5 h-3.5 ${readerDoc.bookmarkedByMe ? 'fill-current' : ''}`} />
-                    <span className="hidden md:inline">{readerDoc.bookmarkedByMe ? 'محفوظ' : 'حفظ'}</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => handleToggleDocComplete(readerDoc)}
-                    className={`min-h-[34px] px-2.5 rounded-xl text-xs font-bold flex items-center gap-1 border transition-colors ${
-                      readerDoc.readCompletedByMe
-                        ? 'bg-[var(--success-soft)] border-[var(--success)] text-[var(--success)]'
-                        : 'bg-[var(--bg-surface)] border-[var(--divider)] text-[var(--text-primary)] hover:border-[var(--accent)]'
-                    }`}
-                  >
-                    <Icons.Check className="w-3.5 h-3.5" />
-                    <span className="hidden md:inline">{readerDoc.readCompletedByMe ? 'مُكتمل' : 'إتمام'}</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={closeReader}
-                    aria-label="إغلاق القارئ"
-                    className="min-h-[34px] min-w-[34px] rounded-xl bg-[var(--bg-surface)] border border-[var(--divider)] flex items-center justify-center text-[var(--text-primary)] hover:border-[var(--accent)]"
-                  >
-                    <Icons.X className="w-4 h-4" />
-                  </button>
-                </div>
-              </header>
-
-              {/* Live Reading Scroll Progress Bar */}
-              {readerDoc.format === 'markdown' && (
-                <div className="h-[3px] w-full bg-[var(--bg-surface)] shrink-0 overflow-hidden">
-                  <div
-                    className="h-full bg-[var(--accent)] transition-[width] duration-150 ease-out"
-                    style={{ width: `${readScrollPct}%` }}
-                  />
-                </div>
-              )}
-
-              {/* Reader Body */}
-              <div
-                ref={readerBodyRef}
-                onScroll={(e) => {
-                  const el = e.currentTarget;
-                  const max = el.scrollHeight - el.clientHeight;
-                  setReadScrollPct(max > 0 ? Math.min(100, Math.round((el.scrollTop / max) * 100)) : 100);
-                }}
-                className="flex-1 overflow-y-auto rahhala-scroll px-5 sm:px-10 md:px-14 py-6 sm:py-8"
-              >
-                {readerLoading ? (
-                  <div className="py-16 text-center text-sm text-[var(--text-secondary)]">
-                    جارٍ تحميل المحتوى...
-                  </div>
-                ) : readerDoc.format === 'markdown' ? (
-                  <article className="rahhala-reader-prose max-w-[78ch] mx-auto pb-10">
-                    <MarkdownRenderer content={readerDoc.markdownBody} fontSize={readerFontSize} />
-                  </article>
-                ) : readerDoc.format === 'pdf' && readerDoc.assetId ? (
-                  <div className="h-full flex flex-col gap-3">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-xs sm:text-sm font-bold text-[var(--text-secondary)] truncate">
-                        {readerDoc.assetFilename || 'ملف PDF محمي'}
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() => handleDownloadPdf(readerDoc.assetId!)}
-                        className="min-h-[38px] px-4 rounded-xl bg-[var(--accent)] text-[var(--accent-fg)] text-xs font-bold flex items-center gap-1.5"
-                      >
-                        <Icons.Download className="w-4 h-4" />
-                        <span>تحميل PDF</span>
-                      </button>
-                    </div>
-                    {readerPdfUrl && (
-                      <iframe
-                        src={readerPdfUrl}
-                        title={readerDoc.title}
-                        className="w-full flex-1 min-h-[70vh] rounded-2xl border border-[var(--divider)] bg-white"
-                      />
-                    )}
-                  </div>
-                ) : readerDoc.externalUrl ? (
-                  <div className="py-16 text-center space-y-4 max-w-lg mx-auto">
-                    {readerDoc.description && (
-                      <p className="text-base text-[var(--text-secondary)] leading-8">
-                        {readerDoc.description}
-                      </p>
-                    )}
-                    <a
-                      href={readerDoc.externalUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex min-h-[46px] px-6 rounded-xl bg-[var(--accent)] text-[var(--accent-fg)] text-sm font-extrabold items-center gap-2"
-                    >
-                      <Icons.Link className="w-4 h-4" />
-                      <span>فتح المرجع</span>
-                    </a>
-                  </div>
-                ) : null}
-              </div>
-
-              {/* Sticky Reader Navigation Footer */}
-              {orderedDocs.length > 0 && (
-                <footer className="px-4 sm:px-7 py-3 border-t border-[var(--divider)] bg-[var(--bg-elevated)] flex items-center justify-between gap-2 shrink-0">
-                  <button
-                    type="button"
-                    disabled={!prevDoc}
-                    onClick={() => prevDoc && openDocument(prevDoc)}
-                    className="min-h-[38px] px-3.5 rounded-xl bg-[var(--bg-surface)] border border-[var(--divider)] text-xs font-bold text-[var(--text-primary)] hover:border-[var(--accent)] disabled:opacity-40 flex items-center gap-1"
-                  >
-                    <ChevronRight className="w-4 h-4" />
-                    <span className="hidden sm:inline">السابق</span>
-                  </button>
-
-                  <div className="flex items-center gap-2.5">
-                    {readerIndex >= 0 && (
-                      <span className="text-xs font-bold text-[var(--text-secondary)] tabular-nums">
-                        {readerIndex + 1} / {orderedDocs.length}
-                      </span>
-                    )}
-                    <motion.button
-                      whileTap={{ scale: 0.96 }}
-                      type="button"
-                      onClick={handleCompleteAndNext}
-                      className="min-h-[38px] px-4 rounded-xl bg-[var(--accent)] text-[var(--accent-fg)] text-xs font-extrabold hover:bg-[var(--accent-hi)] flex items-center gap-1.5"
-                    >
-                      <Icons.Check className="w-3.5 h-3.5" />
-                      <span>{nextDoc ? 'إتمام والتالي' : 'إتمام وإنهاء'}</span>
-                    </motion.button>
-                  </div>
-
-                  <button
-                    type="button"
-                    disabled={!nextDoc}
-                    onClick={() => nextDoc && openDocument(nextDoc)}
-                    className="min-h-[38px] px-3.5 rounded-xl bg-[var(--bg-surface)] border border-[var(--divider)] text-xs font-bold text-[var(--text-primary)] hover:border-[var(--accent)] disabled:opacity-40 flex items-center gap-1"
-                  >
-                    <span className="hidden sm:inline">التالي</span>
-                    <ChevronLeft className="w-4 h-4" />
-                  </button>
-                </footer>
-              )}
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      {/* Professional Arabic Reader Overlay (Markdown / Protected PDF / Link) */}
+      <ProfessionalReader
+        doc={readerDoc}
+        docTypeLabels={DOC_TYPE_LABELS}
+        loading={readerLoading}
+        pdfUrl={readerPdfUrl}
+        orderedDocs={orderedDocs}
+        readerIndex={readerIndex}
+        prevDoc={prevDoc}
+        nextDoc={nextDoc}
+        onClose={closeReader}
+        onOpenDoc={openDocument}
+        onToggleBookmark={handleToggleDocBookmark}
+        onToggleComplete={handleToggleDocComplete}
+        onCompleteAndNext={handleCompleteAndNext}
+        onDownloadPdf={handleDownloadPdf}
+        onToast={onToast}
+      />
 
       {/* Admin: Inline Audio / Video Link Modal */}
       <ModalShell
